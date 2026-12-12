@@ -20,6 +20,7 @@ import java.util.regex.Pattern;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -221,17 +222,24 @@ class TextFieldBuilderTest {
     void regexValidationMarksInvalidTextAndRestoresTooltip() {
         JTextField field = SwingNext.textField("abc")
                 .tooltip("原始提示")
+                .style("arc: 4")
                 .regex("\\d+", "只能是数字")
                 .build();
 
-        assertEquals(FlatClientProperties.OUTLINE_ERROR,
-                field.getClientProperty(FlatClientProperties.OUTLINE));
+        String errorStyle = (String) field.getClientProperty(FlatClientProperties.STYLE);
+        assertNotNull(errorStyle);
+        assertTrue(errorStyle.startsWith("arc: 4"));
+        assertTrue(errorStyle.contains("borderColor: $Component.error.focusedBorderColor"));
+        assertTrue(errorStyle.contains("focusedBorderColor: $Component.error.focusedBorderColor"));
+        assertTrue(errorStyle.contains("focusColor: $Component.error.focusedBorderColor"));
         assertEquals("只能是数字", field.getToolTipText());
+        assertEquals("只能是数字", field.getAccessibleContext().getAccessibleDescription());
 
         field.setText("123");
 
-        assertNull(field.getClientProperty(FlatClientProperties.OUTLINE));
+        assertEquals("arc: 4", field.getClientProperty(FlatClientProperties.STYLE));
         assertEquals("原始提示", field.getToolTipText());
+        assertEquals("原始提示", field.getAccessibleContext().getAccessibleDescription());
     }
 
     @Test
@@ -240,7 +248,7 @@ class TextFieldBuilderTest {
                 .regex("\\d+", "只能是数字")
                 .build();
 
-        assertNull(field.getClientProperty(FlatClientProperties.OUTLINE));
+        assertNull(field.getClientProperty(FlatClientProperties.STYLE));
     }
 
     @Test
@@ -250,11 +258,12 @@ class TextFieldBuilderTest {
                 .build();
 
         field.setText("abc");
-        assertNull(field.getClientProperty(FlatClientProperties.OUTLINE));
+        assertNull(field.getClientProperty(FlatClientProperties.STYLE));
 
         field.setText("ABC");
-        assertEquals(FlatClientProperties.OUTLINE_ERROR,
-                field.getClientProperty(FlatClientProperties.OUTLINE));
+        String errorStyle = (String) field.getClientProperty(FlatClientProperties.STYLE);
+        assertNotNull(errorStyle);
+        assertTrue(errorStyle.contains("borderColor: $Component.error.focusedBorderColor"));
     }
 
     @Test
@@ -269,8 +278,7 @@ class TextFieldBuilderTest {
 
         // 构建时只更新校验外观，不触发回调
         assertTrue(results.isEmpty());
-        assertEquals(FlatClientProperties.OUTLINE_ERROR,
-                field.getClientProperty(FlatClientProperties.OUTLINE));
+        assertNotNull(field.getClientProperty(FlatClientProperties.STYLE));
 
         field.setText("123");
         assertTrue(last.get());

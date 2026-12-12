@@ -76,7 +76,7 @@ public final class TextFieldDemo {
                 .add(quantity, "growx, wrap")
                 .add(SwingNext.label("数字输入：只允许整数").caption(), "growx, wrap")
                 .add(phone, "growx, wrap")
-                .add(SwingNext.label("正则校验：不匹配时红色描边 + tooltip").caption(),
+                .add(SwingNext.label("正则校验：不匹配时 1px 红色边框 + tooltip").caption(),
                         "growx, wrap")
                 .build();
     }

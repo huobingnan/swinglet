@@ -159,8 +159,9 @@ JTextField phone = SwingNext.textField()
 ```
 
 - 完整匹配；文本变化时立即校验，空文本视为通过。
-- 不匹配时设置 FlatLaf 的 `JComponent.outline=error` 并显示错误 tooltip；
-  恢复匹配后清除 outline 并还原原 tooltip。
+- 不匹配时切换为 1px 错误色边框，不叠加 FlatLaf 的粗 outline 环；聚焦时焦点环同色，
+  总粗细与普通聚焦一致。
+- tooltip 与可访问描述同步为错误提示；恢复匹配后还原原样式和提示。
 - `onValidation` 只在文本变化时回调，构建时不回调。
 
 ![文本输入增强](docs/images/textfield.png)

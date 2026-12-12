@@ -311,7 +311,7 @@ JPanel form = SwingNext.form()
         .field("启用", SwingNext.checkBox("允许登录").build())
         .build();
 
-// 校验态直接复用 FlatLaf 的 outline
+// 校验态使用 1px 错误色边框 + 错误文案
 form.validate();
 ```
 

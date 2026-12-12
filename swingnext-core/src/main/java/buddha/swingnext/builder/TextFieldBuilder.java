@@ -266,9 +266,9 @@ public final class TextFieldBuilder extends ComponentBuilder<JTextField, TextFie
      * 使用正则校验输入内容。
      *
      * <p>正则采用完整匹配（{@link java.util.regex.Matcher#matches()}）。文本变化时立即
-     * 校验：不匹配时设置 FlatLaf 的 {@code JComponent.outline=error} 并把 tooltip 改为
-     * 错误提示，恢复匹配后清除 outline 并还原原来的 tooltip。空文本视为通过，必填规则
-     * 交给表单层处理。</p>
+     * 校验：不匹配时把输入框边框切换为 1px 错误色，并把 tooltip 和可访问描述改为错误
+     * 提示；恢复匹配后还原原来的边框样式和提示。空文本视为通过，必填规则交给表单层
+     * 处理。</p>
      *
      * @param regex 正则表达式
      * @return {@code this}
@@ -431,6 +431,9 @@ public final class TextFieldBuilder extends ComponentBuilder<JTextField, TextFie
         private final String errorMessage;
         private final List<Consumer<Boolean>> handlers;
         private final String baseTooltip;
+        private final String baseStyle;
+        private final String baseAccessibleDescription;
+        private final String errorStyle;
 
         private ValidationListener(JTextField field, Pattern pattern, String errorMessage,
                                    List<Consumer<Boolean>> handlers) {
@@ -439,6 +442,9 @@ public final class TextFieldBuilder extends ComponentBuilder<JTextField, TextFie
             this.errorMessage = errorMessage;
             this.handlers = List.copyOf(handlers);
             this.baseTooltip = field.getToolTipText();
+            this.baseStyle = currentStyle(field);
+            this.baseAccessibleDescription = field.getAccessibleContext().getAccessibleDescription();
+            this.errorStyle = errorStyle(baseStyle);
         }
 
         @Override
@@ -460,13 +466,14 @@ public final class TextFieldBuilder extends ComponentBuilder<JTextField, TextFie
             String value = field.getText();
             boolean valid = value.isEmpty() || pattern.matcher(value).matches();
             if (valid) {
-                field.putClientProperty(FlatClientProperties.OUTLINE, null);
+                field.putClientProperty(FlatClientProperties.STYLE, baseStyle);
                 field.setToolTipText(baseTooltip);
+                field.getAccessibleContext().setAccessibleDescription(baseAccessibleDescription);
             } else {
-                field.putClientProperty(
-                        FlatClientProperties.OUTLINE, FlatClientProperties.OUTLINE_ERROR);
+                field.putClientProperty(FlatClientProperties.STYLE, errorStyle);
                 if (errorMessage != null) {
                     field.setToolTipText(errorMessage);
+                    field.getAccessibleContext().setAccessibleDescription(errorMessage);
                 }
             }
             if (notify) {
@@ -474,6 +481,33 @@ public final class TextFieldBuilder extends ComponentBuilder<JTextField, TextFie
                     handler.accept(valid);
                 }
             }
+        }
+
+        private static String currentStyle(JTextField field) {
+            Object style = field.getClientProperty(FlatClientProperties.STYLE);
+            if (style instanceof String text && !text.isBlank()) {
+                return text;
+            }
+            return null;
+        }
+
+        /**
+         * 错误态只改边框颜色，不叠加 FlatLaf 的 outline 环（默认会额外画 3px）。
+         * focusColor 同步为错误色，保证聚焦时焦点环与错误边框同色、总粗细与正常聚焦一致。
+         * 使用 FlatLaf 的 {@code $} 引用，主题切换时仍能解析到当前主题的错误色。
+         */
+        private static String errorStyle(String baseStyle) {
+            String error = "borderColor: $Component.error.focusedBorderColor"
+                    + "; focusedBorderColor: $Component.error.focusedBorderColor"
+                    + "; focusColor: $Component.error.focusedBorderColor";
+            if (baseStyle == null) {
+                return error;
+            }
+            String base = baseStyle.strip();
+            if (base.endsWith(";")) {
+                base = base.substring(0, base.length() - 1).strip();
+            }
+            return base.isEmpty() ? error : base + "; " + error;
         }
     }
 
