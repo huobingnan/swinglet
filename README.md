@@ -17,6 +17,7 @@
 **已跑通**：
 
 - M0：Builder 核心抽象、统一 `SwingNext` 工厂、Button / Label / TextField / Panel / Frame。
+- `TextField`：FlatLaf 前置/后置图标与组件、内容内边距、聚焦全选、清除按钮。
 - SwingX 核心增强组件：`xTable` / `xTree` / `xList` / `xComboBox` / `xDatePicker` /
   `xMonthView` / `xBusyLabel` / `xHyperlink` / `xSearchField` / `xStatusBar` /
   `xTaskPane` / `xTaskPaneContainer` / `xCollapsiblePane` / `xTitledPanel` / `xHeader`。
@@ -103,6 +104,33 @@ JImageViewer viewer = SwingNext.imageViewer()
 viewer.open(new File("photo.jpg"));
 ```
 
+### 文本输入增强
+
+`TextFieldBuilder` 内置 FlatLaf 的前置/后置能力，图标和组件都可以直接链式接入：
+
+```java
+import buddha.swingnext.SwingNext;
+import com.formdev.flatlaf.extras.FlatSVGIcon;
+
+import javax.swing.JTextField;
+
+JTextField search = SwingNext.textField()
+        .placeholder("搜索组件、文档…")
+        .leadingIcon(new FlatSVGIcon("icons/search.svg", 16, 16))
+        .trailingComponent(SwingNext.button("搜索").ghost())
+        .clearButton(true)
+        .padding(6, 4, 6, 4)
+        .selectAllOnFocus(true)
+        .build();
+```
+
+- `leadingIcon` / `trailingIcon`：输入框内左右图标。
+- `leadingComponent` / `trailingComponent`：输入框内左右组件，可直接传入 Builder。
+- 同一侧的图标与组件互斥，后调用的生效；清除按钮可与后置组件共存。
+- `padding(Insets)` 设置内容内边距；`selectAllOnFocus` 控制聚焦时是否全选。
+
+![文本输入增强](docs/images/textfield.png)
+
 ### 跨组件通信
 
 `JEventPanel` 将 EventBus 生命周期收口到面板挂载/卸载：
@@ -168,6 +196,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 # EventBus / JEventPanel 通信
 ./gradlew :swingnext-demo:eventBus
 
+# 文本框增强
+./gradlew :swingnext-demo:textField
+
 # 多选 ComboBox
 ./gradlew :swingnext-demo:multiSelectComboBox
 ```
@@ -179,6 +210,7 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 ./gradlew :swingnext-demo:imageViewerSnapshot
 ./gradlew :swingnext-demo:swingxGallerySnapshot
 ./gradlew :swingnext-demo:eventBusSnapshot
+./gradlew :swingnext-demo:textFieldSnapshot
 ./gradlew :swingnext-demo:multiSelectComboBoxSnapshot
 ```
 
@@ -233,7 +265,7 @@ swingnext/
 
 ## 测试
 
-当前 73 个 JUnit 5 用例，覆盖 Builder、SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
+当前 80 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框增强、SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
 
 ## 许可证
 

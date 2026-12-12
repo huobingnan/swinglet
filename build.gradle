@@ -68,6 +68,21 @@ project(':swingnext-demo') {
         mainClass = 'buddha.swingnext.demo.JImageViewerDemo'
     }
 
+    tasks.register('textField', JavaExec) {
+        group = 'application'
+        description = 'Run the enhanced JTextField demo.'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.TextFieldDemo'
+    }
+
+    tasks.register('textFieldSnapshot', JavaExec) {
+        group = 'verification'
+        description = 'Render the enhanced JTextField demo to build/textfield.png (headless).'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.TextFieldSnapshot'
+        systemProperty 'java.awt.headless', 'true'
+    }
+
     tasks.register('eventBusSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render the EventBus demo to build/eventbus.png (headless).'

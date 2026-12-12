@@ -33,6 +33,8 @@
 - 现代 Look & Feel，内置 Light / Dark / IntelliJ / Darcula 等主题。
 - 大量客户端属性可直接增强原生组件，不需要自定义组件：
   - `JTextField.placeholderText`、`JTextField.showClearButton`
+  - `JTextField.leadingComponent` / `trailingComponent`、`leadingIcon` / `trailingIcon`、
+    `padding`、`selectAllOnFocusPolicy`
   - `JButton.buttonType`（roundRect / borderless / toolbar / help / tab）
   - `JComponent.style`、`styleClass`（用类 CSS 的方式定义颜色、圆角、边框）
   - `JTabbedPane.tabClosable`、`tabCloseCallback`
