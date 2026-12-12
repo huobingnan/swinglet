@@ -7,19 +7,23 @@ import javax.swing.JComponent;
 import javax.swing.JTextField;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.Document;
 import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 
 /**
  * {@link JTextField} 的链式 Builder。
  *
- * <p>内置 placeholder、清除按钮、前置/后置图标与组件、内边距、聚焦全选、文本变更/回车
- * 事件等常用能力，底层仍是原生 {@link JTextField}。前置/后置能力来自 FlatLaf 的客户端
- * 属性，因此需要 FlatLaf 作为当前 Look &amp; Feel（{@code SwingNext.install()} 已处理）。</p>
+ * <p>内置 placeholder、清除按钮、前置/后置图标与组件、内边距、聚焦全选、数字输入、
+ * 正则校验、文本变更/回车事件等常用能力，底层仍是原生 {@link JTextField}。前置/后置
+ * 能力来自 FlatLaf 的客户端属性，因此需要 FlatLaf 作为当前 Look &amp; Feel
+ * （{@code SwingNext.install()} 已处理）。</p>
  *
  * <p>同一侧的图标和组件互斥：后调用的方法会替换先前设置，避免图标与组件同时挤在输入
  * 框边缘。清除按钮与后置组件可以共存，FlatLaf 会依次摆放。</p>
@@ -38,6 +42,12 @@ public final class TextFieldBuilder extends ComponentBuilder<JTextField, TextFie
     private JComponent trailingComponent;
     private Insets padding;
     private Boolean selectAllOnFocus;
+    private boolean numberInput;
+    private int numberFractionDigits;
+    private boolean numberAllowNegative = true;
+    private Pattern validationPattern;
+    private String validationMessage;
+    private final List<Consumer<Boolean>> validationHandlers = new ArrayList<>();
     private final List<Consumer<String>> changeHandlers = new ArrayList<>();
     private final List<Consumer<ActionEvent>> enterHandlers = new ArrayList<>();
 
@@ -201,6 +211,108 @@ public final class TextFieldBuilder extends ComponentBuilder<JTextField, TextFie
         return this;
     }
 
+    /**
+     * 只允许输入整数（可带负号）。
+     *
+     * @return {@code this}
+     */
+    public TextFieldBuilder number() {
+        return number(0, true);
+    }
+
+    /**
+     * 只允许输入整数，可控制是否允许负号。
+     *
+     * @param allowNegative 是否允许负号
+     * @return {@code this}
+     */
+    public TextFieldBuilder number(boolean allowNegative) {
+        return number(0, allowNegative);
+    }
+
+    /**
+     * 只允许输入小数，最多保留指定位数（可带负号）。
+     *
+     * @param maxFractionDigits 最大小数位数，{@code 0} 表示整数
+     * @return {@code this}
+     */
+    public TextFieldBuilder number(int maxFractionDigits) {
+        return number(maxFractionDigits, true);
+    }
+
+    /**
+     * 只允许输入数字。
+     *
+     * <p>使用 {@link javax.swing.text.DocumentFilter} 在编辑时过滤输入：只接受数字、
+     * 可选的负号和小数点，其中小数点固定为 {@code .}，不支持千分位。允许
+     * {@code "-"}、{@code "."}、{@code "12."} 这类中间态，最终值由使用方解析；被拒绝
+     * 的编辑不会改变输入框现有内容。</p>
+     *
+     * @param maxFractionDigits 最大小数位数，{@code 0} 表示整数
+     * @param allowNegative     是否允许负号
+     * @return {@code this}
+     */
+    public TextFieldBuilder number(int maxFractionDigits, boolean allowNegative) {
+        if (maxFractionDigits < 0) {
+            throw new IllegalArgumentException("maxFractionDigits must not be negative");
+        }
+        this.numberInput = true;
+        this.numberFractionDigits = maxFractionDigits;
+        this.numberAllowNegative = allowNegative;
+        return this;
+    }
+
+    /**
+     * 使用正则校验输入内容。
+     *
+     * <p>正则采用完整匹配（{@link java.util.regex.Matcher#matches()}）。文本变化时立即
+     * 校验：不匹配时设置 FlatLaf 的 {@code JComponent.outline=error} 并把 tooltip 改为
+     * 错误提示，恢复匹配后清除 outline 并还原原来的 tooltip。空文本视为通过，必填规则
+     * 交给表单层处理。</p>
+     *
+     * @param regex 正则表达式
+     * @return {@code this}
+     */
+    public TextFieldBuilder regex(String regex) {
+        return regex(regex, "输入格式不正确");
+    }
+
+    /**
+     * 使用正则校验输入内容，并指定错误提示。
+     *
+     * @param regex        正则表达式
+     * @param errorMessage 错误提示；为 {@code null} 时不修改 tooltip
+     * @return {@code this}
+     */
+    public TextFieldBuilder regex(String regex, String errorMessage) {
+        Objects.requireNonNull(regex, "regex");
+        return regex(Pattern.compile(regex), errorMessage);
+    }
+
+    /**
+     * 使用预编译正则校验输入内容。
+     *
+     * @param pattern      预编译正则
+     * @param errorMessage 错误提示；为 {@code null} 时不修改 tooltip
+     * @return {@code this}
+     */
+    public TextFieldBuilder regex(Pattern pattern, String errorMessage) {
+        this.validationPattern = Objects.requireNonNull(pattern, "pattern");
+        this.validationMessage = errorMessage;
+        return this;
+    }
+
+    /**
+     * 监听校验结果。文本变化时回调，构建时不回调。
+     *
+     * @param handler 校验结果处理逻辑，{@code true} 表示通过
+     * @return {@code this}
+     */
+    public TextFieldBuilder onValidation(Consumer<Boolean> handler) {
+        validationHandlers.add(Objects.requireNonNull(handler, "handler"));
+        return this;
+    }
+
     public TextFieldBuilder columns(int columns) {
         if (columns <= 0) {
             throw new IllegalArgumentException("columns must be positive");
@@ -290,11 +402,78 @@ public final class TextFieldBuilder extends ComponentBuilder<JTextField, TextFie
                             ? FlatClientProperties.SELECT_ALL_ON_FOCUS_POLICY_ALWAYS
                             : FlatClientProperties.SELECT_ALL_ON_FOCUS_POLICY_NEVER);
         }
+        if (numberInput) {
+            Document document = field.getDocument();
+            if (document instanceof AbstractDocument abstractDocument) {
+                abstractDocument.setDocumentFilter(
+                        new NumberInputFilter(numberFractionDigits, numberAllowNegative));
+            }
+        }
+        if (validationPattern != null) {
+            ValidationListener validation = new ValidationListener(
+                    field, validationPattern, validationMessage, validationHandlers);
+            field.getDocument().addDocumentListener(validation);
+            // 初始文本也要反映校验状态，但不触发 onValidation（监听器约定只在变化时回调）
+            validation.validate(false);
+        }
         if (!changeHandlers.isEmpty()) {
             field.getDocument().addDocumentListener(new ChangeListener(field, changeHandlers));
         }
         for (Consumer<ActionEvent> handler : enterHandlers) {
             field.addActionListener(handler::accept);
+        }
+    }
+
+    private static final class ValidationListener implements DocumentListener {
+
+        private final JTextField field;
+        private final Pattern pattern;
+        private final String errorMessage;
+        private final List<Consumer<Boolean>> handlers;
+        private final String baseTooltip;
+
+        private ValidationListener(JTextField field, Pattern pattern, String errorMessage,
+                                   List<Consumer<Boolean>> handlers) {
+            this.field = field;
+            this.pattern = pattern;
+            this.errorMessage = errorMessage;
+            this.handlers = List.copyOf(handlers);
+            this.baseTooltip = field.getToolTipText();
+        }
+
+        @Override
+        public void insertUpdate(DocumentEvent event) {
+            validate(true);
+        }
+
+        @Override
+        public void removeUpdate(DocumentEvent event) {
+            validate(true);
+        }
+
+        @Override
+        public void changedUpdate(DocumentEvent event) {
+            validate(true);
+        }
+
+        private void validate(boolean notify) {
+            String value = field.getText();
+            boolean valid = value.isEmpty() || pattern.matcher(value).matches();
+            if (valid) {
+                field.putClientProperty(FlatClientProperties.OUTLINE, null);
+                field.setToolTipText(baseTooltip);
+            } else {
+                field.putClientProperty(
+                        FlatClientProperties.OUTLINE, FlatClientProperties.OUTLINE_ERROR);
+                if (errorMessage != null) {
+                    field.setToolTipText(errorMessage);
+                }
+            }
+            if (notify) {
+                for (Consumer<Boolean> handler : handlers) {
+                    handler.accept(valid);
+                }
+            }
         }
     }
 

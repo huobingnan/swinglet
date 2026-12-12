@@ -16,8 +16,8 @@ import java.io.File;
  */
 public final class TextFieldSnapshot {
 
-    private static final int WIDTH = 600;
-    private static final int HEIGHT = 340;
+    private static final int WIDTH = 620;
+    private static final int HEIGHT = 480;
 
     private TextFieldSnapshot() {
     }

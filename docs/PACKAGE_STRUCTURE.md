@@ -28,6 +28,7 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── LabelBuilder.java
 │   ├── LabelVariant.java
 │   ├── TextFieldBuilder.java
+│   ├── NumberInputFilter.java      数字输入的构建期 DocumentFilter
 │   ├── PanelBuilder.java
 │   ├── FrameBuilder.java
 │   ├── JXBusyLabelBuilder.java

@@ -11,13 +11,19 @@ import javax.swing.JTextField;
 import java.awt.Component;
 import java.awt.Graphics;
 import java.awt.Insets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TextFieldBuilderTest {
 
@@ -151,5 +157,128 @@ class TextFieldBuilderTest {
                 always.getClientProperty(FlatClientProperties.SELECT_ALL_ON_FOCUS_POLICY));
         assertEquals(FlatClientProperties.SELECT_ALL_ON_FOCUS_POLICY_NEVER,
                 never.getClientProperty(FlatClientProperties.SELECT_ALL_ON_FOCUS_POLICY));
+    }
+
+    @Test
+    void numberFieldAcceptsIntegersAndNegativeNumbers() {
+        JTextField field = SwingNext.textField().number().build();
+
+        field.setText("123");
+        assertEquals("123", field.getText());
+
+        field.setText("-45");
+        assertEquals("-45", field.getText());
+    }
+
+    @Test
+    void numberFieldRejectsNonNumericText() {
+        JTextField field = SwingNext.textField().number().build();
+
+        field.setText("abc");
+        assertEquals("", field.getText());
+
+        field.setText("12a");
+        assertEquals("", field.getText());
+    }
+
+    @Test
+    void numberFieldRejectsDecimalsWhenIntegerOnly() {
+        JTextField field = SwingNext.textField().number().build();
+
+        field.setText("12.5");
+        assertEquals("", field.getText());
+    }
+
+    @Test
+    void numberFieldCanDisallowNegativeNumbers() {
+        JTextField field = SwingNext.textField().number(false).build();
+
+        field.setText("-1");
+        assertEquals("", field.getText());
+
+        field.setText("1");
+        assertEquals("1", field.getText());
+    }
+
+    @Test
+    void numberFieldLimitsFractionDigits() {
+        JTextField field = SwingNext.textField().number(2, false).build();
+
+        field.setText("12.34");
+        assertEquals("12.34", field.getText());
+
+        // 被拒绝的编辑不会改变现有内容
+        field.setText("12.345");
+        assertEquals("12.34", field.getText());
+    }
+
+    @Test
+    void rejectsNegativeFractionDigits() {
+        assertThrows(IllegalArgumentException.class, () -> SwingNext.textField().number(-1));
+    }
+
+    @Test
+    void regexValidationMarksInvalidTextAndRestoresTooltip() {
+        JTextField field = SwingNext.textField("abc")
+                .tooltip("原始提示")
+                .regex("\\d+", "只能是数字")
+                .build();
+
+        assertEquals(FlatClientProperties.OUTLINE_ERROR,
+                field.getClientProperty(FlatClientProperties.OUTLINE));
+        assertEquals("只能是数字", field.getToolTipText());
+
+        field.setText("123");
+
+        assertNull(field.getClientProperty(FlatClientProperties.OUTLINE));
+        assertEquals("原始提示", field.getToolTipText());
+    }
+
+    @Test
+    void regexValidationTreatsEmptyTextAsValid() {
+        JTextField field = SwingNext.textField()
+                .regex("\\d+", "只能是数字")
+                .build();
+
+        assertNull(field.getClientProperty(FlatClientProperties.OUTLINE));
+    }
+
+    @Test
+    void regexValidationAcceptsPrecompiledPattern() {
+        JTextField field = SwingNext.textField()
+                .regex(Pattern.compile("[a-z]+"), "只能是小写字母")
+                .build();
+
+        field.setText("abc");
+        assertNull(field.getClientProperty(FlatClientProperties.OUTLINE));
+
+        field.setText("ABC");
+        assertEquals(FlatClientProperties.OUTLINE_ERROR,
+                field.getClientProperty(FlatClientProperties.OUTLINE));
+    }
+
+    @Test
+    void onValidationReportsLatestResult() {
+        AtomicBoolean last = new AtomicBoolean();
+        List<Boolean> results = new ArrayList<>();
+        JTextField field = SwingNext.textField("abc")
+                .regex("\\d+", "只能是数字")
+                .onValidation(results::add)
+                .onValidation(last::set)
+                .build();
+
+        // 构建时只更新校验外观，不触发回调
+        assertTrue(results.isEmpty());
+        assertEquals(FlatClientProperties.OUTLINE_ERROR,
+                field.getClientProperty(FlatClientProperties.OUTLINE));
+
+        field.setText("123");
+        assertTrue(last.get());
+        assertFalse(results.isEmpty());
+        assertTrue(results.get(results.size() - 1));
+
+        field.setText("abc");
+        assertFalse(last.get());
+        assertFalse(results.get(results.size() - 1));
     }
 }

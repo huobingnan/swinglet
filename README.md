@@ -17,7 +17,7 @@
 **已跑通**：
 
 - M0：Builder 核心抽象、统一 `SwingNext` 工厂、Button / Label / TextField / Panel / Frame。
-- `TextField`：FlatLaf 前置/后置图标与组件、内容内边距、聚焦全选、清除按钮。
+- `TextField`：FlatLaf 前置/后置图标与组件、数字输入、正则校验、内容内边距、聚焦全选、清除按钮。
 - SwingX 核心增强组件：`xTable` / `xTree` / `xList` / `xComboBox` / `xDatePicker` /
   `xMonthView` / `xBusyLabel` / `xHyperlink` / `xSearchField` / `xStatusBar` /
   `xTaskPane` / `xTaskPaneContainer` / `xCollapsiblePane` / `xTitledPanel` / `xHeader`。
@@ -106,7 +106,7 @@ viewer.open(new File("photo.jpg"));
 
 ### 文本输入增强
 
-`TextFieldBuilder` 内置 FlatLaf 的前置/后置能力，图标和组件都可以直接链式接入：
+`TextFieldBuilder` 提供 FlatLaf 的前置/后置能力、数字输入和正则校验，底层仍是原生 `JTextField`。
 
 ```java
 import buddha.swingnext.SwingNext;
@@ -128,6 +128,40 @@ JTextField search = SwingNext.textField()
 - `leadingComponent` / `trailingComponent`：输入框内左右组件，可直接传入 Builder。
 - 同一侧的图标与组件互斥，后调用的生效；清除按钮可与后置组件共存。
 - `padding(Insets)` 设置内容内边距；`selectAllOnFocus` 控制聚焦时是否全选。
+
+#### 数字输入
+
+```java
+JTextField quantity = SwingNext.textField()
+        .number(false)          // 整数，不允许负号
+        .trailingComponent(SwingNext.label("个").muted())
+        .build();
+
+JTextField price = SwingNext.textField()
+        .number(2)              // 最多两位小数，允许负号
+        .leadingComponent(SwingNext.label("￥").muted())
+        .build();
+```
+
+- `number()`：整数，允许负号；`number(maxFractionDigits)`：小数。
+- `number(maxFractionDigits, allowNegative)`：完整控制小数位和负号。
+- 编辑时通过 `DocumentFilter` 过滤，只接受数字、负号和小数点；不支持千分位，
+  被拒绝的编辑保留原内容。
+
+#### 正则校验
+
+```java
+JTextField phone = SwingNext.textField()
+        .placeholder("11 位手机号")
+        .regex("1\\d{10}", "请输入 11 位手机号")
+        .onValidation(valid -> submit.setEnabled(valid))  // submit 为表单提交按钮
+        .build();
+```
+
+- 完整匹配；文本变化时立即校验，空文本视为通过。
+- 不匹配时设置 FlatLaf 的 `JComponent.outline=error` 并显示错误 tooltip；
+  恢复匹配后清除 outline 并还原原 tooltip。
+- `onValidation` 只在文本变化时回调，构建时不回调。
 
 ![文本输入增强](docs/images/textfield.png)
 
@@ -265,7 +299,7 @@ swingnext/
 
 ## 测试
 
-当前 80 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框增强、SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
+当前 90 个 JUnit 5 用例，覆盖 Builder、FlatLaf 与数字/正则文本框增强、SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
 
 ## 许可证
 
