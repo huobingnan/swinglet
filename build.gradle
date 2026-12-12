@@ -83,6 +83,21 @@ project(':swingnext-demo') {
         systemProperty 'java.awt.headless', 'true'
     }
 
+    tasks.register('passwordField', JavaExec) {
+        group = 'application'
+        description = 'Run the enhanced JPasswordField demo.'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.PasswordFieldDemo'
+    }
+
+    tasks.register('passwordFieldSnapshot', JavaExec) {
+        group = 'verification'
+        description = 'Render the enhanced JPasswordField demo to build/passwordfield.png (headless).'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.PasswordFieldSnapshot'
+        systemProperty 'java.awt.headless', 'true'
+    }
+
     tasks.register('eventBusSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render the EventBus demo to build/eventbus.png (headless).'

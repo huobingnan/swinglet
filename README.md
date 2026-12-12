@@ -18,6 +18,7 @@
 
 - M0：Builder 核心抽象、统一 `SwingNext` 工厂、Button / Label / TextField / Panel / Frame。
 - `TextField`：FlatLaf 前置/后置图标与组件、数字输入、正则校验、内容内边距、聚焦全选、清除按钮。
+- `PasswordField`：reveal 按钮、Caps Lock 提示、自定义回显字符、前置/后置、正则校验。
 - SwingX 核心增强组件：`xTable` / `xTree` / `xList` / `xComboBox` / `xDatePicker` /
   `xMonthView` / `xBusyLabel` / `xHyperlink` / `xSearchField` / `xStatusBar` /
   `xTaskPane` / `xTaskPaneContainer` / `xCollapsiblePane` / `xTitledPanel` / `xHeader`。
@@ -166,6 +167,32 @@ JTextField phone = SwingNext.textField()
 
 ![文本输入增强](docs/images/textfield.png)
 
+### 密码框增强
+
+```java
+import buddha.swingnext.SwingNext;
+import com.formdev.flatlaf.extras.FlatSVGIcon;
+
+import javax.swing.JPasswordField;
+
+JPasswordField password = SwingNext.passwordField()
+        .placeholder("请输入密码")
+        .leadingIcon(new FlatSVGIcon("icons/lock.svg", 16, 16))
+        .showRevealButton(true)     // 眼睛按钮，临时显示明文
+        .showCapsLock(true)         // Caps Lock 提示；FlatLaf 默认开启
+        .clearButton(true)
+        .echoChar('●')
+        .build();
+```
+
+- 复用文本输入的全部 FlatLaf 能力：placeholder、清除按钮、前置/后置图标与组件、内边距、
+  聚焦全选。
+- `showRevealButton` 开启密码 reveal 按钮；`showCapsLock` 控制 Caps Lock 提示。
+- `echoChar` 自定义回显字符。
+- `regex` / `onValidation` 同样可用；`onChange` 回调 `char[]`，不直接暴露 String。
+
+![密码框增强](docs/images/passwordfield.png)
+
 ### 跨组件通信
 
 `JEventPanel` 将 EventBus 生命周期收口到面板挂载/卸载：
@@ -234,6 +261,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 # 文本框增强
 ./gradlew :swingnext-demo:textField
 
+# 密码框增强
+./gradlew :swingnext-demo:passwordField
+
 # 多选 ComboBox
 ./gradlew :swingnext-demo:multiSelectComboBox
 ```
@@ -246,6 +276,7 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 ./gradlew :swingnext-demo:swingxGallerySnapshot
 ./gradlew :swingnext-demo:eventBusSnapshot
 ./gradlew :swingnext-demo:textFieldSnapshot
+./gradlew :swingnext-demo:passwordFieldSnapshot
 ./gradlew :swingnext-demo:multiSelectComboBoxSnapshot
 ```
 
@@ -286,7 +317,7 @@ swingnext/
 ## 设计要点
 
 - **单一工厂**：`SwingNext` 是唯一组件入口。标准组件用 `button` / `label` / `textField` /
-  `panel` / `frame`；SwingX 组件用 `xTable` / `xDatePicker` 等 `x` 前缀方法。
+  `passwordField` / `panel` / `frame`；SwingX 组件用 `xTable` / `xDatePicker` 等 `x` 前缀方法。
 - **Builder 类型公开**：`ButtonBuilder`、`PanelBuilder`、`JXTableBuilder` 等可用于声明变量或扩展，
   日常从 `SwingNext` 进入。
 - `Builder<T>` 只有一个方法：`build()`，返回原生对象；Builder 一次性。
@@ -300,7 +331,7 @@ swingnext/
 
 ## 测试
 
-当前 90 个 JUnit 5 用例，覆盖 Builder、FlatLaf 与数字/正则文本框增强、SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
+当前 101 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
 
 ## 许可证
 

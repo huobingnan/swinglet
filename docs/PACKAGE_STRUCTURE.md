@@ -28,7 +28,10 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── LabelBuilder.java
 │   ├── LabelVariant.java
 │   ├── TextFieldBuilder.java
+│   ├── PasswordFieldBuilder.java
 │   ├── NumberInputFilter.java      数字输入的构建期 DocumentFilter
+│   ├── RegexValidation.java        文本框/密码框共用的正则校验
+│   ├── FlatStyles.java             构建期 FlatLaf style 合并
 │   ├── PanelBuilder.java
 │   ├── FrameBuilder.java
 │   ├── JXBusyLabelBuilder.java
@@ -110,6 +113,7 @@ swingnext-core/src/test/java/buddha/swingnext/
 │   ├── ButtonBuilderTest.java
 │   ├── LabelBuilderTest.java
 │   ├── TextFieldBuilderTest.java
+│   ├── PasswordFieldBuilderTest.java
 │   ├── PanelBuilderTest.java
 │   └── SwingXBuildersTest.java
 └── component/

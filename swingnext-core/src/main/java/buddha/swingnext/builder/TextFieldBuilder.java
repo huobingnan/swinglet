@@ -410,104 +410,15 @@ public final class TextFieldBuilder extends ComponentBuilder<JTextField, TextFie
             }
         }
         if (validationPattern != null) {
-            ValidationListener validation = new ValidationListener(
-                    field, validationPattern, validationMessage, validationHandlers);
-            field.getDocument().addDocumentListener(validation);
             // 初始文本也要反映校验状态，但不触发 onValidation（监听器约定只在变化时回调）
-            validation.validate(false);
+            RegexValidation.install(
+                    field, field::getText, validationPattern, validationMessage, validationHandlers);
         }
         if (!changeHandlers.isEmpty()) {
             field.getDocument().addDocumentListener(new ChangeListener(field, changeHandlers));
         }
         for (Consumer<ActionEvent> handler : enterHandlers) {
             field.addActionListener(handler::accept);
-        }
-    }
-
-    private static final class ValidationListener implements DocumentListener {
-
-        private final JTextField field;
-        private final Pattern pattern;
-        private final String errorMessage;
-        private final List<Consumer<Boolean>> handlers;
-        private final String baseTooltip;
-        private final String baseStyle;
-        private final String baseAccessibleDescription;
-        private final String errorStyle;
-
-        private ValidationListener(JTextField field, Pattern pattern, String errorMessage,
-                                   List<Consumer<Boolean>> handlers) {
-            this.field = field;
-            this.pattern = pattern;
-            this.errorMessage = errorMessage;
-            this.handlers = List.copyOf(handlers);
-            this.baseTooltip = field.getToolTipText();
-            this.baseStyle = currentStyle(field);
-            this.baseAccessibleDescription = field.getAccessibleContext().getAccessibleDescription();
-            this.errorStyle = errorStyle(baseStyle);
-        }
-
-        @Override
-        public void insertUpdate(DocumentEvent event) {
-            validate(true);
-        }
-
-        @Override
-        public void removeUpdate(DocumentEvent event) {
-            validate(true);
-        }
-
-        @Override
-        public void changedUpdate(DocumentEvent event) {
-            validate(true);
-        }
-
-        private void validate(boolean notify) {
-            String value = field.getText();
-            boolean valid = value.isEmpty() || pattern.matcher(value).matches();
-            if (valid) {
-                field.putClientProperty(FlatClientProperties.STYLE, baseStyle);
-                field.setToolTipText(baseTooltip);
-                field.getAccessibleContext().setAccessibleDescription(baseAccessibleDescription);
-            } else {
-                field.putClientProperty(FlatClientProperties.STYLE, errorStyle);
-                if (errorMessage != null) {
-                    field.setToolTipText(errorMessage);
-                    field.getAccessibleContext().setAccessibleDescription(errorMessage);
-                }
-            }
-            if (notify) {
-                for (Consumer<Boolean> handler : handlers) {
-                    handler.accept(valid);
-                }
-            }
-        }
-
-        private static String currentStyle(JTextField field) {
-            Object style = field.getClientProperty(FlatClientProperties.STYLE);
-            if (style instanceof String text && !text.isBlank()) {
-                return text;
-            }
-            return null;
-        }
-
-        /**
-         * 错误态只改边框颜色，不叠加 FlatLaf 的 outline 环（默认会额外画 3px）。
-         * focusColor 同步为错误色，保证聚焦时焦点环与错误边框同色、总粗细与正常聚焦一致。
-         * 使用 FlatLaf 的 {@code $} 引用，主题切换时仍能解析到当前主题的错误色。
-         */
-        private static String errorStyle(String baseStyle) {
-            String error = "borderColor: $Component.error.focusedBorderColor"
-                    + "; focusedBorderColor: $Component.error.focusedBorderColor"
-                    + "; focusColor: $Component.error.focusedBorderColor";
-            if (baseStyle == null) {
-                return error;
-            }
-            String base = baseStyle.strip();
-            if (base.endsWith(";")) {
-                base = base.substring(0, base.length() - 1).strip();
-            }
-            return base.isEmpty() ? error : base + "; " + error;
         }
     }
 

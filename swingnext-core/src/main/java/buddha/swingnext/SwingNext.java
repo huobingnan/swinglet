@@ -6,6 +6,7 @@ import buddha.swingnext.builder.LabelBuilder;
 import buddha.swingnext.builder.MultiSelectComboBoxBuilder;
 import buddha.swingnext.builder.TextFieldBuilder;
 import buddha.swingnext.builder.PanelBuilder;
+import buddha.swingnext.builder.PasswordFieldBuilder;
 import buddha.swingnext.builder.JXBusyLabelBuilder;
 import buddha.swingnext.builder.JXCollapsiblePaneBuilder;
 import buddha.swingnext.builder.JXComboBoxBuilder;
@@ -97,6 +98,25 @@ public final class SwingNext {
      */
     public static TextFieldBuilder textField(String text) {
         return new TextFieldBuilder(text);
+    }
+
+    /**
+     * 创建密码框 Builder。
+     *
+     * @return 密码框 Builder
+     */
+    public static PasswordFieldBuilder passwordField() {
+        return new PasswordFieldBuilder();
+    }
+
+    /**
+     * 创建带初始密码的密码框 Builder。
+     *
+     * @param text 初始密码
+     * @return 密码框 Builder
+     */
+    public static PasswordFieldBuilder passwordField(String text) {
+        return new PasswordFieldBuilder(text);
     }
 
     /**
