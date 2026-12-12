@@ -1,0 +1,130 @@
+# 包结构约定
+
+> 状态：已落地 · 2026-12-12
+
+## 目标
+
+`component` 和 `builder` 下**不再分子包**，所有类直接放在这一层：
+
+- **`component`**：自定义运行时组件，以及它们私有的运行时依赖。
+- **`builder`**：`Builder` 契约、构建基础设施、所有 Builder，以及构建期支撑（变体、样式）。
+- **`event` / `util`**：事件总线与 EDT 等基础设施，不属于组件或构建器。
+- **`SwingNext`**：根包里的统一门面，只做工厂、安装和转发。
+
+类多了以后用**类名前缀**区分职责，而不是继续拆子包。
+
+## 目录树
+
+```text
+swingnext-core/src/main/java/buddha/swingnext/
+├── SwingNext.java                 统一工厂 + 外观安装
+├── builder/
+│   ├── Builder.java
+│   ├── AbstractBuilder.java
+│   ├── ComponentBuilder.java
+│   ├── ButtonBuilder.java
+│   ├── ButtonStyles.java
+│   ├── ButtonVariant.java
+│   ├── LabelBuilder.java
+│   ├── LabelVariant.java
+│   ├── TextFieldBuilder.java
+│   ├── PanelBuilder.java
+│   ├── FrameBuilder.java
+│   ├── JXBusyLabelBuilder.java
+│   ├── JXCollapsiblePaneBuilder.java
+│   ├── JXComboBoxBuilder.java
+│   ├── JXDatePickerBuilder.java
+│   ├── JXHeaderBuilder.java
+│   ├── JXHyperlinkBuilder.java
+│   ├── JXListBuilder.java
+│   ├── JXMonthViewBuilder.java
+│   ├── JXSearchFieldBuilder.java
+│   ├── JXStatusBarBuilder.java
+│   ├── JXTableBuilder.java
+│   ├── JXTaskPaneBuilder.java
+│   ├── JXTaskPaneContainerBuilder.java
+│   ├── JXTitledPanelBuilder.java
+│   ├── JXTreeBuilder.java
+│   ├── SwingXStyles.java           SwingX 构建期样式
+│   ├── JImageViewerBuilder.java
+│   └── MultiSelectComboBoxBuilder.java
+├── component/
+│   ├── JEventPanel.java
+│   ├── JImageViewer.java
+│   ├── ImageCanvas.java
+│   ├── ImageFileFilter.java
+│   ├── ImageLoader.java
+│   ├── ImageTransform.java
+│   ├── ThumbnailStrip.java
+│   ├── JMultiSelectComboBox.java
+│   ├── MultiSelectModel.java
+│   ├── MultiSelectPopup.java
+│   └── CheckListRenderer.java
+├── event/
+│   └── Events.java
+└── util/
+    └── Edt.java
+```
+
+## 依赖方向
+
+```text
+SwingNext (root)
+   ├──────────────► util
+   └──► builder
+          ├──► component ──► event / JDK / FlatLaf
+          ├──► util
+          └──► JDK / FlatLaf / SwingX
+```
+
+规则：
+
+1. `component` **不能** import `builder`，也不能 import 根包 `SwingNext`。
+2. `builder` 可以 import `component`；不能反向依赖 `SwingNext`。
+3. `component` 可以依赖 `event`、`util`、Swing/FlatLaf 等运行时库。
+4. `SwingNext` 作为门面，可以 import `builder`，但不承载组件实现。
+5. `FrameBuilder` 使用 `util.Edt`，不 import `SwingNext`，避免根包与 builder 的循环依赖。
+6. `demo` 只依赖 `swingnext-core` 的公开 API。
+
+## 命名与归属
+
+| 类型 | 归属 | 例子 |
+| :--- | :--- | :--- |
+| 自定义组件（`J` 前缀） | `component` | `JEventPanel`、`JImageViewer`、`JMultiSelectComboBox` |
+| 组件私有辅助类 | `component` | `ImageCanvas`、`MultiSelectPopup`、`MultiSelectModel`、`CheckListRenderer` |
+| Builder（`XxxBuilder`） | `builder` | `ButtonBuilder`、`JXTableBuilder`、`JImageViewerBuilder` |
+| 构建期枚举/样式 | `builder` | `ButtonVariant`、`ButtonStyles`、`SwingXStyles` |
+| 统一工厂方法 | 根包 `SwingNext` | `SwingNext.multiSelectComboBox(...)` |
+| 事件/EDT 基础设施 | `event` / `util` | `Events`、`Edt` |
+
+> 判断规则：运行时组件及其私有依赖放 `component`；只在构建阶段使用的 Builder、变体、样式放 `builder`。
+
+## 测试目录
+
+测试包保持扁平，与被测类一致：
+
+```text
+swingnext-core/src/test/java/buddha/swingnext/
+├── builder/
+│   ├── ButtonBuilderTest.java
+│   ├── LabelBuilderTest.java
+│   ├── TextFieldBuilderTest.java
+│   ├── PanelBuilderTest.java
+│   └── SwingXBuildersTest.java
+└── component/
+    ├── JEventPanelTest.java
+    ├── JImageViewerTest.java
+    ├── ImageTransformTest.java
+    ├── JMultiSelectComboBoxTest.java
+    └── MultiSelectModelTest.java
+```
+
+## 新增代码检查清单
+
+- 新增自定义组件 → 直接放 `component/<Name>.java`，不要再建子包。
+- 新增组件私有 renderer/model/popup → 也直接放 `component`，用类名区分。
+- 新增 Builder → 直接放 `builder/<Name>Builder.java`。
+- 新增组件变体/样式 → 放 `builder`。
+- 新增工厂方法 → 只加到 `SwingNext`。
+- 检查依赖方向：`component` 不能反向依赖 `builder`，`builder` 不能依赖 `SwingNext`。
+- 类数量继续增长时，优先考虑拆模块，而不是重新引入子包。

@@ -1,0 +1,375 @@
+package buddha.swingnext;
+
+import buddha.swingnext.builder.ButtonBuilder;
+import buddha.swingnext.builder.JImageViewerBuilder;
+import buddha.swingnext.builder.LabelBuilder;
+import buddha.swingnext.builder.MultiSelectComboBoxBuilder;
+import buddha.swingnext.builder.TextFieldBuilder;
+import buddha.swingnext.builder.PanelBuilder;
+import buddha.swingnext.builder.JXBusyLabelBuilder;
+import buddha.swingnext.builder.JXCollapsiblePaneBuilder;
+import buddha.swingnext.builder.JXComboBoxBuilder;
+import buddha.swingnext.builder.JXDatePickerBuilder;
+import buddha.swingnext.builder.JXHeaderBuilder;
+import buddha.swingnext.builder.JXHyperlinkBuilder;
+import buddha.swingnext.builder.JXListBuilder;
+import buddha.swingnext.builder.JXMonthViewBuilder;
+import buddha.swingnext.builder.JXSearchFieldBuilder;
+import buddha.swingnext.builder.JXStatusBarBuilder;
+import buddha.swingnext.builder.JXTableBuilder;
+import buddha.swingnext.builder.JXTaskPaneBuilder;
+import buddha.swingnext.builder.JXTaskPaneContainerBuilder;
+import buddha.swingnext.builder.JXTitledPanelBuilder;
+import buddha.swingnext.builder.JXTreeBuilder;
+import buddha.swingnext.builder.SwingXStyles;
+import buddha.swingnext.builder.FrameBuilder;
+import buddha.swingnext.util.Edt;
+import com.formdev.flatlaf.FlatLaf;
+import com.formdev.flatlaf.FlatLightLaf;
+
+import javax.swing.ComboBoxModel;
+import javax.swing.ListModel;
+import javax.swing.UIManager;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableModel;
+import javax.swing.tree.TreeModel;
+import java.io.File;
+import java.util.Collection;
+import java.util.Date;
+import java.util.concurrent.Callable;
+
+/**
+ * 框架统一入口：组件工厂、外观安装、EDT 调度。
+ */
+public final class SwingNext {
+
+    private SwingNext() {
+    }
+
+    /**
+     * 安装 FlatLaf 与框架默认外观。应在创建任何 Swing 组件之前调用。
+     */
+    public static void install() {
+        onEdt(() -> {
+            installLookAndFeel();
+            return null;
+        });
+    }
+
+    // ---------------------------------------------------------------------
+    // 统一组件工厂
+    // ---------------------------------------------------------------------
+
+    /**
+     * 创建按钮 Builder。
+     *
+     * @param text 按钮文字
+     * @return 按钮 Builder
+     */
+    public static ButtonBuilder button(String text) {
+        return new ButtonBuilder(text);
+    }
+
+    /**
+     * 创建标签 Builder。
+     *
+     * @param text 标签文字
+     * @return 标签 Builder
+     */
+    public static LabelBuilder label(String text) {
+        return new LabelBuilder(text);
+    }
+
+    /**
+     * 创建文本框 Builder。
+     *
+     * @return 文本框 Builder
+     */
+    public static TextFieldBuilder textField() {
+        return new TextFieldBuilder();
+    }
+
+    /**
+     * 创建带初始文本的文本框 Builder。
+     *
+     * @param text 初始文本
+     * @return 文本框 Builder
+     */
+    public static TextFieldBuilder textField(String text) {
+        return new TextFieldBuilder(text);
+    }
+
+    /**
+     * 创建使用 MigLayout 的面板 Builder。
+     *
+     * @param layoutConstraints MigLayout 布局约束
+     * @return 面板 Builder
+     */
+    public static PanelBuilder panel(String layoutConstraints) {
+        return new PanelBuilder(layoutConstraints, "", "");
+    }
+
+    /**
+     * 创建使用 MigLayout 的面板 Builder。
+     *
+     * @param layoutConstraints MigLayout 布局约束
+     * @param columnConstraints MigLayout 列约束
+     * @return 面板 Builder
+     */
+    public static PanelBuilder panel(String layoutConstraints, String columnConstraints) {
+        return new PanelBuilder(layoutConstraints, columnConstraints, "");
+    }
+
+    /**
+     * 创建使用 MigLayout 的面板 Builder。
+     *
+     * @param layoutConstraints MigLayout 布局约束
+     * @param columnConstraints MigLayout 列约束
+     * @param rowConstraints    MigLayout 行约束
+     * @return 面板 Builder
+     */
+    public static PanelBuilder panel(String layoutConstraints, String columnConstraints,
+                                     String rowConstraints) {
+        return new PanelBuilder(layoutConstraints, columnConstraints, rowConstraints);
+    }
+
+    /**
+     * 纵向排列的常用面板预设。
+     *
+     * @param gap 行间距（像素）
+     * @return 面板 Builder
+     */
+    public static PanelBuilder vBox(int gap) {
+        return new PanelBuilder(
+                "fillx, wrap 1, gapy " + nonNegativeGap(gap),
+                "[grow,fill]",
+                "[]");
+    }
+
+    /**
+     * 横向排列的常用面板预设。
+     *
+     * @param gap 列间距（像素）
+     * @return 面板 Builder
+     */
+    public static PanelBuilder hBox(int gap) {
+        return new PanelBuilder(
+                "fillx, gapx " + nonNegativeGap(gap),
+                "[]",
+                "[]");
+    }
+
+    /**
+     * 页面级面板：填满父容器，默认 24px 内边距。
+     *
+     * @return 面板 Builder
+     */
+    public static PanelBuilder page() {
+        return new PanelBuilder("fill, insets 24", "[grow,fill]", "[grow,fill]");
+    }
+
+    /**
+     * 创建窗口 Builder。
+     *
+     * @param title 窗口标题
+     * @return 窗口 Builder
+     */
+    public static FrameBuilder frame(String title) {
+        return new FrameBuilder(title);
+    }
+
+    // ---------------------------------------------------------------------
+    // SwingX 增强组件（x 前缀，显式 opt-in）
+    // ---------------------------------------------------------------------
+
+    public static JXTableBuilder xTable() {
+        return new JXTableBuilder();
+    }
+
+    public static JXTableBuilder xTable(TableModel model) {
+        return new JXTableBuilder(model);
+    }
+
+    public static JXTableBuilder xTable(Object[][] data, String[] columns) {
+        return new JXTableBuilder(new DefaultTableModel(data, columns));
+    }
+
+    public static JXTreeBuilder xTree() {
+        return new JXTreeBuilder();
+    }
+
+    public static JXTreeBuilder xTree(TreeModel model) {
+        return new JXTreeBuilder(model);
+    }
+
+    public static JXListBuilder xList() {
+        return new JXListBuilder();
+    }
+
+    public static JXListBuilder xList(Object[] items) {
+        return new JXListBuilder(items);
+    }
+
+    public static JXListBuilder xList(ListModel model) {
+        return new JXListBuilder(model);
+    }
+
+    public static JXComboBoxBuilder xComboBox() {
+        return new JXComboBoxBuilder();
+    }
+
+    public static JXComboBoxBuilder xComboBox(Object[] items) {
+        return new JXComboBoxBuilder(items);
+    }
+
+    public static JXComboBoxBuilder xComboBox(ComboBoxModel model) {
+        return new JXComboBoxBuilder(model);
+    }
+
+    public static JXDatePickerBuilder xDatePicker() {
+        return new JXDatePickerBuilder();
+    }
+
+    public static JXDatePickerBuilder xDatePicker(Date date) {
+        return new JXDatePickerBuilder(date);
+    }
+
+    public static JXMonthViewBuilder xMonthView() {
+        return new JXMonthViewBuilder();
+    }
+
+    public static JXMonthViewBuilder xMonthView(Date date) {
+        return new JXMonthViewBuilder(date);
+    }
+
+    public static JXBusyLabelBuilder xBusyLabel() {
+        return new JXBusyLabelBuilder();
+    }
+
+    public static JXHyperlinkBuilder xHyperlink(String text) {
+        return new JXHyperlinkBuilder(text);
+    }
+
+    public static JXSearchFieldBuilder xSearchField() {
+        return new JXSearchFieldBuilder();
+    }
+
+    public static JXSearchFieldBuilder xSearchField(String text) {
+        return new JXSearchFieldBuilder(text);
+    }
+
+    public static JXStatusBarBuilder xStatusBar() {
+        return new JXStatusBarBuilder();
+    }
+
+    public static JXTaskPaneBuilder xTaskPane() {
+        return new JXTaskPaneBuilder();
+    }
+
+    public static JXTaskPaneBuilder xTaskPane(String title) {
+        return new JXTaskPaneBuilder(title);
+    }
+
+    public static JXTaskPaneContainerBuilder xTaskPaneContainer() {
+        return new JXTaskPaneContainerBuilder();
+    }
+
+    public static JXCollapsiblePaneBuilder xCollapsiblePane() {
+        return new JXCollapsiblePaneBuilder();
+    }
+
+    public static JXTitledPanelBuilder xTitledPanel() {
+        return new JXTitledPanelBuilder();
+    }
+
+    public static JXTitledPanelBuilder xTitledPanel(String title) {
+        return new JXTitledPanelBuilder(title);
+    }
+
+    public static JXHeaderBuilder xHeader() {
+        return new JXHeaderBuilder();
+    }
+
+    public static JXHeaderBuilder xHeader(String title, String description) {
+        return new JXHeaderBuilder(title, description);
+    }
+
+    /**
+     * 创建图片查看器 Builder。
+     *
+     * @return 图片查看器 Builder
+     */
+    public static JImageViewerBuilder imageViewer() {
+        return new JImageViewerBuilder();
+    }
+
+    /**
+     * 创建图片查看器 Builder，并打开指定文件。
+     *
+     * @param file 图片文件
+     * @return 图片查看器 Builder
+     */
+    public static JImageViewerBuilder imageViewer(File file) {
+        return new JImageViewerBuilder().file(file);
+    }
+
+    /**
+     * 创建多选 ComboBox Builder。
+     *
+     * @param <E> 选项类型
+     * @return 多选 ComboBox Builder
+     */
+    public static <E> MultiSelectComboBoxBuilder<E> multiSelectComboBox() {
+        return new MultiSelectComboBoxBuilder<>();
+    }
+
+    /**
+     * 创建带候选列表的多选 ComboBox Builder。
+     *
+     * @param items 候选项
+     * @param <E>   选项类型
+     * @return 多选 ComboBox Builder
+     */
+    public static <E> MultiSelectComboBoxBuilder<E> multiSelectComboBox(Collection<E> items) {
+        return new MultiSelectComboBoxBuilder<>(items);
+    }
+
+    private static int nonNegativeGap(int gap) {
+        if (gap < 0) {
+            throw new IllegalArgumentException("gap must not be negative");
+        }
+        return gap;
+    }
+
+    /**
+     * 在 EDT 上异步执行任务；如果当前已经是 EDT，则直接执行。
+     *
+     * @param task 任务
+     */
+    public static void onEdt(Runnable task) {
+        Edt.run(task);
+    }
+
+    /**
+     * 在 EDT 上同步执行任务并返回结果；如果当前已经是 EDT，则直接执行。
+     *
+     * @param task 任务
+     * @param <T>  结果类型
+     * @return 任务结果
+     */
+    public static <T> T onEdt(Callable<T> task) {
+        return Edt.call(task);
+    }
+
+    private static void installLookAndFeel() {
+        FlatLaf.setup(new FlatLightLaf());
+
+        UIManager.put("Component.arc", 8);
+        UIManager.put("Button.arc", 8);
+        UIManager.put("TextComponent.arc", 8);
+        UIManager.put("Component.focusWidth", 1);
+        UIManager.put("ScrollBar.showButtons", false);
+
+        SwingXStyles.install();
+    }
+}

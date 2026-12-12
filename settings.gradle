@@ -1,0 +1,3 @@
+rootProject.name = 'swingnext'
+include 'swingnext-core'
+include 'swingnext-demo'

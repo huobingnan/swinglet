@@ -1,0 +1,239 @@
+# swingnext
+
+渐进式、零侵入、融合的 Swing UI 快速开发框架。
+
+- **渐进式**：所有 Builder 的 `build()` 都返回 Swing 原生组件，学习成本低。
+- **零侵入**：不改变既有 Swing 开发方式，原生组件、原生监听器随时可用。
+- **融合**：整合 FlatLaf、MigLayout、modal-dialog、SwingX 的能力。
+- **单一工厂**：所有组件从 `SwingNext.*` 一个入口进入，不维护多个分散工厂。
+- **图片查看器**：内置 `JImageViewer`，支持缩放、拖动、旋转、目录导航、缩略图、全屏、幻灯片。
+- **事件总线**：`JEventPanel` 在挂载/卸载时自动注册/反注册 EventBus，跨组件通信不再手工管理订阅。
+- **多选组件**：`JMultiSelectComboBox` 支持搜索、复选框、全选/反选/清空、禁用项和摘要展示。
+
+![JImageViewer](docs/images/jimageviewer.png)
+
+## 当前进度
+
+**已跑通**：
+
+- M0：Builder 核心抽象、统一 `SwingNext` 工厂、Button / Label / TextField / Panel / Frame。
+- SwingX 核心增强组件：`xTable` / `xTree` / `xList` / `xComboBox` / `xDatePicker` /
+  `xMonthView` / `xBusyLabel` / `xHyperlink` / `xSearchField` / `xStatusBar` /
+  `xTaskPane` / `xTaskPaneContainer` / `xCollapsiblePane` / `xTitledPanel` / `xHeader`。
+- `JImageViewer`：打开/异步加载、适应窗口、滚轮/按钮缩放、拖动平移、视图旋转、状态栏、
+  目录上一张/下一张、缩略图胶片条、全屏、幻灯片、拖放、键盘快捷键。
+- `JEventPanel`：`SwingNext.panel(...)` 默认构建，`addNotify` 注册 EventBus、
+  `removeNotify` 反注册、`dispose` 清理；`on(Class, Consumer)` handler 保证在 EDT。
+- `JMultiSelectComboBox`：搜索、复选框列表、全选/反选/清空、禁用项、摘要文本、立即生效；
+  `JPopupMenu` 内含搜索框和操作栏。
+
+下一步：M1/M2 常用组件与弹框/主题、SwingX 进阶组件、查看器进阶（EXIF/动图等）。
+详见 [docs/PLAN.md](docs/PLAN.md)、
+[docs/PLAN_SWINGX_IMAGE.md](docs/PLAN_SWINGX_IMAGE.md) 与
+[docs/PLAN_EVENT_BUS.md](docs/PLAN_EVENT_BUS.md)。
+
+多选 ComboBox 的实现见 [docs/PLAN_MULTI_SELECT_COMBOBOX.md](docs/PLAN_MULTI_SELECT_COMBOBOX.md)。
+
+包结构约定见 [docs/PACKAGE_STRUCTURE.md](docs/PACKAGE_STRUCTURE.md)。
+
+## 环境要求
+
+- JDK 17
+- Gradle 8.x（已提供 Wrapper）
+
+> 说明：MigLayout 11.4.3 为 Java 11 字节码，兼容 JDK 17；11.5.x 需要 Java 21，
+> 因此本项目固定使用 11.4.3。
+
+## 快速开始
+
+```java
+import buddha.swingnext.SwingNext;
+
+public final class QuickStart {
+
+    public static void main(String[] args) {
+        SwingNext.install();
+        SwingNext.onEdt(QuickStart::show);
+    }
+
+    private static void show() {
+        SwingNext.frame("swingnext")
+                .size(640, 360)
+                .center()
+                .content(SwingNext.panel("fill, insets 24")
+                        .add(SwingNext.label("Hello, swingnext").title())
+                        .add(SwingNext.button("确定")
+                                .primary()
+                                .onClick(event -> System.out.println("clicked"))
+                                .build())
+                        .build())
+                .show();
+    }
+}
+```
+
+### SwingX 增强组件
+
+SwingX 组件统一使用 `x` 前缀，和标准 Swing 组件区分：
+
+```java
+import buddha.swingnext.SwingNext;
+import org.jdesktop.swingx.JXTable;
+
+JXTable table = SwingNext.xTable(
+                new Object[][]{{"Alice", "Admin"}, {"Bob", "User"}},
+                new String[]{"Name", "Role"})
+        .columnControl(true)
+        .packAll()
+        .build();
+```
+
+### 图片查看器
+
+```java
+import buddha.swingnext.SwingNext;
+import buddha.swingnext.component.JImageViewer;
+
+import java.io.File;
+
+JImageViewer viewer = SwingNext.imageViewer()
+        .thumbnails(true)
+        .build();
+
+viewer.open(new File("photo.jpg"));
+```
+
+### 跨组件通信
+
+`JEventPanel` 将 EventBus 生命周期收口到面板挂载/卸载：
+
+```java
+import buddha.swingnext.component.JEventPanel;
+import buddha.swingnext.SwingNext;
+
+public record UserSelected(long userId) {
+}
+
+JEventPanel panel = SwingNext.panel("fill, insets 16")
+        .add(SwingNext.label("用户详情"))
+        .build();
+
+panel.on(UserSelected.class, event ->
+        System.out.println("selected: " + event.userId()));
+
+panel.post(new UserSelected(42));
+```
+
+- `addNotify` 时注册 EventBus，`removeNotify` 时反注册，`dispose` 做最终清理。
+- handler 一定在 EDT 执行；父类型 handler 可以接收子类型事件。
+- 支持 `postSticky` / `getSticky` / `removeSticky`。
+
+![JEventPanel / EventBus](docs/images/eventbus.png)
+
+### 多选 ComboBox
+
+```java
+import buddha.swingnext.SwingNext;
+import buddha.swingnext.component.JMultiSelectComboBox;
+
+JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
+        .itemText(User::name)
+        .placeholder("选择用户")
+        .searchable(true)
+        .disabledPredicate(User::disabled)
+        .onSelectionChange(selected -> status.setText(selected.size() + " 个用户"))
+        .build();
+```
+
+- 勾选立即生效；popup 内搜索、全选/反选/清空、禁用项。
+- 摘要：0 项 placeholder；1 项名称；2 项 `A, B`；3+ 项 `A, B +N`。
+- 选择变化通过 `onSelectionChange` 在 EDT 回调；需要跨组件通信时由视图 `post` 事件。
+
+![多选字段](docs/images/multiselect-field.png)
+
+![多选 popup](docs/images/multiselect-popup.png)
+
+## 运行 demo
+
+```bash
+# M0 基础 demo
+./gradlew :swingnext-demo:run
+
+# JImageViewer
+./gradlew :swingnext-demo:imageViewer
+
+# SwingX 组件画廊
+./gradlew :swingnext-demo:swingxGallery
+
+# EventBus / JEventPanel 通信
+./gradlew :swingnext-demo:eventBus
+
+# 多选 ComboBox
+./gradlew :swingnext-demo:multiSelectComboBox
+```
+
+无头生成截图：
+
+```bash
+./gradlew :swingnext-demo:snapshot
+./gradlew :swingnext-demo:imageViewerSnapshot
+./gradlew :swingnext-demo:swingxGallerySnapshot
+./gradlew :swingnext-demo:eventBusSnapshot
+./gradlew :swingnext-demo:multiSelectComboBoxSnapshot
+```
+
+截图输出在 `swingnext-demo/build/`。
+
+## 模块结构
+
+```
+swingnext/
+├── swingnext-core/
+│   ├── SwingNext.java              统一工厂
+│   ├── builder/                    所有 Builder、构建契约、构建期样式（扁平）
+│   ├── component/                  所有自定义组件及其私有依赖（扁平）
+│   ├── event/                      EventBus 封装
+│   └── util/                       EDT 等工具
+├── swingnext-demo/                 示例应用与截图
+└── docs/
+    ├── PLAN.md                     架构与里程碑
+    ├── PACKAGE_STRUCTURE.md        包结构约定
+    ├── PLAN_SWINGX_IMAGE.md        SwingX 与图片查看器专项
+    ├── PLAN_EVENT_BUS.md           事件总线与 JEventPanel
+    └── PLAN_MULTI_SELECT_COMBOBOX.md 多选 ComboBox
+```
+
+## 依赖项
+
+| 依赖 | 版本 | 协议 | 用途 |
+| :--- | :--- | :--- | :--- |
+| FlatLaf | 3.8 | Apache 2.0 | 现代 Look & Feel、客户端属性、主题 |
+| FlatLaf Extras | 3.8 | Apache 2.0 | SVG 图标（后续使用） |
+| MigLayout | 11.4.3 | BSD | 布局增强 |
+| modal-dialog | 2.6.2 | MIT | 现代弹框、Toast、抽屉（M2 使用） |
+| SwingX | 1.6.5-1 | **LGPL 2.1** | 增强组件（JXTable/Tree/DatePicker 等） |
+| EventBus | 3.3.1 | Apache 2.0 | 跨组件事件总线（`eventbus-java`） |
+| JUnit Jupiter | 5.11.4 | EPL 2.0 | 测试 |
+
+## 设计要点
+
+- **单一工厂**：`SwingNext` 是唯一组件入口。标准组件用 `button` / `label` / `textField` /
+  `panel` / `frame`；SwingX 组件用 `xTable` / `xDatePicker` 等 `x` 前缀方法。
+- **Builder 类型公开**：`ButtonBuilder`、`PanelBuilder`、`JXTableBuilder` 等可用于声明变量或扩展，
+  日常从 `SwingNext` 进入。
+- `Builder<T>` 只有一个方法：`build()`，返回原生对象；Builder 一次性。
+- `customize(Consumer<T>)` 在最后执行，可覆盖任何默认值，是零侵入的逃生舱。
+- 容器同时接受 `Component` 和 `Builder<? extends Component>`。
+- `JImageViewer` 是框架提供的复合组件：`JToolBar` + 自绘 `ImageCanvas` + 状态栏 + 可选缩略图。
+- `JEventPanel` 是面板基类：挂载时注册 EventBus，卸载时反注册；`on(...)` 的 handler 在 EDT 执行。
+- `SwingNext.panel(...)` 默认返回 `JEventPanel`，因为 `JEventPanel extends JPanel`，现有代码仍可按 `JPanel` 使用。
+- `JMultiSelectComboBox` 是叶子控件：继承 `JPanel`，不自动接入 EventBus；选择变化用 listener 通知。
+- 主题、间距、字体、按钮语义统一收口；SwingX 的默认样式由 `SwingXStyles` 轻度对齐 FlatLaf。
+
+## 测试
+
+当前 73 个 JUnit 5 用例，覆盖 Builder、SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
+
+## 许可证
+
+待定（计划 Apache 2.0）。SwingX 为 **LGPL 2.1**，作为依赖使用，分发时需遵循其许可。

@@ -1,0 +1,131 @@
+allprojects {
+    group = 'buddha'
+    version = rootProject.properties['swingnext.version']
+
+    repositories {
+        mavenCentral()
+    }
+}
+
+subprojects {
+    apply plugin: 'java-library'
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(17)
+        }
+    }
+
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.release = 17
+    }
+
+    tasks.withType(Test).configureEach {
+        useJUnitPlatform()
+        systemProperty 'java.awt.headless', 'true'
+    }
+}
+
+project(':swingnext-core') {
+    version = rootProject.properties['swingnext-core.version']
+
+    def flatlafVersion = rootProject.properties['swingnext-core.flatlaf.version']
+    def flatlafExtrasVersion = rootProject.properties['swingnext-core.flatlaf-extras.version']
+    def miglayoutVersion = rootProject.properties['swingnext-core.miglayout.version']
+    def modalDialogVersion = rootProject.properties['swingnext-core.modal-dialog.version']
+    def swingxVersion = rootProject.properties["swingnext-core.swingx.version"]
+    def eventbusVersion = rootProject.properties["swingnext-core.eventbus.version"]
+    dependencies {
+        api "com.formdev:flatlaf:$flatlafVersion"
+        api "com.formdev:flatlaf-extras:$flatlafExtrasVersion"
+        api "com.miglayout:miglayout-swing:$miglayoutVersion"
+        api "io.github.dj-raven:modal-dialog:$modalDialogVersion"
+        api "org.swinglabs.swingx:swingx-all:$swingxVersion"
+        api "org.greenrobot:eventbus-java:$eventbusVersion"
+
+        testImplementation platform('org.junit:junit-bom:5.11.4')
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+}
+
+project(':swingnext-demo') {
+    apply plugin: 'application'
+
+    dependencies {
+        implementation project(':swingnext-core')
+    }
+
+    application {
+        mainClass = 'buddha.swingnext.demo.DemoApp'
+    }
+
+    tasks.register('imageViewer', JavaExec) {
+        group = 'application'
+        description = 'Run the JImageViewer demo.'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.JImageViewerDemo'
+    }
+
+    tasks.register('eventBusSnapshot', JavaExec) {
+        group = 'verification'
+        description = 'Render the EventBus demo to build/eventbus.png (headless).'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.EventBusSnapshot'
+        systemProperty 'java.awt.headless', 'true'
+    }
+
+    tasks.register('multiSelectComboBoxSnapshot', JavaExec) {
+        group = 'verification'
+        description = 'Render the multi-select field to build/multiselect-field.png (headless).'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.MultiSelectComboBoxSnapshot'
+        systemProperty 'java.awt.headless', 'true'
+    }
+
+    tasks.register('multiSelectComboBox', JavaExec) {
+        group = 'application'
+        description = 'Run the JMultiSelectComboBox demo.'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.MultiSelectComboBoxDemo'
+    }
+
+    tasks.register('eventBus', JavaExec) {
+        group = 'application'
+        description = 'Run the EventBus / JEventPanel demo.'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.EventBusDemo'
+    }
+
+    tasks.register('swingxGallery', JavaExec) {
+        group = 'application'
+        description = 'Run the SwingX gallery demo.'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.SwingXGalleryDemo'
+    }
+
+    tasks.register('imageViewerSnapshot', JavaExec) {
+        group = 'verification'
+        description = 'Render the JImageViewer demo to build/jimageviewer.png (headless).'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.JImageViewerSnapshot'
+        systemProperty 'java.awt.headless', 'true'
+    }
+
+    tasks.register('swingxGallerySnapshot', JavaExec) {
+        group = 'verification'
+        description = 'Render the SwingX gallery to build/swingx-gallery.png (headless).'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.SwingXGallerySnapshot'
+        systemProperty 'java.awt.headless', 'true'
+    }
+
+    tasks.register('snapshot', JavaExec) {
+        group = 'verification'
+        description = 'Render the demo content to build/m0-demo.png (headless).'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.Snapshot'
+        systemProperty 'java.awt.headless', 'true'
+    }
+}
