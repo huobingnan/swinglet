@@ -10,6 +10,8 @@
 >
 > 多选 ComboBox 规划见 [PLAN_MULTI_SELECT_COMBOBOX.md](PLAN_MULTI_SELECT_COMBOBOX.md)。
 >
+> 音频播放组件规划见 [PLAN_AUDIO_PLAYER.md](PLAN_AUDIO_PLAYER.md)。
+>
 > 包结构约定见 [PACKAGE_STRUCTURE.md](PACKAGE_STRUCTURE.md)。
 
 ---

@@ -299,7 +299,8 @@ swingnext/
     ├── GIT_WORKFLOW.md             Git 提交约定
     ├── PLAN_SWINGX_IMAGE.md        SwingX 与图片查看器专项
     ├── PLAN_EVENT_BUS.md           事件总线与 JEventPanel
-    └── PLAN_MULTI_SELECT_COMBOBOX.md 多选 ComboBox
+    ├── PLAN_MULTI_SELECT_COMBOBOX.md 多选 ComboBox
+    └── PLAN_AUDIO_PLAYER.md        音频播放组件规划（草案）
 ```
 
 ## 依赖项
