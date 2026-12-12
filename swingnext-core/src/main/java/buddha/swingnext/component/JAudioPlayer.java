@@ -53,6 +53,9 @@ public final class JAudioPlayer extends JEventPanel {
     private static final Duration END_THRESHOLD = Duration.ofMillis(100);
     private static final Color DEFAULT_ACCENT = new Color(0x2563EB);
 
+    private final AudioPlayerLayout layout;
+    private final int artworkSize;
+    private final int primaryButtonSize;
     private final AudioEngineFactory engineFactory;
     private AudioEngine engine;
     private SwingWorker<Duration, Void> loader;
@@ -81,9 +84,14 @@ public final class JAudioPlayer extends JEventPanel {
     private final AudioSeekSlider seekSlider;
     private final JLabel positionLabel;
     private final JLabel durationLabel;
+    private final JLabel compactTimeLabel;
 
     private boolean updatingVolume;
     private int playingTicks;
+    private boolean waveformVisible;
+    private double[] waveformData;
+    private SwingWorker<double[], Void> waveformLoader;
+    private int waveformGeneration;
     private final Color mutedForeground;
     private final Color errorForeground;
 
@@ -96,7 +104,16 @@ public final class JAudioPlayer extends JEventPanel {
      * 创建一个空播放器。
      */
     public JAudioPlayer() {
-        this(ClipAudioEngine::new);
+        this(AudioPlayerLayout.BAR, ClipAudioEngine::new);
+    }
+
+    /**
+     * 创建指定布局的播放器。
+     *
+     * @param layout 布局
+     */
+    public JAudioPlayer(AudioPlayerLayout layout) {
+        this(layout, ClipAudioEngine::new);
     }
 
     /**
@@ -105,23 +122,34 @@ public final class JAudioPlayer extends JEventPanel {
      * @param engineFactory 引擎工厂
      */
     JAudioPlayer(AudioEngineFactory engineFactory) {
-        super(new BorderLayout(0, UIScale.scale(8)));
+        this(AudioPlayerLayout.BAR, engineFactory);
+    }
+
+    JAudioPlayer(AudioPlayerLayout layout, AudioEngineFactory engineFactory) {
+        super(new BorderLayout(0, UIScale.scale(
+                layout == AudioPlayerLayout.COMPACT ? 2 : 8)));
+        this.layout = Objects.requireNonNull(layout, "layout");
         this.engineFactory = Objects.requireNonNull(engineFactory, "engineFactory");
         this.mutedForeground = UIManager.getColor("Label.disabledForeground");
         this.errorForeground = UIManager.getColor("Component.error.focusedBorderColor");
+        this.artworkSize = UIScale.scale(layout == AudioPlayerLayout.COMPACT ? 28 : 44);
+        this.primaryButtonSize = UIScale.scale(layout == AudioPlayerLayout.COMPACT ? 32 : 44);
 
         setFocusable(true);
-        setBorder(new EmptyBorder(UIScale.scale(10), UIScale.scale(16),
-                UIScale.scale(10), UIScale.scale(16)));
+        setBorder(new EmptyBorder(
+                UIScale.scale(layout == AudioPlayerLayout.COMPACT ? 6 : 10),
+                UIScale.scale(layout == AudioPlayerLayout.COMPACT ? 10 : 16),
+                UIScale.scale(layout == AudioPlayerLayout.COMPACT ? 6 : 10),
+                UIScale.scale(layout == AudioPlayerLayout.COMPACT ? 10 : 16)));
         getAccessibleContext().setAccessibleName("音频播放器");
 
-        int artSize = UIScale.scale(44);
-        artworkLabel = new JLabel(AudioIcons.artworkPlaceholder(artSize, UIScale.scale(6)));
-        artworkLabel.setPreferredSize(new Dimension(artSize, artSize));
-        artworkLabel.setMinimumSize(new Dimension(artSize, artSize));
+        artworkLabel = new JLabel(AudioIcons.artworkPlaceholder(artworkSize, UIScale.scale(6)));
+        artworkLabel.setPreferredSize(new Dimension(artworkSize, artworkSize));
+        artworkLabel.setMinimumSize(new Dimension(artworkSize, artworkSize));
 
         titleLabel = new EllipsisLabel("");
-        titleLabel.setFont(boldFont(UIManager.getFont("Label.font"), 1f));
+        titleLabel.setFont(boldFont(UIManager.getFont("Label.font"),
+                layout == AudioPlayerLayout.COMPACT ? 0f : 1f));
         artistLabel = new EllipsisLabel("");
         artistLabel.setFont(smallFont(UIManager.getFont("Label.font")));
         artistLabel.setForeground(mutedForeground);
@@ -139,9 +167,15 @@ public final class JAudioPlayer extends JEventPanel {
         durationLabel = timeLabel();
         durationLabel.setHorizontalAlignment(JLabel.RIGHT);
         durationLabel.setText("--:--");
+        compactTimeLabel = timeLabel();
+        compactTimeLabel.setHorizontalAlignment(JLabel.RIGHT);
 
-        add(createTopRow(), BorderLayout.NORTH);
-        add(createSeekRow(), BorderLayout.CENTER);
+        if (layout == AudioPlayerLayout.COMPACT) {
+            add(createCompactContent(), BorderLayout.CENTER);
+        } else {
+            add(createTopRow(), BorderLayout.NORTH);
+            add(createSeekRow(), BorderLayout.CENTER);
+        }
 
         progressTimer = new Timer(PROGRESS_INTERVAL, event -> onProgressTick());
         progressTimer.setCoalesce(true);
@@ -156,8 +190,13 @@ public final class JAudioPlayer extends JEventPanel {
         updateStateUi();
         updateProgressUi();
 
-        setPreferredSize(new Dimension(UIScale.scale(720), UIScale.scale(96)));
-        setMinimumSize(new Dimension(UIScale.scale(520), UIScale.scale(88)));
+        if (layout == AudioPlayerLayout.COMPACT) {
+            setPreferredSize(new Dimension(UIScale.scale(380), UIScale.scale(64)));
+            setMinimumSize(new Dimension(UIScale.scale(300), UIScale.scale(60)));
+        } else {
+            setPreferredSize(new Dimension(UIScale.scale(720), UIScale.scale(96)));
+            setMinimumSize(new Dimension(UIScale.scale(520), UIScale.scale(88)));
+        }
     }
 
     // ------------------------------------------------------------------
@@ -196,6 +235,9 @@ public final class JAudioPlayer extends JEventPanel {
         closeEngine();
         progressTimer.stop();
 
+        cancelWaveform();
+        waveformData = null;
+        seekSlider.setWaveform(null);
         this.track = track;
         this.duration = null;
         this.position = Duration.ZERO;
@@ -247,6 +289,9 @@ public final class JAudioPlayer extends JEventPanel {
                     setState(AudioPlayerState.READY);
                     updateProgressUi();
                     updateStateUi();
+                    if (waveformVisible) {
+                        startWaveformLoad();
+                    }
                     if (autoplay) {
                         play();
                     }
@@ -436,6 +481,49 @@ public final class JAudioPlayer extends JEventPanel {
         return state;
     }
 
+    /**
+     * 当前布局。
+     *
+     * @return 布局
+     */
+    public AudioPlayerLayout getPlayerLayout() {
+        return layout;
+    }
+
+    /**
+     * 是否显示波形进度（默认关闭）。
+     *
+     * @param visible 是否显示
+     */
+    public void setWaveformVisible(boolean visible) {
+        if (waveformVisible == visible) {
+            return;
+        }
+        waveformVisible = visible;
+        if (!visible) {
+            cancelWaveform();
+            waveformData = null;
+            seekSlider.setWaveform(null);
+            return;
+        }
+        if (isPlayableState() && track != null && waveformData == null) {
+            startWaveformLoad();
+        }
+    }
+
+    public boolean isWaveformVisible() {
+        return waveformVisible;
+    }
+
+    /**
+     * 波形是否已经提取完成。
+     *
+     * @return 是否可用
+     */
+    public boolean isWaveformReady() {
+        return waveformData != null;
+    }
+
     public AudioTrack getTrack() {
         return track;
     }
@@ -506,6 +594,7 @@ public final class JAudioPlayer extends JEventPanel {
     @Override
     protected void onDispose() {
         cancelLoad();
+        cancelWaveform();
         closeEngine();
         progressTimer.stop();
         stateListeners.clear();
@@ -532,14 +621,39 @@ public final class JAudioPlayer extends JEventPanel {
         JPanel metadata = new JPanel(new BorderLayout(UIScale.scale(10), 0));
         metadata.setOpaque(false);
         metadata.add(artworkLabel, BorderLayout.WEST);
+        metadata.add(createTextPanel(), BorderLayout.CENTER);
+        return metadata;
+    }
 
+    private JPanel createTextPanel() {
         JPanel text = new JPanel(new MigLayout(
                 "insets 0, fillx, wrap 1, hidemode 3", "[grow,fill]", "[]2[]"));
         text.setOpaque(false);
         text.add(titleLabel, "growx");
         text.add(artistLabel, "growx");
-        metadata.add(text, BorderLayout.CENTER);
-        return metadata;
+        return text;
+    }
+
+    private JPanel createCompactContent() {
+        JPanel content = new JPanel(new BorderLayout(0, UIScale.scale(2)));
+        content.setOpaque(false);
+
+        JPanel top = new JPanel(new MigLayout(
+                "insets 0, fillx, gap 6", "[][grow,fill][][][]", "[]"));
+        top.setOpaque(false);
+        top.add(artworkLabel, "w " + artworkSize + "!, h " + artworkSize + "!");
+        top.add(createTextPanel(), "growx");
+        top.add(compactTimeLabel, "w " + UIScale.scale(82) + "!");
+        top.add(playPauseButton, "w " + primaryButtonSize + "!, h " + primaryButtonSize + "!");
+        top.add(muteButton, "w " + UIScale.scale(28) + "!, h " + UIScale.scale(28) + "!");
+
+        JPanel seekRow = new JPanel(new MigLayout("insets 0, fillx", "[grow,fill]", "[]"));
+        seekRow.setOpaque(false);
+        seekRow.add(seekSlider, "growx, h " + UIScale.scale(18) + "!");
+
+        content.add(top, BorderLayout.NORTH);
+        content.add(seekRow, BorderLayout.CENTER);
+        return content;
     }
 
     private JPanel createTransportPanel() {
@@ -548,7 +662,8 @@ public final class JAudioPlayer extends JEventPanel {
         transport.setOpaque(false);
         transport.add(stopButton, "w " + UIScale.scale(32) + "!, h " + UIScale.scale(32) + "!");
         transport.add(loopButton, "w " + UIScale.scale(32) + "!, h " + UIScale.scale(32) + "!");
-        transport.add(playPauseButton, "w " + UIScale.scale(44) + "!, h " + UIScale.scale(44) + "!");
+        transport.add(playPauseButton,
+                "w " + primaryButtonSize + "!, h " + primaryButtonSize + "!");
         return transport;
     }
 
@@ -571,10 +686,11 @@ public final class JAudioPlayer extends JEventPanel {
     }
 
     private JButton createPlayPauseButton() {
-        JButton button = new JButton(AudioIcons.play(UIScale.scale(20)));
+        int iconSize = UIScale.scale(layout == AudioPlayerLayout.COMPACT ? 18 : 20);
+        JButton button = new JButton(AudioIcons.play(iconSize));
         button.setFocusable(true);
         button.setForeground(Color.WHITE);
-        button.setPreferredSize(new Dimension(UIScale.scale(44), UIScale.scale(44)));
+        button.setPreferredSize(new Dimension(primaryButtonSize, primaryButtonSize));
         button.setToolTipText("播放 (Space)");
         button.getAccessibleContext().setAccessibleName("播放");
         button.addActionListener(event -> {
@@ -640,6 +756,7 @@ public final class JAudioPlayer extends JEventPanel {
                 "arc: 999; borderWidth: 0; background: " + hex(color)
                         + "; foreground: #ffffff; hoverBackground: " + hex(hover)
                         + "; pressedBackground: " + hex(pressed));
+        seekSlider.setAccent(color);
         seekSlider.putClientProperty(FlatClientProperties.STYLE,
                 "trackWidth: 4; trackArc: 999; trackValueColor: " + hex(color)
                         + "; thumbColor: " + hex(color)
@@ -675,9 +792,10 @@ public final class JAudioPlayer extends JEventPanel {
         boolean error = state == AudioPlayerState.ERROR;
 
         playPauseButton.setEnabled(playable || error);
+        int iconSize = UIScale.scale(layout == AudioPlayerLayout.COMPACT ? 18 : 20);
         playPauseButton.setIcon(state == AudioPlayerState.PLAYING
-                ? AudioIcons.pause(UIScale.scale(20))
-                : error ? AudioIcons.retry(UIScale.scale(20)) : AudioIcons.play(UIScale.scale(20)));
+                ? AudioIcons.pause(iconSize)
+                : error ? AudioIcons.retry(iconSize) : AudioIcons.play(iconSize));
         playPauseButton.setToolTipText(state == AudioPlayerState.PLAYING ? "暂停 (Space)"
                 : error ? "重试" : "播放 (Space)");
         playPauseButton.getAccessibleContext().setAccessibleName(
@@ -697,7 +815,7 @@ public final class JAudioPlayer extends JEventPanel {
             titleLabel.setText("未选择音频");
             artistLabel.setText("拖放音频文件到此处");
             artistLabel.setForeground(mutedForeground);
-            artworkLabel.setIcon(AudioIcons.artworkPlaceholder(UIScale.scale(44), UIScale.scale(6)));
+            artworkLabel.setIcon(AudioIcons.artworkPlaceholder(artworkSize, UIScale.scale(6)));
             titleLabel.setToolTipText(null);
             artistLabel.setToolTipText(null);
             return;
@@ -705,7 +823,7 @@ public final class JAudioPlayer extends JEventPanel {
 
         titleLabel.setText(track.displayTitle());
         titleLabel.setToolTipText(track.displayTitle());
-        artworkLabel.setIcon(AudioIcons.artwork(track.artwork(), UIScale.scale(44), UIScale.scale(6)));
+        artworkLabel.setIcon(AudioIcons.artwork(track.artwork(), artworkSize, UIScale.scale(6)));
 
         if (state == AudioPlayerState.ERROR) {
             artistLabel.setText(errorMessage == null ? "播放失败" : errorMessage);
@@ -724,6 +842,7 @@ public final class JAudioPlayer extends JEventPanel {
     private void updateProgressUi() {
         positionLabel.setText(AudioTime.format(position));
         durationLabel.setText(AudioTime.format(duration));
+        compactTimeLabel.setText(AudioTime.format(position) + " / " + AudioTime.format(duration));
         if (!seekSlider.getValueIsAdjusting()) {
             seekSlider.setDuration(duration);
             seekSlider.setPosition(position);
@@ -797,6 +916,9 @@ public final class JAudioPlayer extends JEventPanel {
     private void handleError(AudioPlayerException exception) {
         progressTimer.stop();
         playingTicks = 0;
+        cancelWaveform();
+        waveformData = null;
+        seekSlider.setWaveform(null);
         closeEngine();
         this.errorMessage = exception.getMessage();
         duration = null;
@@ -821,6 +943,56 @@ public final class JAudioPlayer extends JEventPanel {
         if (engine != null) {
             engine.close();
             engine = null;
+        }
+    }
+
+    private boolean isPlayableState() {
+        return state == AudioPlayerState.READY || state == AudioPlayerState.PLAYING
+                || state == AudioPlayerState.PAUSED || state == AudioPlayerState.ENDED;
+    }
+
+    private void startWaveformLoad() {
+        cancelWaveform();
+        if (!waveformVisible || track == null) {
+            return;
+        }
+        File file = track.fileOrNull();
+        if (file == null || !file.isFile()) {
+            return;
+        }
+
+        int generation = ++waveformGeneration;
+        SwingWorker<double[], Void> worker = new SwingWorker<>() {
+            @Override
+            protected double[] doInBackground() {
+                return AudioWaveform.extract(file, 320);
+            }
+
+            @Override
+            protected void done() {
+                if (generation != waveformGeneration || !waveformVisible) {
+                    return;
+                }
+                try {
+                    waveformData = get();
+                    seekSlider.setWaveform(waveformData);
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                } catch (Exception ex) {
+                    waveformData = null;
+                    seekSlider.setWaveform(null);
+                }
+            }
+        };
+        waveformLoader = worker;
+        worker.execute();
+    }
+
+    private void cancelWaveform() {
+        waveformGeneration++;
+        if (waveformLoader != null) {
+            waveformLoader.cancel(true);
+            waveformLoader = null;
         }
     }
 

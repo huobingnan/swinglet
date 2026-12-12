@@ -7,8 +7,6 @@ import buddha.swingnext.component.JAudioPlayer;
 import javax.imageio.ImageIO;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
-import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Graphics2D;
@@ -19,12 +17,12 @@ import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 无头渲染音频播放器为 PNG。
+ * 无头渲染音频播放器（BAR + COMPACT，均带波形）为 PNG。
  */
 public final class AudioPlayerSnapshot {
 
-    private static final int WIDTH = 720;
-    private static final int HEIGHT = 96;
+    private static final int WIDTH = 760;
+    private static final int HEIGHT = 262;
 
     private AudioPlayerSnapshot() {
     }
@@ -33,16 +31,24 @@ public final class AudioPlayerSnapshot {
         System.setProperty("java.awt.headless", "true");
         SwingNext.install();
         File audio = AudioDemoAudio.ensureDemoFile();
-        JAudioPlayer player = AudioPlayerDemo.createPlayer(audio);
-        awaitReady(player);
+        JAudioPlayer bar = AudioPlayerDemo.createBarPlayer(audio);
+        JAudioPlayer compact = AudioPlayerDemo.createCompactPlayer(audio);
+
+        awaitReady(bar, compact);
+        awaitWaveform(bar, compact);
         SwingNext.onEdt(() -> {
-            player.seek(Duration.ofSeconds(12));
+            bar.seek(Duration.ofSeconds(12));
+            compact.seek(Duration.ofSeconds(12));
             return null;
         });
 
-        JPanel content = new JPanel(new BorderLayout());
-        content.setBackground(UIManager.getColor("Panel.background"));
-        content.add(player, BorderLayout.CENTER);
+        JPanel content = SwingNext.onEdt(() -> SwingNext.panel(
+                        "fill, insets 16", "[grow,fill]", "[]6[]14[]6[]")
+                .add(SwingNext.label("BAR + 波形").caption(), "growx, wrap")
+                .add(bar, "growx, wrap")
+                .add(SwingNext.label("COMPACT + 波形").caption(), "growx, wrap")
+                .add(compact, "w 380!, alignx left, wrap")
+                .build());
 
         SwingNext.onEdt(() -> {
             content.setSize(WIDTH, HEIGHT);
@@ -67,23 +73,45 @@ public final class AudioPlayerSnapshot {
             }
             ImageIO.write(image, "png", output);
             System.out.println("Wrote " + output.getAbsolutePath());
-            player.dispose();
+            bar.dispose();
+            compact.dispose();
             return null;
         });
         System.exit(0);
     }
 
-    private static void awaitReady(JAudioPlayer player) throws Exception {
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+    private static void awaitReady(JAudioPlayer... players) throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(6);
         while (System.nanoTime() < deadline) {
             SwingUtilities.invokeAndWait(() -> {
             });
-            if (player.getState() == AudioPlayerState.READY) {
+            boolean ready = true;
+            for (JAudioPlayer player : players) {
+                ready &= player.getState() == AudioPlayerState.READY;
+            }
+            if (ready) {
                 return;
             }
             Thread.sleep(20);
         }
-        throw new IllegalStateException("音频加载失败：" + player.getState());
+        throw new IllegalStateException("音频加载失败");
+    }
+
+    private static void awaitWaveform(JAudioPlayer... players) throws Exception {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(8);
+        while (System.nanoTime() < deadline) {
+            SwingUtilities.invokeAndWait(() -> {
+            });
+            boolean ready = true;
+            for (JAudioPlayer player : players) {
+                ready &= !player.isWaveformVisible() || player.isWaveformReady();
+            }
+            if (ready) {
+                return;
+            }
+            Thread.sleep(20);
+        }
+        throw new IllegalStateException("波形提取超时");
     }
 
     private static void layoutRecursively(Component component) {

@@ -57,12 +57,14 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── JEventPanel.java
 │   ├── JAudioPlayer.java
 │   ├── AudioTrack.java
+│   ├── AudioPlayerLayout.java
 │   ├── AudioPlayerState.java
 │   ├── AudioPlayerException.java
 │   ├── ProgressListener.java
 │   ├── AudioEngine.java            播放引擎抽象（包内）
 │   ├── ClipAudioEngine.java        Clip 实现（包内）
-│   ├── AudioSeekSlider.java        进度条（包内）
+│   ├── AudioSeekSlider.java        进度条/波形 seek（包内）
+│   ├── AudioWaveform.java          波形峰值提取（包内）
 │   ├── AudioIcons.java             矢量图标（包内）
 │   ├── AudioTime.java              时间格式化（包内）
 │   ├── AudioFileFilter.java        音频文件判断（包内）
@@ -134,6 +136,7 @@ swingnext-core/src/test/java/buddha/swingnext/
     ├── JEventPanelTest.java
     ├── JAudioPlayerTest.java
     ├── AudioTimeTest.java
+    ├── AudioWaveformTest.java
     ├── ClipAudioEngineTest.java
     ├── FakeAudioEngine.java
     ├── JImageViewerTest.java

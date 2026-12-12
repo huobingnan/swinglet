@@ -1,6 +1,7 @@
 package buddha.swingnext.builder;
 
 import buddha.swingnext.component.AudioPlayerException;
+import buddha.swingnext.component.AudioPlayerLayout;
 import buddha.swingnext.component.AudioPlayerState;
 import buddha.swingnext.component.AudioTrack;
 import buddha.swingnext.component.JAudioPlayer;
@@ -32,6 +33,8 @@ public final class AudioPlayerBuilder extends ComponentBuilder<JAudioPlayer, Aud
     private boolean muted;
     private boolean loop;
     private boolean autoplay;
+    private boolean waveform;
+    private AudioPlayerLayout layout = AudioPlayerLayout.BAR;
     private Color accent;
     private final List<Consumer<AudioPlayerState>> stateHandlers = new ArrayList<>();
     private final List<Consumer<AudioTrack>> trackHandlers = new ArrayList<>();
@@ -77,6 +80,46 @@ public final class AudioPlayerBuilder extends ComponentBuilder<JAudioPlayer, Aud
             throw new IllegalArgumentException("volume must be between 0 and 1");
         }
         this.volume = volume;
+        return this;
+    }
+
+    /**
+     * 设置布局。
+     *
+     * @param layout 布局
+     * @return {@code this}
+     */
+    public AudioPlayerBuilder layout(AudioPlayerLayout layout) {
+        this.layout = Objects.requireNonNull(layout, "layout");
+        return this;
+    }
+
+    /**
+     * 使用完整横向播放条布局。
+     *
+     * @return {@code this}
+     */
+    public AudioPlayerBuilder bar() {
+        return layout(AudioPlayerLayout.BAR);
+    }
+
+    /**
+     * 使用紧凑布局。
+     *
+     * @return {@code this}
+     */
+    public AudioPlayerBuilder compact() {
+        return layout(AudioPlayerLayout.COMPACT);
+    }
+
+    /**
+     * 是否显示波形进度。
+     *
+     * @param waveform 是否显示
+     * @return {@code this}
+     */
+    public AudioPlayerBuilder waveform(boolean waveform) {
+        this.waveform = waveform;
         return this;
     }
 
@@ -170,7 +213,7 @@ public final class AudioPlayerBuilder extends ComponentBuilder<JAudioPlayer, Aud
 
     @Override
     protected JAudioPlayer create() {
-        return new JAudioPlayer();
+        return new JAudioPlayer(layout);
     }
 
     @Override
@@ -179,6 +222,7 @@ public final class AudioPlayerBuilder extends ComponentBuilder<JAudioPlayer, Aud
         player.setVolume(volume);
         player.setMuted(muted);
         player.setLoop(loop);
+        player.setWaveformVisible(waveform);
         if (accent != null) {
             player.setAccent(accent);
         }

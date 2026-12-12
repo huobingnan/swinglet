@@ -8,6 +8,7 @@ import java.awt.Color;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AudioPlayerBuilderTest {
 
@@ -26,6 +27,18 @@ class AudioPlayerBuilderTest {
         assertEquals(true, player.isMuted());
         assertEquals(new Color(0x123456), player.getAccent());
         assertEquals(AudioPlayerState.EMPTY, player.getState());
+    }
+
+    @Test
+    void buildsCompactPlayerWithWaveform() {
+        JAudioPlayer player = SwingNext.audioPlayer()
+                .compact()
+                .waveform(true)
+                .build();
+
+        assertEquals(AudioPlayerLayout.COMPACT, player.getPlayerLayout());
+        assertTrue(player.isWaveformVisible());
+        assertTrue(player.getPreferredSize().height < 80);
     }
 
     @Test

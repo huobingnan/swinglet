@@ -35,17 +35,20 @@ final class AudioDemoAudio {
         byte[] data = new byte[totalFrames * 2];
 
         int frame = 0;
+        int noteIndex = 0;
         for (int repetition = 0; repetition < repetitions; repetition++) {
             for (double frequency : NOTES) {
+                double amplitude = 0.10 + 0.10 * ((noteIndex + repetition) % 3);
                 for (int i = 0; i < noteFrames; i++, frame++) {
                     double envelope = Math.min(1.0, Math.min(i / (SAMPLE_RATE * 0.02),
                             (noteFrames - i) / (SAMPLE_RATE * 0.05)));
                     double value = Math.sin(2 * Math.PI * frequency * i / SAMPLE_RATE)
-                            * 0.22 * envelope;
+                            * amplitude * envelope;
                     short sample = (short) (value * Short.MAX_VALUE);
                     data[frame * 2] = (byte) (sample & 0xFF);
                     data[frame * 2 + 1] = (byte) ((sample >> 8) & 0xFF);
                 }
+                noteIndex++;
             }
         }
 

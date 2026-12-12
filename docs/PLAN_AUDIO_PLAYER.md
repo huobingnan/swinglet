@@ -1,6 +1,6 @@
 # 音频播放组件规划（草案）
 
-> 状态：**P0 已落地（2026-12-12）**。COMPACT、波形、播放列表等见 P1。
+> 状态：**P0 + COMPACT/波形已落地（2026-12-12）**。播放列表、自动折叠、流式引擎见 P1。
 >
 > 目标：为 swingnext 设计一个现代、可访问、可渐进增强的音频播放组件，
 > 保持“Builder 入口 + 原生 Swing 落点 + 零侵入”的框架原则。
@@ -15,7 +15,7 @@
 | :--- | :--- |
 | 原生 Swing | `JAudioPlayer` 是 `JEventPanel` 子类；`SwingNext.audioPlayer()` 返回 Builder，`build()` 返回原生组件 |
 | 现代播放器体验 | 播放/暂停、进度拖动、时间、音量、静音、循环、加载/错误状态；布局参考现代播放器 bar |
-| 渐进增强 | MVP 先做稳定可用的本地播放；波形、播放列表、倍速、流媒体按阶段增加 |
+| 渐进增强 | MVP 先做稳定可用的本地播放；播放列表、倍速、流媒体按阶段增加 |
 | 零侵入 | 不改变 Swing 使用方式；通过 Builder/公开方法/监听器接入，不强制 EventBus |
 | 可访问 | 键盘可操作、焦点可见、读屏有名称和值文本、不只用颜色表达状态 |
 | 可测试 | 播放引擎与 UI 解耦；UI 测试用假引擎，不依赖真实声卡 |
@@ -29,7 +29,8 @@
   标题默认取文件名，艺术家/封面由调用方提供。
 - 加载中 / 就绪 / 播放中 / 暂停 / 结束 / 错误状态。
 - 拖放本地音频文件。
-- `BAR`（完整横向播放条）布局；`COMPACT` 紧凑条放到 P1。
+- `BAR`（完整横向播放条）与 `COMPACT`（紧凑条）两种布局。
+- 可选的波形 seek：异步提取峰值，作为进度条显示。
 - 键盘快捷键与基础无障碍支持。
 - Builder + 运行时监听器；不强制接入 EventBus。
 
@@ -38,7 +39,7 @@
 - 播放列表 / 队列 UI、随机播放、多曲目管理。
 - 网络流、HLS、DASH、直播流。
 - 倍速播放、变调、淡入淡出、交叉淡化。
-- 波形图、频谱可视化、歌词。
+- 频谱可视化、歌词。
 - ID3/FLAC 等复杂元数据解析。
 - 系统媒体键、系统通知、后台播放。
 - 多声道/输出设备选择、音频会话中断处理。
@@ -61,7 +62,7 @@
 3. **紧凑行（compact / mini）**：播放按钮 + 标题 + 时间 + 细进度条，
    适合列表行、工具栏、空间受限区域。
 
-MVP 选择 **player bar**；compact 和 now playing card 放到 P1。
+MVP 提供 **player bar + compact**；now playing card 放到 P1。
 
 ### 2.2 可借鉴的设计原则
 
@@ -121,7 +122,7 @@ MVP 选择 **player bar**；compact 和 now playing card 放到 P1。
 - 加载中：播放按钮显示加载态，副标题显示“加载中…”，seek 禁用。
 - 错误：副标题显示错误摘要，提供“重试”按钮；tooltip 显示详细原因。
 
-### 3.2 COMPACT 布局（P1）
+### 3.2 COMPACT 布局（已落地）
 
 适用宽度 300–520px；首选 380×64，最小 300×60。
 
@@ -185,6 +186,8 @@ MVP 选择 **player bar**；compact 和 now playing card 放到 P1。
 - 悬停/聚焦时 thumb 出现；非交互状态下 thumb 可隐藏，保持干净的轨。
 - 时间标签用固定宽度或 tabular 字体，避免数字变化导致布局抖动。
 - P1：悬停/拖动时在 thumb 上方显示时间气泡。
+- 可选波形：异步提取峰值后，用柱状波形替代普通滑轨；已播放部分 accent，未播放部分
+  弱化色，thumb 用白色圆点 + accent 描边；未开启/提取失败时自动回落为普通滑轨。
 
 ### 3.6 键盘与焦点
 
@@ -234,7 +237,7 @@ MVP 选择 **player bar**；compact 和 now playing card 放到 P1。
 
 ### 3.9 响应式
 
-MVP 用显式布局 `BAR`，不做自动折叠；`COMPACT` 与响应式折叠一起放到 P1：
+MVP 提供显式的 `BAR` / `COMPACT` 布局，不做自动折叠；按宽度自动折叠放到 P1：
 
 | 宽度 | 行为 |
 | :--- | :--- |
@@ -255,12 +258,14 @@ MVP 用显式布局 `BAR`，不做自动折叠；`COMPACT` 与响应式折叠一
 buddha.swingnext.component
 ├── JAudioPlayer              // 对外组件：视图 + 控制器 + 状态
 ├── AudioTrack                // 曲目数据（URI、标题、艺术家、封面）
+├── AudioPlayerLayout         // BAR / COMPACT
 ├── AudioPlayerState          // EMPTY/LOADING/READY/PLAYING/PAUSED/ENDED/ERROR
 ├── AudioPlayerException      // 打开/播放错误的统一异常
 ├── ProgressListener          // (position, duration) 进度回调
 ├── AudioEngine               // 播放引擎抽象（包内可见）
 ├── ClipAudioEngine           // 基于 javax.sound.sampled.Clip 的 MVP 实现（包内）
-├── AudioSeekSlider           // 进度条：点击跳转/拖动预览/键盘（包内）
+├── AudioSeekSlider           // 进度条：普通滑轨或波形 seek（包内）
+├── AudioWaveform             // 音频峰值提取（包内）
 ├── AudioIcons                // Java2D 矢量图标与封面占位图（包内）
 ├── AudioTime                 // 时间格式化与位置限制（包内）
 ├── AudioFileFilter           // 音频文件扩展名判断（包内）
@@ -374,6 +379,7 @@ interface AudioEngine extends AutoCloseable {
 - 引擎回调（ended/error）统一 `SwingUtilities.invokeLater` 回 EDT 再改模型。
 - 进度更新频率 20Hz；避免每个 audio frame 更新 UI。
 - 切换曲目时先取消旧加载、关闭旧 clip，再开始新加载。
+- 波形提取放在独立后台任务，按 generation token 丢弃过期结果；切歌/关闭时取消。
 
 ### 4.6 事件与 EventBus
 
@@ -417,6 +423,7 @@ interface AudioEngine extends AutoCloseable {
 ```java
 JAudioPlayer player = SwingNext.audioPlayer()
         .track(AudioTrack.of(file))
+        .waveform(true)        // 波形 seek
         .volume(0.8f)          // 0..1
         .loop(false)
         .autoplay(false)
@@ -444,6 +451,9 @@ Builder 方法草案：
 | `muted(boolean)` | 初始静音 |
 | `loop(boolean)` | 单曲循环 |
 | `autoplay(boolean)` | 加载完成后自动播放 |
+| `layout(AudioPlayerLayout)` | `BAR` / `COMPACT` |
+| `compact()` / `bar()` | 布局快捷方法 |
+| `waveform(boolean)` | 是否显示波形 seek |
 | `accent(Color)` | 覆盖 accent，默认跟随 FlatLaf |
 | `onStateChange(Consumer<AudioPlayerState>)` | 状态变化 |
 | `onTrackChange(Consumer<AudioTrack>)` | 曲目变化 |
@@ -459,6 +469,11 @@ public final class JAudioPlayer extends JEventPanel {
     public void open(File file);
     public void open(AudioTrack track);
     public void open(AudioTrack track, boolean autoplay);
+
+    public AudioPlayerLayout getPlayerLayout();
+    public void setWaveformVisible(boolean visible);
+    public boolean isWaveformVisible();
+    public boolean isWaveformReady();
 
     public void play();
     public void pause();
@@ -550,6 +565,8 @@ JPanel bottomBar = SwingNext.panel("fillx, insets 0", "[grow,fill]", "[]")
 - seek 边界：负值、超过时长、未知时长。
 - 时间格式化：`0:00`、`9:05`、`59:59`、`1:00:00`、`--:--`。
 - 音量：0/0.5/1、静音恢复、越界校验。
+- 紧凑布局：`compact()` 的布局枚举、首选高度。
+- 波形：生成的 WAV 提取峰值、归一化、长短静音段。
 - 键盘动作：Space/M、seek 的箭头/Page/Home/End、volume 的上下键。
 - 可访问性：按钮名称、seek 的 accessible description、焦点顺序。
 - 引擎：用生成的 WAV（正弦波）测试 open/duration/seek/close；
@@ -560,7 +577,7 @@ JPanel bottomBar = SwingNext.panel("fillx, insets 0", "[grow,fill]", "[]")
 
 - `AudioPlayerSnapshot`：
   - BAR：EMPTY、READY、PLAYING、PAUSED、ERROR 五种状态；
-  - COMPACT（P1）：READY、PLAYING；
+  - COMPACT：READY、PLAYING；
   - FlatLightLaf / FlatDarkLaf 各一组；
   - 空封面、长标题（验证省略号）、超长时长（`1:02:03`）。
 - 视觉验收：对比度、焦点环、seek thumb、按钮层级、与 FlatLaf 其他控件的一致性。
@@ -579,7 +596,7 @@ JPanel bottomBar = SwingNext.panel("fillx, insets 0", "[grow,fill]", "[]")
 - [ ] `SwingNext.audioPlayer()` 返回可用的 `JAudioPlayer`。
 - [ ] 本地 WAV/AU/AIFF 可打开、播放、暂停、停止、seek、循环。
 - [ ] 音量/静音可用；无音量控制时明确禁用。
-- [ ] BAR 布局在亮暗主题下正常（COMPACT 为 P1）。
+- [ ] BAR / COMPACT 布局在亮暗主题下正常。
 - [ ] 加载/错误/空状态有明确反馈，不阻塞 EDT。
 - [ ] 键盘与读屏基础可用。
 - [ ] 单元测试 + 无头截图通过；demo 可运行。
@@ -594,12 +611,12 @@ JPanel bottomBar = SwingNext.panel("fillx, insets 0", "[grow,fill]", "[]")
 | **P0 基础设施 ✅** | `AudioTrack`、`AudioPlayerState`、`AudioEngine`、`ClipAudioEngine`、时间格式化 | WAV 可 open/play/pause/seek；测试通过 |
 | **P0 组件与 UI ✅** | `JAudioPlayer` BAR 布局、传输控件、seek、时间、音量、封面/标题、空/错误状态 | demo 可播放；无头截图 |
 | **P0 Builder/集成 ✅** | `AudioPlayerBuilder`、`SwingNext.audioPlayer()`、拖放、监听器、键盘/可访问性 | 工厂与 Builder 测试；验收清单 |
-| **P1 体验增强** | COMPACT 布局、自动折叠、波形 seek、加载 spinner、时间气泡、溢出菜单、播放列表/下一首 | 视觉与交互验收 |
+| **P1 体验增强** | 自动折叠、加载 spinner、时间气泡、溢出菜单、播放列表/下一首 | 视觉与交互验收 |
+| **P1 已完成** | COMPACT 布局、波形 seek | 已落地 |
 | **P1 格式** | 可选 MP3 SPI、OGG/FLAC 评估、元数据/封面读取 | 格式矩阵文档 + demo |
 | **P2 进阶** | `SourceDataLine` 流式引擎、网络流、倍速、淡入淡出、频谱、输出设备选择 | 长音频/流媒体测试 |
 
-建议先交付 **P0**，再根据你的反馈决定 P1 的顺序。COMPACT 虽然有用，但不阻塞核心验证，
-放在 P1；如果第一版就要嵌入底部小条，则提前到 P0。
+P0 已包含 BAR 与紧凑条、波形 seek。后续按反馈继续做播放列表、自动折叠和流式引擎。
 
 ---
 
@@ -621,7 +638,7 @@ JPanel bottomBar = SwingNext.panel("fillx, insets 0", "[grow,fill]", "[]")
 ### 8.2 已确认决策（2026-12-12）
 
 1. **格式范围**：核心格式 WAV/AU/AIFF；MP3 作为可选 SPI，不默认打进核心。
-2. **MVP 布局**：首版只做 BAR；COMPACT 放 P1。
+2. **MVP 布局**：BAR + COMPACT 均已落地；自动折叠放 P1。
 3. **播放列表**：MVP 单曲；列表/上一首/下一首放 P1。
 4. **引擎**：`Clip` + `AudioEngine` 接口；长音频需求明确后再上流式。
 5. **EventBus**：继承 `JEventPanel`，不自动广播进度；跨组件事件由应用层转发。
@@ -631,15 +648,15 @@ JPanel bottomBar = SwingNext.panel("fillx, insets 0", "[grow,fill]", "[]")
 
 ## 9. 结论
 
-P0 已按 **单曲 + Clip 引擎 + BAR + 完整状态机 + 键盘/可访问性** 落地。
-波形、播放列表、流式和 MP3 依赖留给后续阶段。
+P0 已按 **单曲 + Clip 引擎 + BAR/COMPACT + 波形 seek + 完整状态机 + 键盘/可访问性** 落地。
+播放列表、自动折叠和流式引擎留给后续阶段。
 
 ## 10. 实现记录（P0）
 
 ### 已落地
 
-- `JAudioPlayer`：BAR 布局、播放/暂停/停止/循环、seek、时间、音量/静音、拖放、
-  空/加载/就绪/播放/暂停/结束/错误状态。
+- `JAudioPlayer`：BAR/COMPACT 布局、播放/暂停/停止/循环、seek、时间、音量/静音、拖放、
+  波形 seek、空/加载/就绪/播放/暂停/结束/错误状态。
 - `AudioPlayerBuilder` + `SwingNext.audioPlayer()`（空、File、AudioTrack 三种入口）。
 - `AudioEngine` / `ClipAudioEngine`：异步打开、时长/位置、seek、循环、音量控制。
 - 键盘：Space 播放/暂停、M 静音；seek 支持方向键/Page/Home/End。
@@ -652,23 +669,23 @@ P0 已按 **单曲 + Clip 引擎 + BAR + 完整状态机 + 键盘/可访问性**
 - `component/AudioTrack.java`、`AudioPlayerState.java`、`AudioPlayerException.java`、
   `ProgressListener.java`
 - `component/AudioEngine.java`、`ClipAudioEngine.java`
-- `component/AudioSeekSlider.java`、`AudioIcons.java`、`AudioTime.java`、
-  `AudioFileFilter.java`、`EllipsisLabel.java`
+- `component/AudioSeekSlider.java`、`AudioWaveform.java`、`AudioPlayerLayout.java`、
+  `AudioIcons.java`、`AudioTime.java`、`AudioFileFilter.java`、`EllipsisLabel.java`
 - `component/JAudioPlayer.java`
 - `builder/AudioPlayerBuilder.java`
 - `swingnext-demo/.../AudioPlayerDemo.java`、`AudioPlayerSnapshot.java`、`AudioDemoAudio.java`
 
 ### 验证
 
-- 新增 14 个音频相关用例（Builder、时间、状态机、假引擎、Clip 引擎）。
-- 当前总计 **115 个测试全部通过**；`clean build` 通过。
+- 新增 16 个音频相关用例（Builder、时间、状态机、假引擎、Clip 引擎、波形、紧凑布局）。
+- 当前总计 **117 个测试全部通过**；`clean build` 通过。
 - demo：`./gradlew :swingnext-demo:audioPlayer`
 - 截图：`./gradlew :swingnext-demo:audioPlayerSnapshot` → `build/audioplayer.png`
 
 ### P0 已知限制
 
-- 只有 BAR 布局；COMPACT/卡片布局未实现。
+- 只有 BAR/COMPACT 两种显式布局；卡片布局、自动折叠未实现。
 - `Clip` 会把音频解码进内存，超长播客/有声书请等待 P1 的流式引擎。
-- 没有播放列表/上一首/下一首、波形、倍速、网络流、ID3 标签解析。
+- 没有播放列表/上一首/下一首、频谱、倍速、网络流、ID3 标签解析。
 - MP3 需要调用方自行加入 SPI 依赖。
 - 真实声音输出依赖运行环境的音频线；CI 只能验证打开/seek/状态机。
