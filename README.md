@@ -198,6 +198,7 @@ swingnext/
 └── docs/
     ├── PLAN.md                     架构与里程碑
     ├── PACKAGE_STRUCTURE.md        包结构约定
+    ├── GIT_WORKFLOW.md             Git 提交约定
     ├── PLAN_SWINGX_IMAGE.md        SwingX 与图片查看器专项
     ├── PLAN_EVENT_BUS.md           事件总线与 JEventPanel
     └── PLAN_MULTI_SELECT_COMBOBOX.md 多选 ComboBox
