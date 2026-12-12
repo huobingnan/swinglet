@@ -1,5 +1,7 @@
 package buddha.swingnext;
 
+import buddha.swingnext.builder.AudioPlayerBuilder;
+import buddha.swingnext.component.AudioTrack;
 import buddha.swingnext.builder.ButtonBuilder;
 import buddha.swingnext.builder.JImageViewerBuilder;
 import buddha.swingnext.builder.LabelBuilder;
@@ -117,6 +119,35 @@ public final class SwingNext {
      */
     public static PasswordFieldBuilder passwordField(String text) {
         return new PasswordFieldBuilder(text);
+    }
+
+    /**
+     * 创建音频播放器 Builder。
+     *
+     * @return 音频播放器 Builder
+     */
+    public static AudioPlayerBuilder audioPlayer() {
+        return new AudioPlayerBuilder();
+    }
+
+    /**
+     * 创建音频播放器 Builder，并打开指定文件。
+     *
+     * @param file 音频文件
+     * @return 音频播放器 Builder
+     */
+    public static AudioPlayerBuilder audioPlayer(File file) {
+        return new AudioPlayerBuilder().track(file);
+    }
+
+    /**
+     * 创建音频播放器 Builder，并设置初始曲目。
+     *
+     * @param track 曲目
+     * @return 音频播放器 Builder
+     */
+    public static AudioPlayerBuilder audioPlayer(AudioTrack track) {
+        return new AudioPlayerBuilder().track(track);
     }
 
     /**

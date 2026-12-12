@@ -32,6 +32,7 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── NumberInputFilter.java      数字输入的构建期 DocumentFilter
 │   ├── RegexValidation.java        文本框/密码框共用的正则校验
 │   ├── FlatStyles.java             构建期 FlatLaf style 合并
+│   ├── AudioPlayerBuilder.java
 │   ├── PanelBuilder.java
 │   ├── FrameBuilder.java
 │   ├── JXBusyLabelBuilder.java
@@ -54,6 +55,18 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   └── MultiSelectComboBoxBuilder.java
 ├── component/
 │   ├── JEventPanel.java
+│   ├── JAudioPlayer.java
+│   ├── AudioTrack.java
+│   ├── AudioPlayerState.java
+│   ├── AudioPlayerException.java
+│   ├── ProgressListener.java
+│   ├── AudioEngine.java            播放引擎抽象（包内）
+│   ├── ClipAudioEngine.java        Clip 实现（包内）
+│   ├── AudioSeekSlider.java        进度条（包内）
+│   ├── AudioIcons.java             矢量图标（包内）
+│   ├── AudioTime.java              时间格式化（包内）
+│   ├── AudioFileFilter.java        音频文件判断（包内）
+│   ├── EllipsisLabel.java          省略号标签（包内）
 │   ├── JImageViewer.java
 │   ├── ImageCanvas.java
 │   ├── ImageFileFilter.java
@@ -114,10 +127,15 @@ swingnext-core/src/test/java/buddha/swingnext/
 │   ├── LabelBuilderTest.java
 │   ├── TextFieldBuilderTest.java
 │   ├── PasswordFieldBuilderTest.java
+│   ├── AudioPlayerBuilderTest.java
 │   ├── PanelBuilderTest.java
 │   └── SwingXBuildersTest.java
 └── component/
     ├── JEventPanelTest.java
+    ├── JAudioPlayerTest.java
+    ├── AudioTimeTest.java
+    ├── ClipAudioEngineTest.java
+    ├── FakeAudioEngine.java
     ├── JImageViewerTest.java
     ├── ImageTransformTest.java
     ├── JMultiSelectComboBoxTest.java

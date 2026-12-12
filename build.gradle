@@ -83,6 +83,21 @@ project(':swingnext-demo') {
         systemProperty 'java.awt.headless', 'true'
     }
 
+    tasks.register('audioPlayer', JavaExec) {
+        group = 'application'
+        description = 'Run the JAudioPlayer demo.'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.AudioPlayerDemo'
+    }
+
+    tasks.register('audioPlayerSnapshot', JavaExec) {
+        group = 'verification'
+        description = 'Render the audio player to build/audioplayer.png (headless).'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.AudioPlayerSnapshot'
+        systemProperty 'java.awt.headless', 'true'
+    }
+
     tasks.register('passwordField', JavaExec) {
         group = 'application'
         description = 'Run the enhanced JPasswordField demo.'

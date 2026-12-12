@@ -1,6 +1,6 @@
 # 音频播放组件规划（草案）
 
-> 状态：**设计草案，待确认**。本文只讨论方案，不包含实现代码。
+> 状态：**P0 已落地（2026-12-12）**。COMPACT、波形、播放列表等见 P1。
 >
 > 目标：为 swingnext 设计一个现代、可访问、可渐进增强的音频播放组件，
 > 保持“Builder 入口 + 原生 Swing 落点 + 零侵入”的框架原则。
@@ -254,28 +254,20 @@ MVP 用显式布局 `BAR`，不做自动折叠；`COMPACT` 与响应式折叠一
 ```text
 buddha.swingnext.component
 ├── JAudioPlayer              // 对外组件：视图 + 控制器 + 状态
-├── AudioTrack                // 曲目数据（File/URI、标题、艺术家、封面）
+├── AudioTrack                // 曲目数据（URI、标题、艺术家、封面）
 ├── AudioPlayerState          // EMPTY/LOADING/READY/PLAYING/PAUSED/ENDED/ERROR
-├── AudioEngine               // 播放引擎抽象（包内可见）
-├── ClipAudioEngine           // 基于 javax.sound.sampled.Clip 的 MVP 实现
-├── AudioPlayerModel          // 状态机 + 监听器（包内可见）
 ├── AudioPlayerException      // 打开/播放错误的统一异常
 ├── ProgressListener          // (position, duration) 进度回调
-├── AudioSeekSlider           // 自定义 seek 条（JSlider + 自绘 UI）
-├── AudioVolumeControl        // 音量图标 + 滑块组合（包内可见）
-├── AudioTime                 // 时间格式化/解析（包内可见）
-├── AudioFileFilter           // 音频文件过滤（包内可见）
-└── AudioPlayerIcons          // SVG 图标加载 + 颜色过滤（包内可见）
+├── AudioEngine               // 播放引擎抽象（包内可见）
+├── ClipAudioEngine           // 基于 javax.sound.sampled.Clip 的 MVP 实现（包内）
+├── AudioSeekSlider           // 进度条：点击跳转/拖动预览/键盘（包内）
+├── AudioIcons                // Java2D 矢量图标与封面占位图（包内）
+├── AudioTime                 // 时间格式化与位置限制（包内）
+├── AudioFileFilter           // 音频文件扩展名判断（包内）
+└── EllipsisLabel             // 省略号文本标签（包内）
 
 buddha.swingnext.builder
-├── AudioPlayerBuilder
-└── AudioPlayerLayout         // BAR / COMPACT（构建期枚举）
-
-swingnext-core/src/main/resources/icons/audio/
-├── play.svg / pause.svg / stop.svg
-├── previous.svg / next.svg
-├── volume.svg / volume-mute.svg
-└── repeat.svg / retry.svg
+└── AudioPlayerBuilder
 ```
 
 `component` 仍然不依赖 `builder`；`builder` 依赖 `component`，符合现有包结构约定。
@@ -308,13 +300,13 @@ EMPTY ──open()──> LOADING ──成功──> READY ──play()──> 
 | `PLAYING` | 到达末尾 | `ENDED` | 停止 timer；显示重播 |
 | `ENDED` | `play` | `PLAYING` | 位置归零后播放 |
 | 任意 | `open` 新曲目 | `LOADING` | 关闭旧引擎；取消旧加载 |
-| 任意 | `dispose` | `EMPTY` | 停止、关闭、移除监听器 |
+| 任意 | `dispose` | — | 停止、关闭引擎、移除监听器 |
 
 ### 4.3 播放引擎选型
 
 | 方案 | 优点 | 缺点 | 结论 |
 | :--- | :--- | :--- | :--- |
-| `javax.sound.sampled.Clip` | API 简单；自带 play/pause/stop/seek/loop；`LineListener` 可监听结束 | 整个音频解码进内存；长音频/播客内存高；部分格式受限 | **MVP 采用** |
+| `javax.sound.sampled.Clip` | API 简单；自带 play/pause/stop/seek/loop | 整个音频解码进内存；长音频/播客内存高；部分格式受限 | **MVP 采用** |
 | `SourceDataLine` 流式 | 内存低；适合长音频/网络流；可控缓冲 | 需自己实现读取线程、暂停、seek、结束、音量 | **P1/P2 增加** |
 | 第三方播放库 | 功能全 | 依赖重、许可/线程模型不可控 | 不作为默认 |
 
@@ -337,22 +329,16 @@ interface AudioEngine extends AutoCloseable {
     void setLoop(boolean loop);
 
     Duration position();
-    Duration duration();
+    Duration duration();          // 未知时返回 null
     boolean isPlaying();
-
-    void addListener(Listener listener);
-    void removeListener(Listener listener);
+    boolean isVolumeSupported();
 
     @Override
     void close();
-
-    interface Listener {
-        void opened(Duration duration);
-        void ended();
-        void error(AudioPlayerException error);
-    }
 }
 ```
+
+结束检测由 `JAudioPlayer` 的进度 timer 通过 `isPlaying()` + 位置判断，引擎不反向回调 UI。
 
 ### 4.4 `ClipAudioEngine` 关键实现点
 
@@ -417,10 +403,10 @@ interface AudioEngine extends AutoCloseable {
 
 ### 4.8 图标与资源
 
-- 所有图标放在 `swingnext-core/src/main/resources/icons/audio/`，不依赖 demo 资源。
-- 用 `FlatSVGIcon` 加载，按主题前景色做 color filter；不用彩色位图。
-- 图标尺寸 16/20/24，通过 `UIScale` 缩放；禁用态降低透明度。
-- 播放/暂停/重试必须是不同形状，不能只换颜色。
+- MVP 用 `AudioIcons` 以 Java2D 绘制矢量图标，绘制时读取组件前景色，亮暗主题和禁用态
+  自动跟随，不需要为每套主题准备 PNG。
+- 图标尺寸 16/20/24，通过 `UIScale` 缩放；播放/暂停/重试是不同形状，不只换颜色。
+- 后续如果需要更复杂的品牌图标，再引入 `FlatSVGIcon` 资源。
 
 ---
 
@@ -434,7 +420,6 @@ JAudioPlayer player = SwingNext.audioPlayer()
         .volume(0.8f)          // 0..1
         .loop(false)
         .autoplay(false)
-        .layout(AudioPlayerLayout.BAR)
         .accent(new Color(0x25, 0x63, 0xEB)) // 可选
         .onStateChange(state -> status.setText(state.name()))
         .onProgress((position, duration) -> { /* 20Hz，谨慎使用 */ })
@@ -459,7 +444,6 @@ Builder 方法草案：
 | `muted(boolean)` | 初始静音 |
 | `loop(boolean)` | 单曲循环 |
 | `autoplay(boolean)` | 加载完成后自动播放 |
-| `layout(AudioPlayerLayout)` | `BAR` / `COMPACT` |
 | `accent(Color)` | 覆盖 accent，默认跟随 FlatLaf |
 | `onStateChange(Consumer<AudioPlayerState>)` | 状态变化 |
 | `onTrackChange(Consumer<AudioTrack>)` | 曲目变化 |
@@ -474,6 +458,7 @@ public final class JAudioPlayer extends JEventPanel {
 
     public void open(File file);
     public void open(AudioTrack track);
+    public void open(AudioTrack track, boolean autoplay);
 
     public void play();
     public void pause();
@@ -502,8 +487,13 @@ public final class JAudioPlayer extends JEventPanel {
     public void removeProgressListener(ProgressListener listener);
     public void addErrorListener(Consumer<AudioPlayerException> listener);
     public void removeErrorListener(Consumer<AudioPlayerException> listener);
+    public void addTrackListener(Consumer<AudioTrack> listener);
+    public void removeTrackListener(Consumer<AudioTrack> listener);
 
-    public void dispose();
+    public void setAccent(Color color);
+    public Color getAccent();
+
+    // dispose() 由 JEventPanel 提供，会关闭引擎并释放资源
 }
 ```
 
@@ -540,8 +530,7 @@ public record AudioTrack(
 
 ```java
 JAudioPlayer player = SwingNext.audioPlayer()
-        .track(AudioTrack.of(new File("music/midnight-city.mp3")))
-        .layout(AudioPlayerLayout.BAR)
+        .track(AudioTrack.of(new File("music/midnight-city.wav")))
         .autoplay(true)
         .build();
 
@@ -556,7 +545,7 @@ JPanel bottomBar = SwingNext.panel("fillx, insets 0", "[grow,fill]", "[]")
 
 ### 6.1 单元测试
 
-- Builder 属性：layout、volume、loop、autoplay、accent、初始 track。
+- Builder 属性：volume、loop、autoplay、accent、初始 track。
 - 状态机：EMPTY → LOADING → READY → PLAYING → PAUSED → ENDED/ERROR 的转换。
 - seek 边界：负值、超过时长、未知时长。
 - 时间格式化：`0:00`、`9:05`、`59:59`、`1:00:00`、`--:--`。
@@ -602,9 +591,9 @@ JPanel bottomBar = SwingNext.panel("fillx, insets 0", "[grow,fill]", "[]")
 
 | 阶段 | 内容 | 验收 |
 | :--- | :--- | :--- |
-| **P0 基础设施** | `AudioTrack`、`AudioPlayerState`、`AudioEngine`、`ClipAudioEngine`、`AudioPlayerModel`、时间格式化 | WAV 可 open/play/pause/seek；状态机测试通过 |
-| **P0 组件与 UI** | `JAudioPlayer` BAR 布局、传输控件、seek、时间、音量、封面/标题、空/错误状态 | demo 可播放；无头截图 |
-| **P0 Builder/集成** | `AudioPlayerBuilder`、`SwingNext.audioPlayer()`、拖放、监听器、键盘/可访问性 | 工厂与 Builder 测试；验收清单 |
+| **P0 基础设施 ✅** | `AudioTrack`、`AudioPlayerState`、`AudioEngine`、`ClipAudioEngine`、时间格式化 | WAV 可 open/play/pause/seek；测试通过 |
+| **P0 组件与 UI ✅** | `JAudioPlayer` BAR 布局、传输控件、seek、时间、音量、封面/标题、空/错误状态 | demo 可播放；无头截图 |
+| **P0 Builder/集成 ✅** | `AudioPlayerBuilder`、`SwingNext.audioPlayer()`、拖放、监听器、键盘/可访问性 | 工厂与 Builder 测试；验收清单 |
 | **P1 体验增强** | COMPACT 布局、自动折叠、波形 seek、加载 spinner、时间气泡、溢出菜单、播放列表/下一首 | 视觉与交互验收 |
 | **P1 格式** | 可选 MP3 SPI、OGG/FLAC 评估、元数据/封面读取 | 格式矩阵文档 + demo |
 | **P2 进阶** | `SourceDataLine` 流式引擎、网络流、倍速、淡入淡出、频谱、输出设备选择 | 长音频/流媒体测试 |
@@ -629,27 +618,57 @@ JPanel bottomBar = SwingNext.panel("fillx, insets 0", "[grow,fill]", "[]")
 | 快速切换/连续点击 | 双声、竞态 | generation token；先 close 旧引擎；禁用加载中的冲突操作 |
 | Seek 频繁触发 | 爆音/卡顿 | 拖动只预览，释放时 seek；节流 |
 
-### 8.2 需要你确认的决策
+### 8.2 已确认决策（2026-12-12）
 
-1. **格式范围**：MVP 只承诺 WAV/AU/AIFF，MP3 作为可选 SPI？还是要把 MP3 默认打进核心？
-   - 推荐：核心原生格式；MP3 可选。
-2. **MVP 布局**：先做 BAR，COMPACT 放 P1？还是两者都要？
-   - 推荐：MVP 先做 BAR；如果第一版就要嵌入底部小条，再把 COMPACT 提前到 P0。
-3. **播放列表**：MVP 单曲，还是需要上一首/下一首 + 简单列表？
-   - 推荐：MVP 单曲；P1 增加 playlist。
-4. **引擎**：MVP 用 `Clip`，后续再换流式？还是一开始就做 `SourceDataLine`？
-   - 推荐：Clip MVP + `AudioEngine` 接口；长音频需求明确时再上流式。
-5. **EventBus**：是否像 `JImageViewer` 一样继承 `JEventPanel`，但不自动广播进度？
-   - 推荐：继承 `JEventPanel`，仅提供监听器；跨组件事件由应用层转发。
-6. **打开文件入口**：MVP 是否内置“打开文件”按钮/文件选择器？
-   - 推荐：只提供 `open(File)` + 拖放；demo 自己加打开按钮，避免播放器承担文件浏览职责。
+1. **格式范围**：核心格式 WAV/AU/AIFF；MP3 作为可选 SPI，不默认打进核心。
+2. **MVP 布局**：首版只做 BAR；COMPACT 放 P1。
+3. **播放列表**：MVP 单曲；列表/上一首/下一首放 P1。
+4. **引擎**：`Clip` + `AudioEngine` 接口；长音频需求明确后再上流式。
+5. **EventBus**：继承 `JEventPanel`，不自动广播进度；跨组件事件由应用层转发。
+6. **打开入口**：只提供 `open(File)` + 拖放；demo 自己加打开按钮。
 
 ---
 
 ## 9. 结论
 
-建议按 **P0 单曲 + Clip 引擎 + BAR + 完整状态机 + 键盘/可访问性** 先落地，
-把波形、播放列表、流式和 MP3 依赖留给后续阶段。这样可以在不牺牲体验的前提下，
-尽快得到一个可嵌入、可测试、可扩展的现代音频播放组件。
+P0 已按 **单曲 + Clip 引擎 + BAR + 完整状态机 + 键盘/可访问性** 落地。
+波形、播放列表、流式和 MP3 依赖留给后续阶段。
 
-确认 8.2 的决策后，再进入实现和任务拆分。
+## 10. 实现记录（P0）
+
+### 已落地
+
+- `JAudioPlayer`：BAR 布局、播放/暂停/停止/循环、seek、时间、音量/静音、拖放、
+  空/加载/就绪/播放/暂停/结束/错误状态。
+- `AudioPlayerBuilder` + `SwingNext.audioPlayer()`（空、File、AudioTrack 三种入口）。
+- `AudioEngine` / `ClipAudioEngine`：异步打开、时长/位置、seek、循环、音量控制。
+- 键盘：Space 播放/暂停、M 静音；seek 支持方向键/Page/Home/End。
+- 可访问性：按钮名称、seek 的 accessible description、44/32px 目标尺寸。
+- 主题：颜色取 `UIManager`，主色可覆盖；图标为 Java2D 矢量绘制，跟随前景色。
+- demo + 无头截图。
+
+### 文件
+
+- `component/AudioTrack.java`、`AudioPlayerState.java`、`AudioPlayerException.java`、
+  `ProgressListener.java`
+- `component/AudioEngine.java`、`ClipAudioEngine.java`
+- `component/AudioSeekSlider.java`、`AudioIcons.java`、`AudioTime.java`、
+  `AudioFileFilter.java`、`EllipsisLabel.java`
+- `component/JAudioPlayer.java`
+- `builder/AudioPlayerBuilder.java`
+- `swingnext-demo/.../AudioPlayerDemo.java`、`AudioPlayerSnapshot.java`、`AudioDemoAudio.java`
+
+### 验证
+
+- 新增 14 个音频相关用例（Builder、时间、状态机、假引擎、Clip 引擎）。
+- 当前总计 **115 个测试全部通过**；`clean build` 通过。
+- demo：`./gradlew :swingnext-demo:audioPlayer`
+- 截图：`./gradlew :swingnext-demo:audioPlayerSnapshot` → `build/audioplayer.png`
+
+### P0 已知限制
+
+- 只有 BAR 布局；COMPACT/卡片布局未实现。
+- `Clip` 会把音频解码进内存，超长播客/有声书请等待 P1 的流式引擎。
+- 没有播放列表/上一首/下一首、波形、倍速、网络流、ID3 标签解析。
+- MP3 需要调用方自行加入 SPI 依赖。
+- 真实声音输出依赖运行环境的音频线；CI 只能验证打开/seek/状态机。

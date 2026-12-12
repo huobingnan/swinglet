@@ -28,8 +28,11 @@
   `removeNotify` 反注册、`dispose` 清理；`on(Class, Consumer)` handler 保证在 EDT。
 - `JMultiSelectComboBox`：搜索、复选框列表、全选/反选/清空、禁用项、摘要文本、立即生效；
   `JPopupMenu` 内含搜索框和操作栏。
+- `JAudioPlayer`：BAR 布局、异步打开、播放/暂停/停止/循环、seek、音量/静音、拖放、
+  状态/进度监听；WAV/AU/AIFF 开箱即用。
 
-下一步：M1/M2 常用组件与弹框/主题、SwingX 进阶组件、查看器进阶（EXIF/动图等）。
+下一步：音频 COMPACT/波形/播放列表、M1/M2 常用组件与弹框/主题、SwingX 进阶组件、
+查看器进阶（EXIF/动图等）。
 详见 [docs/PLAN.md](docs/PLAN.md)、
 [docs/PLAN_SWINGX_IMAGE.md](docs/PLAN_SWINGX_IMAGE.md) 与
 [docs/PLAN_EVENT_BUS.md](docs/PLAN_EVENT_BUS.md)。
@@ -193,6 +196,40 @@ JPasswordField password = SwingNext.passwordField()
 
 ![密码框增强](docs/images/passwordfield.png)
 
+### 音频播放器
+
+```java
+import buddha.swingnext.SwingNext;
+import buddha.swingnext.component.JAudioPlayer;
+
+import java.io.File;
+
+JAudioPlayer player = SwingNext.audioPlayer(new File("music/midnight-city.wav"))
+        .volume(0.8f)
+        .loop(false)
+        .autoplay(true)
+        .onStateChange(state -> System.out.println(state))
+        .build();
+```
+
+- 横向 player bar：封面/标题/艺术家、播放/暂停、停止、循环、seek、时间、音量、静音。
+- 打开文件在后台线程执行，不阻塞 EDT；支持拖放本地音频文件。
+- `WAV / AU / AIFF` 开箱即用；MP3 需要安装 Java Sound SPI，例如：
+
+  ```groovy
+  dependencies {
+      runtimeOnly 'com.googlecode.soundlibs:mp3spi:1.9.5.4'
+  }
+  ```
+
+  `mp3spi` 为 LGPL 2.1，核心不默认打包。
+- 运行时 API：`open(File)`、`play()`、`pause()`、`stop()`、`seek(Duration)`、`setVolume()`、
+  `setLoop()`、`dispose()`。
+- 监听器：`onStateChange`、`onProgress`、`onError`、`onTrackChange`。
+- 首版只有 BAR 布局；COMPACT、波形、播放列表在 P1。
+
+![音频播放器](docs/images/audioplayer.png)
+
 ### 跨组件通信
 
 `JEventPanel` 将 EventBus 生命周期收口到面板挂载/卸载：
@@ -264,6 +301,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 # 密码框增强
 ./gradlew :swingnext-demo:passwordField
 
+# 音频播放器
+./gradlew :swingnext-demo:audioPlayer
+
 # 多选 ComboBox
 ./gradlew :swingnext-demo:multiSelectComboBox
 ```
@@ -277,6 +317,7 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 ./gradlew :swingnext-demo:eventBusSnapshot
 ./gradlew :swingnext-demo:textFieldSnapshot
 ./gradlew :swingnext-demo:passwordFieldSnapshot
+./gradlew :swingnext-demo:audioPlayerSnapshot
 ./gradlew :swingnext-demo:multiSelectComboBoxSnapshot
 ```
 
@@ -318,7 +359,8 @@ swingnext/
 ## 设计要点
 
 - **单一工厂**：`SwingNext` 是唯一组件入口。标准组件用 `button` / `label` / `textField` /
-  `passwordField` / `panel` / `frame`；SwingX 组件用 `xTable` / `xDatePicker` 等 `x` 前缀方法。
+  `passwordField` / `audioPlayer` / `panel` / `frame`；SwingX 组件用
+  `xTable` / `xDatePicker` 等 `x` 前缀方法。
 - **Builder 类型公开**：`ButtonBuilder`、`PanelBuilder`、`JXTableBuilder` 等可用于声明变量或扩展，
   日常从 `SwingNext` 进入。
 - `Builder<T>` 只有一个方法：`build()`，返回原生对象；Builder 一次性。
@@ -332,7 +374,9 @@ swingnext/
 
 ## 测试
 
-当前 101 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
+当前 115 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+音频播放器状态与引擎、SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、
+多选 ComboBox。
 
 ## 许可证
 
