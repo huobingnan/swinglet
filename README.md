@@ -19,6 +19,7 @@
 - M0：Builder 核心抽象、统一 `SwingNext` 工厂、Button / Label / TextField / Panel / Frame。
 - `TextField`：FlatLaf 前置/后置图标与组件、数字输入、正则校验、内容内边距、聚焦全选、清除按钮。
 - `PasswordField`：reveal 按钮、Caps Lock 提示、自定义回显字符、前置/后置、正则校验。
+- `JDateTimePicker`：日期 / 日期时间 / 时间三种模式，年月可点击进入网格，支持秒、min/max 和今日高亮。
 - SwingX 核心增强组件：`xTable` / `xTree` / `xList` / `xComboBox` / `xDatePicker` /
   `xMonthView` / `xBusyLabel` / `xHyperlink` / `xSearchField` / `xStatusBar` /
   `xTaskPane` / `xTaskPaneContainer` / `xCollapsiblePane` / `xTitledPanel` / `xHeader`。
@@ -196,6 +197,53 @@ JPasswordField password = SwingNext.passwordField()
 
 ![密码框增强](docs/images/passwordfield.png)
 
+### 日期时间选择器
+
+```java
+import buddha.swingnext.SwingNext;
+import buddha.swingnext.component.JDateTimePicker;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+
+JDateTimePicker date = SwingNext.datePicker(LocalDate.of(2026, 12, 13))
+        .minDate(LocalDate.of(2020, 1, 1))
+        .maxDate(LocalDate.of(2030, 12, 31))
+        .build();
+
+JDateTimePicker dateTime = SwingNext.dateTimePicker()
+        .dateTime(LocalDateTime.of(2026, 12, 13, 14, 30))
+        .seconds(true)
+        .build();
+
+JDateTimePicker time = SwingNext.timePicker(LocalTime.of(9, 15))
+        .build();
+```
+
+- 三种模式：`DATE` / `DATE_TIME` / `TIME`，值分别是 `LocalDate` / `LocalDateTime` / `LocalTime`。
+- 日期视图点击“2026年”“12月”进入年份/月份网格。
+- DATE 点击日期立即回填并关闭；DATE_TIME / TIME 使用底部“确定”。
+- 默认分钟，`.seconds(true)` 开启秒；24 小时制；周一开头。
+- 支持 `minDate` / `maxDate`、今日高亮、清除、直接编辑文本。
+- 文本格式错误或超出范围时显示 1px 错误边框，不覆盖原值。
+
+![日期时间选择器字段](docs/images/datetimepicker-field.png)
+
+![日期弹出层](docs/images/datetimepicker-date.png)
+
+月份视图与年份视图：
+
+| 月份视图 | 年份视图 |
+| :--- | :--- |
+| ![月份](docs/images/datetimepicker-month.png) | ![年份](docs/images/datetimepicker-year.png) |
+
+日期时间与时间模式：
+
+| 日期时间 | 时间 |
+| :--- | :--- |
+| ![日期时间](docs/images/datetimepicker-datetime.png) | ![时间](docs/images/datetimepicker-time.png) |
+
 ### 音频播放器
 
 ```java
@@ -310,6 +358,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 # 密码框增强
 ./gradlew :swingnext-demo:passwordField
 
+# 日期时间选择器
+./gradlew :swingnext-demo:dateTimePicker
+
 # 音频播放器
 ./gradlew :swingnext-demo:audioPlayer
 
@@ -326,6 +377,11 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 ./gradlew :swingnext-demo:eventBusSnapshot
 ./gradlew :swingnext-demo:textFieldSnapshot
 ./gradlew :swingnext-demo:passwordFieldSnapshot
+./gradlew :swingnext-demo:dateTimePickerSnapshot
+
+# 日期弹出层截图（测试类路径）
+./gradlew :swingnext-core:dateTimePickerPopupSnapshot
+
 ./gradlew :swingnext-demo:audioPlayerSnapshot
 ./gradlew :swingnext-demo:multiSelectComboBoxSnapshot
 ```
@@ -350,7 +406,8 @@ swingnext/
     ├── PLAN_SWINGX_IMAGE.md        SwingX 与图片查看器专项
     ├── PLAN_EVENT_BUS.md           事件总线与 JEventPanel
     ├── PLAN_MULTI_SELECT_COMBOBOX.md 多选 ComboBox
-    └── PLAN_AUDIO_PLAYER.md        音频播放组件规划（草案）
+    ├── PLAN_AUDIO_PLAYER.md        音频播放组件规划
+    └── PLAN_DATE_TIME_PICKER.md    日期时间选择器规划与实现
 ```
 
 ## 依赖项
@@ -368,8 +425,8 @@ swingnext/
 ## 设计要点
 
 - **单一工厂**：`SwingNext` 是唯一组件入口。标准组件用 `button` / `label` / `textField` /
-  `passwordField` / `audioPlayer` / `panel` / `frame`；SwingX 组件用
-  `xTable` / `xDatePicker` 等 `x` 前缀方法。
+  `passwordField` / `datePicker` / `dateTimePicker` / `timePicker` / `audioPlayer` /
+  `panel` / `frame`；SwingX 组件用 `xTable` / `xDatePicker` 等 `x` 前缀方法。
 - **Builder 类型公开**：`ButtonBuilder`、`PanelBuilder`、`JXTableBuilder` 等可用于声明变量或扩展，
   日常从 `SwingNext` 进入。
 - `Builder<T>` 只有一个方法：`build()`，返回原生对象；Builder 一次性。
@@ -383,9 +440,9 @@ swingnext/
 
 ## 测试
 
-当前 117 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
-音频播放器状态引擎/波形/紧凑布局、SwingX 组件工厂、查看器变换与文件加载、
-事件面板生命周期、多选 ComboBox。
+当前 138 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+日期时间选择器、音频播放器状态引擎/波形/紧凑布局、SwingX 组件工厂、
+查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
 
 ## 许可证
 

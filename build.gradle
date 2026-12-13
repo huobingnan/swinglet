@@ -48,6 +48,14 @@ project(':swingnext-core') {
         testImplementation 'org.junit.jupiter:junit-jupiter'
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     }
+
+    tasks.register('dateTimePickerPopupSnapshot', JavaExec) {
+        group = 'verification'
+        description = 'Render date/time picker popups to build/*.png (headless, test classpath).'
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'buddha.swingnext.component.DateTimePickerPopupSnapshot'
+        systemProperty 'java.awt.headless', 'true'
+    }
 }
 
 project(':swingnext-demo') {
@@ -80,6 +88,21 @@ project(':swingnext-demo') {
         description = 'Render the enhanced JTextField demo to build/textfield.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
         mainClass = 'buddha.swingnext.demo.TextFieldSnapshot'
+        systemProperty 'java.awt.headless', 'true'
+    }
+
+    tasks.register('dateTimePicker', JavaExec) {
+        group = 'application'
+        description = 'Run the date/time picker demo.'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.DateTimePickerDemo'
+    }
+
+    tasks.register('dateTimePickerSnapshot', JavaExec) {
+        group = 'verification'
+        description = 'Render the date/time picker demo to build/datetimepicker.png (headless).'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.DateTimePickerSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 

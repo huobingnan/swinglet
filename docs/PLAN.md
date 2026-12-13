@@ -12,6 +12,8 @@
 >
 > 音频播放组件规划见 [PLAN_AUDIO_PLAYER.md](PLAN_AUDIO_PLAYER.md)。
 >
+> 日期时间选择器规划见 [PLAN_DATE_TIME_PICKER.md](PLAN_DATE_TIME_PICKER.md)。
+>
 > 包结构约定见 [PACKAGE_STRUCTURE.md](PACKAGE_STRUCTURE.md)。
 
 ---
