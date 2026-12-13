@@ -142,7 +142,7 @@ JSteps steps = SwingNext.steps()
 ./gradlew :swingnext-demo:stepsDemo
 ```
 
-当前全量测试 **208 个全部通过**；`clean build` 通过。
+当前全量测试 **213 个全部通过**；`clean build` 通过。
 
 ---
 

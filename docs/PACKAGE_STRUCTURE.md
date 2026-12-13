@@ -43,6 +43,7 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── NotificationBuilder.java
 │   ├── StepsBuilder.java
 │   ├── SwitchBuilder.java
+│   ├── TransferBuilder.java
 │   ├── PanelBuilder.java
 │   ├── FrameBuilder.java
 │   ├── JXBusyLabelBuilder.java
@@ -86,6 +87,9 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── StepItem.java
 │   ├── StepStatus.java
 │   ├── StepsOrientation.java
+│   ├── JTransfer.java
+│   ├── TransferItem.java
+│   ├── TransferRenderer.java
 │   ├── NotificationCenter.java
 │   ├── NotificationIcons.java
 │   ├── NotificationType.java
@@ -182,6 +186,7 @@ swingnext-core/src/test/java/buddha/swingnext/
 │   ├── NotificationBuilderTest.java
 │   ├── StepsBuilderTest.java
 │   ├── SwitchBuilderTest.java
+│   ├── TransferBuilderTest.java
 │   ├── PanelBuilderTest.java
 │   └── SwingXBuildersTest.java
 └── component/

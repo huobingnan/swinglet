@@ -27,6 +27,7 @@
 - `JMessage`：顶部居中轻量消息，图标 + 文本，自动消失，支持加载态。
 - `JDrawer`：上/右/下/左滑入抽屉，带遮罩、Esc、焦点恢复和滑出动画。
 - `JSteps`：水平/垂直步骤条，支持完成/进行中/等待/错误、自定义图标和点击切换。
+- `JTransfer`：左右穿梭框，支持搜索、全选、禁用项、目标 key 和自定义行内容。
 - `JForm`：Bean 表单，负责字段绑定、类型转换、回填、提交校验与回滚。
 - `JModal`：通用模态窗口外壳，接收任意 JComponent，支持关闭前阻断回调。
 - `JConfirmPopover`：锚定确认弹层，支持箭头、危险操作、同步/异步确认和加载态。
@@ -509,6 +510,28 @@ JSteps steps = SwingNext.steps()
 
 ![步骤条](docs/images/steps.png)
 
+### 穿梭框
+
+```java
+JTransfer<String> transfer = SwingNext.transfer(List.of(
+                TransferItem.of("alice", "Alice").description("产品设计师"),
+                TransferItem.of("bob", "Bob").description("前端工程师"),
+                TransferItem.of("carol", "Carol").description("后端工程师")))
+        .targetKeys(List.of("bob"))
+        .titles("待选成员", "项目成员")
+        .onChange((source, target) -> System.out.println(target))
+        .build();
+```
+
+- 左右双列表，中间 `›` / `‹` 移动选中项。
+- 支持搜索、全选、禁用项和空状态。
+- 选中状态按 key 维护，切换搜索条件不丢失。
+- 支持 `targetKeys(...)` 初始化右侧数据。
+- 支持 `renderer(...)` 自定义行内容，复选框由组件统一绘制。
+- `onChange` 在移动后返回左右两侧的值列表。
+
+![穿梭框](docs/images/transfer.png)
+
 ### Bean 表单
 
 ```java
@@ -675,6 +698,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 # 步骤条
 ./gradlew :swingnext-demo:stepsDemo
 
+# 穿梭框
+./gradlew :swingnext-demo:transferDemo
+
 # Bean 编辑模态框
 ./gradlew :swingnext-demo:modalDemo
 
@@ -716,6 +742,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 # 步骤条截图
 ./gradlew :swingnext-demo:stepsSnapshot
 
+# 穿梭框截图
+./gradlew :swingnext-demo:transferSnapshot
+
 # Modal 截图
 ./gradlew :swingnext-demo:modalSnapshot
 ./gradlew :swingnext-demo:multiSelectComboBoxSnapshot
@@ -751,6 +780,7 @@ swingnext/
     ├── PLAN_MESSAGE.md             轻量消息规划与实现
     ├── PLAN_DRAWER.md              抽屉规划与实现
     ├── PLAN_STEPS.md               步骤条规划与实现
+    ├── PLAN_TRANSFER.md            穿梭框规划与实现
     └── PLAN_MODAL.md               JForm + JModal 规划与实现
 ```
 
@@ -771,7 +801,8 @@ swingnext/
 - **单一工厂**：`SwingNext` 是唯一组件入口。标准组件用 `button` / `label` / `textField` /
   `passwordField` / `switchButton` / `description` / `datePicker` / `dateTimePicker` /
   `timePicker` / `audioPlayer` / `confirmPopover` / `loading` / `notification` /
-  `message` / `drawer` / `steps` / `form` / `modal` / `panel` / `frame`；SwingX 组件用
+  `message` / `drawer` / `steps` / `transfer` / `form` / `modal` / `panel` / `frame`；
+  SwingX 组件用
   `xTable` / `xDatePicker` 等 `x` 前缀方法。
 - **Builder 类型公开**：`ButtonBuilder`、`PanelBuilder`、`JXTableBuilder` 等可用于声明变量或扩展，
   日常从 `SwingNext` 进入。

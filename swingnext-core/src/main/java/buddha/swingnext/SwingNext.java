@@ -17,6 +17,7 @@ import buddha.swingnext.builder.NotificationBuilder;
 import buddha.swingnext.builder.MultiSelectComboBoxBuilder;
 import buddha.swingnext.builder.StepsBuilder;
 import buddha.swingnext.builder.SwitchBuilder;
+import buddha.swingnext.builder.TransferBuilder;
 import buddha.swingnext.builder.TextFieldBuilder;
 import buddha.swingnext.builder.PanelBuilder;
 import buddha.swingnext.builder.PasswordFieldBuilder;
@@ -142,6 +143,28 @@ public final class SwingNext {
      */
     public static StepsBuilder steps() {
         return new StepsBuilder();
+    }
+
+    /**
+     * 创建穿梭框 Builder。
+     *
+     * @param items 数据项
+     * @param <T>   值类型
+     * @return 穿梭框 Builder
+     */
+    public static <T> TransferBuilder<T> transfer(
+            java.util.Collection<buddha.swingnext.component.TransferItem<T>> items) {
+        return new TransferBuilder<>(items);
+    }
+
+    /**
+     * 创建空穿梭框 Builder。
+     *
+     * @param <T> 值类型
+     * @return 穿梭框 Builder
+     */
+    public static <T> TransferBuilder<T> transfer() {
+        return new TransferBuilder<>();
     }
 
     /**

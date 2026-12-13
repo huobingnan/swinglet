@@ -32,6 +32,8 @@
 >
 > 步骤条规划见 [PLAN_STEPS.md](PLAN_STEPS.md)。
 >
+> 穿梭框规划见 [PLAN_TRANSFER.md](PLAN_TRANSFER.md)。
+>
 > 包结构约定见 [PACKAGE_STRUCTURE.md](PACKAGE_STRUCTURE.md)。
 
 ---
