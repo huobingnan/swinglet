@@ -2,6 +2,7 @@ package buddha.swingnext;
 
 import buddha.swingnext.builder.AudioPlayerBuilder;
 import buddha.swingnext.component.AudioTrack;
+import buddha.swingnext.component.JLoading;
 import buddha.swingnext.builder.ButtonBuilder;
 import buddha.swingnext.builder.ConfirmPopoverBuilder;
 import buddha.swingnext.builder.DateTimePickerBuilder;
@@ -519,6 +520,23 @@ public final class SwingNext {
      */
     public static <T> T onEdt(Callable<T> task) {
         return Edt.call(task);
+    }
+
+    private static JLoading loading;
+
+    /**
+     * 获取全局 loading 单例。
+     *
+     * <p>Loading 可作用于目标组件，也可以作用于当前活动窗口；显示期间会拦截
+     * 目标和窗口的鼠标、滚轮、键盘事件。</p>
+     *
+     * @return 全局 Loading
+     */
+    public static synchronized JLoading loading() {
+        if (loading == null) {
+            loading = new JLoading();
+        }
+        return loading;
     }
 
     private static void installLookAndFeel() {

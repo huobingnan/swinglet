@@ -99,6 +99,21 @@ project(':swingnext-demo') {
         systemProperty 'java.awt.headless', 'true'
     }
 
+    tasks.register('loadingDemo', JavaExec) {
+        group = 'application'
+        description = 'Run the JLoading demo.'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.LoadingDemo'
+    }
+
+    tasks.register('loadingSnapshot', JavaExec) {
+        group = 'verification'
+        description = 'Render the JLoading overlay to build/loading.png (headless).'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.LoadingSnapshot'
+        systemProperty 'java.awt.headless', 'true'
+    }
+
     tasks.register('descriptionDemo', JavaExec) {
         group = 'application'
         description = 'Run the JDescription demo.'

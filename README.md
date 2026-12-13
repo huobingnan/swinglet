@@ -22,6 +22,7 @@
 - `JDateTimePicker`：日期 / 日期时间 / 时间三种模式，年月可点击进入网格，支持秒、min/max 和今日高亮。
 - `JSwitch`：带图标和提示文字的开关，支持选中态图标、动画、键盘和禁用状态。
 - `JDescription`：只读描述列表，支持多列、跨列、分组、边框和自定义组件值。
+- `JLoading`：全局/目标组件 Loading 遮罩，拦截鼠标键盘，支持超时自动关闭。
 - `JConfirmPopover`：锚定确认弹层，支持箭头、危险操作、同步/异步确认和加载态。
 - SwingX 核心增强组件：`xTable` / `xTree` / `xList` / `xComboBox` / `xDatePicker` /
   `xMonthView` / `xBusyLabel` / `xHyperlink` / `xSearchField` / `xStatusBar` /
@@ -385,6 +386,35 @@ SwingNext.confirmPopover()
         .show(deleteButton);
 ```
 
+### 全局 Loading
+
+```java
+import buddha.swingnext.SwingNext;
+
+import java.time.Duration;
+
+SwingNext.loading()
+        .text("Loading")
+        .timeout(Duration.ofSeconds(10))
+        .onTimeout(() -> status.setText("加载超时"))
+        .show(cardPanel);          // 只遮住目标组件
+
+SwingNext.loading()
+        .text("Loading")
+        .timeout(Duration.ofSeconds(10))
+        .showGlobal();             // 遮住当前活动窗口
+
+SwingNext.loading().close();
+```
+
+- 作用于目标组件或当前活动窗口；也可 `showGlobal(window)` 指定窗口。
+- 显示期间拦截鼠标、滚轮、键盘和焦点，被遮挡区域不能点击或响应快捷键。
+- 支持 `.timeout(Duration)` 超时自动关闭和 `.onTimeout(...)` 回调。
+- 亮暗主题自适应遮罩；2×2 圆点 + `Loading` 文本动画。
+- 遮罩只覆盖目标可见区域，并跟随滚动/布局变化。
+
+![全局 Loading](docs/images/loading.png)
+
 ### 跨组件通信
 
 `JEventPanel` 将 EventBus 生命周期收口到面板挂载/卸载：
@@ -471,6 +501,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 # 确认 Popover
 ./gradlew :swingnext-demo:confirmPopover
 
+# 全局 Loading
+./gradlew :swingnext-demo:loadingDemo
+
 # 多选 ComboBox
 ./gradlew :swingnext-demo:multiSelectComboBox
 ```
@@ -493,6 +526,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 
 ./gradlew :swingnext-demo:audioPlayerSnapshot
 ./gradlew :swingnext-core:confirmPopoverSnapshot
+
+# Loading 截图
+./gradlew :swingnext-demo:loadingSnapshot
 ./gradlew :swingnext-demo:multiSelectComboBoxSnapshot
 ```
 
@@ -519,7 +555,9 @@ swingnext/
     ├── PLAN_AUDIO_PLAYER.md        音频播放组件规划
     ├── PLAN_DATE_TIME_PICKER.md    日期时间选择器规划与实现
     ├── PLAN_CONFIRM_POPOVER.md     确认 Popover 规划与实现
-    └── PLAN_SWITCH.md              JSwitch 开关规划与实现
+    ├── PLAN_DESCRIPTION.md         只读描述列表规划与实现
+    ├── PLAN_SWITCH.md              JSwitch 开关规划与实现
+    └── PLAN_LOADING.md             全局 Loading 规划与实现
 ```
 
 ## 依赖项
@@ -538,7 +576,8 @@ swingnext/
 
 - **单一工厂**：`SwingNext` 是唯一组件入口。标准组件用 `button` / `label` / `textField` /
   `passwordField` / `switchButton` / `description` / `datePicker` / `dateTimePicker` /
-  `timePicker` / `audioPlayer` / `confirmPopover` / `panel` / `frame`；SwingX 组件用
+  `timePicker` / `audioPlayer` / `confirmPopover` / `loading` / `panel` / `frame`；
+  SwingX 组件用
   `xTable` / `xDatePicker` 等 `x` 前缀方法。
 - **Builder 类型公开**：`ButtonBuilder`、`PanelBuilder`、`JXTableBuilder` 等可用于声明变量或扩展，
   日常从 `SwingNext` 进入。
@@ -553,10 +592,10 @@ swingnext/
 
 ## 测试
 
-当前 162 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
-JSwitch 状态/可访问性/Builder、JDescription 多列/跨列/分组、日期时间选择器、
-音频播放器状态引擎/波形/紧凑布局、确认 Popover 同步/异步流程、SwingX 组件工厂、
-查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
+当前 166 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+JSwitch 状态/可访问性/Builder、JDescription 多列/跨列/分组、JLoading 配置与状态、
+日期时间选择器、音频播放器状态引擎/波形/紧凑布局、确认 Popover 同步/异步流程、
+SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
 
 ## 许可证
 

@@ -65,6 +65,7 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── JDescription.java
 │   ├── JDescriptionItem.java
 │   ├── DescriptionLayout.java
+│   ├── JLoading.java
 │   ├── JSwitch.java
 │   ├── PopoverPlacement.java
 │   ├── PopoverIcons.java
@@ -160,6 +161,7 @@ swingnext-core/src/test/java/buddha/swingnext/
     ├── JDateTimePickerTest.java
     ├── JConfirmPopoverTest.java
     ├── JDescriptionTest.java
+    ├── JLoadingTest.java
     ├── JSwitchTest.java
     ├── ConfirmPopoverSnapshot.java
     ├── DateTimeFormatsTest.java

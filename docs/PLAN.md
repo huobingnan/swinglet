@@ -20,6 +20,8 @@
 >
 > 只读描述列表规划见 [PLAN_DESCRIPTION.md](PLAN_DESCRIPTION.md)。
 >
+> 全局 Loading 规划见 [PLAN_LOADING.md](PLAN_LOADING.md)。
+>
 > 包结构约定见 [PACKAGE_STRUCTURE.md](PACKAGE_STRUCTURE.md)。
 
 ---
