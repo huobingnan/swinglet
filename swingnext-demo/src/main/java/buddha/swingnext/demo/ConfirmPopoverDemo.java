@@ -80,7 +80,7 @@ public final class ConfirmPopoverDemo {
                 .build();
 
         SwingNext.frame("swingnext · ConfirmPopover")
-                .size(560, 200)
+                .size(560, 260)
                 .center()
                 .content(content)
                 .show();

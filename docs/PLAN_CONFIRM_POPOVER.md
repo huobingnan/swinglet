@@ -38,7 +38,7 @@
  └──────────────────────────────┘
 ```
 
-- 默认放在锚点下方；下方空间不足时自动放上方。
+- 默认放在锚点下方；下方空间不足时自动放上方；显式指定上方/下方但空间不足时会自动翻转。
 - 水平方向居中于锚点，并限制在屏幕内；箭头始终尽量指向锚点中心。
 - 标题加粗，说明自动换行；支持自定义最大宽度。
 - 默认图标为圆圈感叹号；危险模式红色，普通模式使用 accent 色。
@@ -187,7 +187,7 @@ popover.setPlacement(...);
 
 - `JConfirmPopoverTest`：同步确认、异常、异步 busy/成功/失败、取消、busy 时取消被忽略。
 - `ConfirmPopoverBuilderTest`：标题/说明/按钮文案/危险模式/图标/宽度/位置。
-- 当前全量 **146 个测试全部通过**；`clean build` 通过。
+- 当前全量 **147 个测试全部通过**；`clean build` 通过。
 - 无头截图：
   - `docs/images/confirm-popover-default.png`
   - `docs/images/confirm-popover-danger.png`

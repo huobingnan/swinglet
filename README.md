@@ -306,6 +306,7 @@ popover.show(deleteButton);
 ```
 
 - 锚定在触发组件旁，自动选择上方/下方，并带箭头指向锚点。
+- 可用 `.placement(PopoverPlacement.AUTO/BOTTOM/TOP)` 指定自动、下方或上方。
 - 标题 + 说明 + 取消/确认；危险操作用红色确认按钮，默认焦点在“取消”。
 - 支持同步确认和异步确认；异步期间显示“处理中…”和进度条，失败时保持打开并显示错误。
 - Esc 或点击外部关闭；`onConfirm` / `onCancel` / `onOpenChange` 回调。
@@ -489,7 +490,7 @@ swingnext/
 
 ## 测试
 
-当前 146 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+当前 147 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
 日期时间选择器、音频播放器状态引擎/波形/紧凑布局、确认 Popover 同步/异步流程、
 SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
 

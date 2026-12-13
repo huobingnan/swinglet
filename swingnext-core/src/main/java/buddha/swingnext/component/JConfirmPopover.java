@@ -58,7 +58,7 @@ public final class JConfirmPopover extends JPanel {
     private static final Color DEFAULT_ACCENT = new Color(0x2563EB);
     private static final Color DANGER = new Color(0xDC2626);
     private static final int ARROW = 8;
-    private static final int PADDING = 12;
+    private static final int PADDING = 8;
     private static final KeyStroke ESCAPE_KEY = KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0);
     private static final String CANCEL_KEY = "swingnext.cancelPopover";
 
@@ -176,13 +176,13 @@ public final class JConfirmPopover extends JPanel {
         buttons.setOpaque(false);
         buttons.add(new JLabel(), "growx");
         buttons.add(cancelButton, "wmin " + UIScale.scale(64)
-                + ", h " + UIScale.scale(28) + "!");
+                + ", h " + UIScale.scale(30) + "!");
         buttons.add(confirmButton, "wmin " + UIScale.scale(84)
-                + ", h " + UIScale.scale(28) + "!");
+                + ", h " + UIScale.scale(30) + "!");
 
         JPanel content = new JPanel(new MigLayout(
                 "insets 0, fillx, wrap 1, hidemode 3", "[grow,fill]",
-                "[]6[]6[]6[]6[]"));
+                "[]4[]4[]4[]4[]"));
         content.setOpaque(false);
         content.add(header, "growx");
         content.add(messageLabel, "growx");
@@ -366,14 +366,27 @@ public final class JConfirmPopover extends JPanel {
         Dimension size = getPreferredSize();
         Point anchorInLayer = SwingUtilities.convertPoint(anchor, 0, 0, layered);
 
+        int below = layered.getHeight()
+                - (anchorInLayer.y + anchor.getHeight()) - gap;
+        int above = anchorInLayer.y - gap;
         PopoverPlacement actual = placement;
         if (actual == PopoverPlacement.AUTO) {
-            int below = layered.getHeight()
-                    - (anchorInLayer.y + anchor.getHeight()) - gap;
-            int above = anchorInLayer.y - gap;
-            actual = below >= size.height || below >= above
-                    ? PopoverPlacement.BOTTOM
-                    : PopoverPlacement.TOP;
+            if (below >= size.height) {
+                actual = PopoverPlacement.BOTTOM;
+            } else if (above >= size.height) {
+                actual = PopoverPlacement.TOP;
+            } else {
+                actual = below >= above
+                        ? PopoverPlacement.BOTTOM
+                        : PopoverPlacement.TOP;
+            }
+        } else if (actual == PopoverPlacement.TOP
+                && above < size.height && below >= size.height) {
+            // 指定上方但空间不足时翻转，避免与锚点重叠
+            actual = PopoverPlacement.BOTTOM;
+        } else if (actual == PopoverPlacement.BOTTOM
+                && below < size.height && above >= size.height) {
+            actual = PopoverPlacement.TOP;
         }
         surface.setArrow(actual == PopoverPlacement.TOP
                 ? PopoverSurface.Arrow.BOTTOM

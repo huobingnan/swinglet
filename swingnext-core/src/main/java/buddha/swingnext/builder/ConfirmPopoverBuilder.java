@@ -181,8 +181,12 @@ public final class ConfirmPopoverBuilder
         popover.setMaxWidth(maxWidth);
         popover.setPlacement(placement);
         popover.setCloseOnConfirm(closeOnConfirm);
-        popover.setOnConfirm(onConfirm);
-        popover.setOnConfirmAsync(onConfirmAsync);
+        if (onConfirm != null) {
+            popover.setOnConfirm(onConfirm);
+        }
+        if (onConfirmAsync != null) {
+            popover.setOnConfirmAsync(onConfirmAsync);
+        }
         popover.setOnCancel(onCancel);
         popover.setOnOpenChange(onOpenChange);
     }

@@ -1,5 +1,6 @@
 package buddha.swingnext.component;
 
+import buddha.swingnext.SwingNext;
 import org.junit.jupiter.api.Test;
 
 import javax.swing.SwingUtilities;
@@ -17,6 +18,18 @@ class JConfirmPopoverTest {
         AtomicInteger confirmed = new AtomicInteger();
         JConfirmPopover popover = new JConfirmPopover();
         popover.setOnConfirm(confirmed::incrementAndGet);
+
+        popover.confirm();
+
+        assertEquals(1, confirmed.get());
+    }
+
+    @Test
+    void builderSyncConfirmHandlerIsApplied() {
+        AtomicInteger confirmed = new AtomicInteger();
+        JConfirmPopover popover = SwingNext.confirmPopover()
+                .onConfirm(confirmed::incrementAndGet)
+                .build();
 
         popover.confirm();
 
