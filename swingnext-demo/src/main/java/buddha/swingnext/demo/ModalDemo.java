@@ -2,6 +2,7 @@ package buddha.swingnext.demo;
 
 import buddha.swingnext.SwingNext;
 import buddha.swingnext.component.JDateTimePicker;
+import buddha.swingnext.component.JForm;
 import buddha.swingnext.component.JModal;
 import buddha.swingnext.component.JSwitch;
 
@@ -139,10 +140,7 @@ public final class ModalDemo {
 
         JLabel id = new JLabel();
 
-        return SwingNext.modal(user)
-                .owner(owner)
-                .title("编辑用户")
-                .description("修改用户资料，带 * 的字段在确认时会校验")
+        JForm<User> form = SwingNext.form(user)
                 .display("id", "用户 ID", id)
                 .field("name", "姓名 *", name)
                 .field("age", "年龄 *", age)
@@ -152,7 +150,7 @@ public final class ModalDemo {
                 .field("notes", "备注", notesScroll,
                         c -> notes.getText(),
                         (c, value) -> notes.setText(value == null ? "" : String.valueOf(value)))
-                .beforeClose(candidate -> {
+                .beforeSubmit(candidate -> {
                     if (candidate.getName() == null || candidate.getName().isBlank()) {
                         return "姓名不能为空";
                     }
@@ -161,6 +159,12 @@ public final class ModalDemo {
                     }
                     return null;
                 })
+                .build();
+
+        return SwingNext.modal(form)
+                .owner(owner)
+                .title("编辑用户")
+                .description("修改用户资料，带 * 的字段在确认时会校验")
                 .build();
     }
 

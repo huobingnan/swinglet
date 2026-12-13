@@ -22,7 +22,7 @@
 >
 > 全局 Loading 规划见 [PLAN_LOADING.md](PLAN_LOADING.md)。
 >
-> Bean 编辑模态框规划见 [PLAN_MODAL.md](PLAN_MODAL.md)。
+> JForm 与 JModal 规划见 [PLAN_MODAL.md](PLAN_MODAL.md)。
 >
 > 包结构约定见 [PACKAGE_STRUCTURE.md](PACKAGE_STRUCTURE.md)。
 

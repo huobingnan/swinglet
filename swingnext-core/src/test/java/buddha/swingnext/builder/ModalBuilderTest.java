@@ -1,6 +1,8 @@
 package buddha.swingnext.builder;
 
 import buddha.swingnext.SwingNext;
+import buddha.swingnext.component.FormField;
+import buddha.swingnext.component.JForm;
 import buddha.swingnext.component.JModal;
 import org.junit.jupiter.api.Test;
 
@@ -12,46 +14,45 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 class ModalBuilderTest {
 
     @Test
-    void appliesModalConfigurationAndFields() {
-        JModal<User> modal = SwingNext.modal(new User())
+    void appliesModalConfigurationAndWrapsForm() {
+        JForm<User> form = SwingNext.form(new User())
+                .field("name", "姓名", new JTextField())
+                .build();
+        JModal<User> modal = SwingNext.modal(form)
                 .title("编辑用户")
                 .description("修改后保存")
                 .okText("保存")
                 .cancelText("返回")
                 .width(600)
                 .resizable(true)
-                .field("name", "姓名", new JTextField())
-                .display("id", "ID", new javax.swing.JLabel())
-                .beforeClose(user -> null)
                 .build();
 
+        assertEquals(form, modal.getForm());
         assertEquals("编辑用户", modal.getTitle());
         assertEquals("修改后保存", modal.getDescription());
         assertEquals("保存", modal.getOkText());
         assertEquals("返回", modal.getCancelText());
         assertEquals(600, modal.getPreferredWidth());
         assertEquals(true, modal.isResizable());
-        assertEquals(2, modal.getFieldCount());
-        assertNotNull(modal.getBeforeClose());
     }
 
     @Test
     void widthBelowMinimumIsRejected() {
+        JForm<User> form = SwingNext.form(new User()).build();
         org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
-                () -> SwingNext.modal(new User()).width(200));
+                () -> SwingNext.modal(form).width(200));
+    }
+
+    @Test
+    void formFieldCanBeAddedDirectly() {
+        JForm<User> form = SwingNext.form(new User())
+                .field(FormField.of("name", "姓名", new JTextField()))
+                .build();
+        assertNotNull(form);
     }
 
     public static class User {
-        private String id;
         private String name;
-
-        public String getId() {
-            return id;
-        }
-
-        public void setId(String id) {
-            this.id = id;
-        }
 
         public String getName() {
             return name;

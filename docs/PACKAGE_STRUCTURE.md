@@ -36,6 +36,7 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── DateTimePickerBuilder.java
 │   ├── ConfirmPopoverBuilder.java
 │   ├── DescriptionBuilder.java
+│   ├── FormBuilder.java
 │   ├── ModalBuilder.java
 │   ├── SwitchBuilder.java
 │   ├── PanelBuilder.java
@@ -67,8 +68,9 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── JDescriptionItem.java
 │   ├── DescriptionLayout.java
 │   ├── JLoading.java
+│   ├── JForm.java
 │   ├── JModal.java
-│   ├── ModalField.java
+│   ├── FormField.java
 │   ├── JSwitch.java
 │   ├── PopoverPlacement.java
 │   ├── PopoverIcons.java
@@ -155,6 +157,7 @@ swingnext-core/src/test/java/buddha/swingnext/
 │   ├── DateTimePickerBuilderTest.java
 │   ├── ConfirmPopoverBuilderTest.java
 │   ├── DescriptionBuilderTest.java
+│   ├── FormBuilderTest.java
 │   ├── ModalBuilderTest.java
 │   ├── SwitchBuilderTest.java
 │   ├── PanelBuilderTest.java
@@ -166,8 +169,9 @@ swingnext-core/src/test/java/buddha/swingnext/
     ├── JConfirmPopoverTest.java
     ├── JDescriptionTest.java
     ├── JLoadingTest.java
+    ├── JFormTest.java
     ├── JModalTest.java
-    ├── ModalFieldTest.java
+    ├── FormFieldTest.java
     ├── JSwitchTest.java
     ├── ConfirmPopoverSnapshot.java
     ├── DateTimeFormatsTest.java

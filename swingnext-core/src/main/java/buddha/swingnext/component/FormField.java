@@ -6,13 +6,13 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 
 /**
- * JModal 中的一个字段。
+ * JForm 中的一个字段。
  *
  * <p>字段绑定到 Bean 的属性名；组件可以是文本框、开关、下拉框、日期选择器、
  * 只读标签或任意 {@link JComponent}。自定义组件可以通过 {@link #reader} 和
  * {@link #writer} 指定取值/赋值方式。</p>
  */
-public final class ModalField {
+public final class FormField {
 
     private final String property;
     private final String label;
@@ -21,14 +21,14 @@ public final class ModalField {
     private Function<JComponent, Object> reader;
     private BiConsumer<JComponent, Object> writer;
 
-    private ModalField(String property, String label, JComponent component) {
+    private FormField(String property, String label, JComponent component) {
         this.property = Objects.requireNonNull(property, "property");
         this.label = label == null ? property : label;
         this.component = Objects.requireNonNull(component, "component");
     }
 
-    public static ModalField of(String property, String label, JComponent component) {
-        return new ModalField(property, label, component);
+    public static FormField of(String property, String label, JComponent component) {
+        return new FormField(property, label, component);
     }
 
     /**
@@ -36,7 +36,7 @@ public final class ModalField {
      *
      * @return {@code this}
      */
-    public ModalField readOnly() {
+    public FormField readOnly() {
         this.readOnly = true;
         return this;
     }
@@ -47,7 +47,7 @@ public final class ModalField {
      * @param reader 从组件读取值
      * @return {@code this}
      */
-    public ModalField reader(Function<JComponent, Object> reader) {
+    public FormField reader(Function<JComponent, Object> reader) {
         this.reader = reader;
         return this;
     }
@@ -58,7 +58,7 @@ public final class ModalField {
      * @param writer 把 Bean 值写入组件
      * @return {@code this}
      */
-    public ModalField writer(BiConsumer<JComponent, Object> writer) {
+    public FormField writer(BiConsumer<JComponent, Object> writer) {
         this.writer = writer;
         return this;
     }

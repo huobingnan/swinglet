@@ -9,6 +9,7 @@ import buddha.swingnext.builder.DateTimePickerBuilder;
 import buddha.swingnext.builder.DescriptionBuilder;
 import buddha.swingnext.builder.JImageViewerBuilder;
 import buddha.swingnext.builder.LabelBuilder;
+import buddha.swingnext.builder.FormBuilder;
 import buddha.swingnext.builder.ModalBuilder;
 import buddha.swingnext.builder.MultiSelectComboBoxBuilder;
 import buddha.swingnext.builder.SwitchBuilder;
@@ -89,26 +90,38 @@ public final class SwingNext {
     }
 
     /**
-     * 创建 Bean 编辑模态框 Builder。
+     * 创建 Bean 表单 Builder。
      *
      * @param bean Bean 对象
      * @param <T>  Bean 类型
-     * @return 模态框 Builder
+     * @return 表单 Builder
      */
-    public static <T> ModalBuilder<T> modal(T bean) {
-        return new ModalBuilder<>(bean);
+    public static <T> FormBuilder<T> form(T bean) {
+        return new FormBuilder<>(bean);
     }
 
     /**
-     * 创建 Bean 编辑模态框 Builder。
+     * 创建模态框 Builder。
+     *
+     * @param form 表单
+     * @param <T>  Bean 类型
+     * @return 模态框 Builder
+     */
+    public static <T> ModalBuilder<T> modal(buddha.swingnext.component.JForm<T> form) {
+        return new ModalBuilder<>(form);
+    }
+
+    /**
+     * 创建模态框 Builder。
      *
      * @param owner 父窗口
-     * @param bean  Bean 对象
+     * @param form  表单
      * @param <T>   Bean 类型
      * @return 模态框 Builder
      */
-    public static <T> ModalBuilder<T> modal(java.awt.Window owner, T bean) {
-        return new ModalBuilder<T>(bean).owner(owner);
+    public static <T> ModalBuilder<T> modal(java.awt.Window owner,
+                                            buddha.swingnext.component.JForm<T> form) {
+        return new ModalBuilder<T>(form).owner(owner);
     }
 
     /**
