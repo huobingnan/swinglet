@@ -27,6 +27,7 @@ import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
 import java.awt.event.ComponentAdapter;
@@ -450,12 +451,14 @@ public final class JConfirmPopover extends JPanel {
             return;
         }
         JLayeredPane layered = layeredPane;
+        Rectangle dirty = new Rectangle(getBounds());
         if (layered != null) {
             layered.remove(this);
             if (overlay != null) {
                 layered.remove(overlay);
             }
             layered.removeComponentListener(layeredResizeListener);
+            layered.revalidate();
         }
         if (anchor != null) {
             anchor.removeComponentListener(anchorMoveListener);
@@ -473,6 +476,25 @@ public final class JConfirmPopover extends JPanel {
         anchor = null;
         if (invoker != null && invoker.isShowing()) {
             invoker.requestFocusInWindow();
+        }
+
+        if (layered != null && !dirty.isEmpty()) {
+            // remove() 不一定会立即重绘被 Popover 覆盖的区域，某些 LAF 下会留下
+            // 卡片/箭头的残影，直到窗口 resize 或其它重绘发生。
+            Component parent = layered.getParent();
+            if (parent != null) {
+                parent.repaint(dirty.x, dirty.y, dirty.width, dirty.height);
+            }
+            layered.repaint(dirty.x, dirty.y, dirty.width, dirty.height);
+            SwingUtilities.invokeLater(() -> {
+                layered.repaint(dirty);
+                if (layered.isShowing()) {
+                    layered.paintImmediately(dirty);
+                }
+            });
+        }
+        if (invoker != null) {
+            invoker.repaint();
         }
         repaint();
     }

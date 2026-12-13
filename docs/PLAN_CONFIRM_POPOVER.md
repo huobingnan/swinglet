@@ -110,6 +110,7 @@ buddha.swingnext.builder
 - `JConfirmPopover` 不再创建原生弹出窗口，而是作为 `JPanel` 叠加到锚点所在窗口的
   `JLayeredPane` 上；这样不会出现 macOS 等平台弹出窗口附带的矩形面板/系统阴影。
 - 叠加层由一个透明 `JPanel` 拦截外部点击；Popover 本身位于 `POPUP_LAYER`，只绘制自绘卡片。
+- 关闭时主动重绘旧卡片区域并 `paintImmediately`，避免部分 LAF 下残影要等窗口重绘才消失。
 - 内容表面 `PopoverSurface` 自绘圆角卡片、阴影和箭头；Popover 自身完全透明、无边框。
 - 文本按 `FontMetrics` 主动换行，避免 Swing HTML `width` 在某些 LAF/字体下不生效。
 - 普通文字、按钮、进度条仍使用原生 Swing 组件，零侵入。
