@@ -35,6 +35,7 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── AudioPlayerBuilder.java
 │   ├── DateTimePickerBuilder.java
 │   ├── ConfirmPopoverBuilder.java
+│   ├── SwitchBuilder.java
 │   ├── PanelBuilder.java
 │   ├── FrameBuilder.java
 │   ├── JXBusyLabelBuilder.java
@@ -60,6 +61,7 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── JAudioPlayer.java
 │   ├── JDateTimePicker.java
 │   ├── JConfirmPopover.java
+│   ├── JSwitch.java
 │   ├── PopoverPlacement.java
 │   ├── PopoverIcons.java
 │   ├── DateTimePickerMode.java
@@ -144,6 +146,7 @@ swingnext-core/src/test/java/buddha/swingnext/
 │   ├── AudioPlayerBuilderTest.java
 │   ├── DateTimePickerBuilderTest.java
 │   ├── ConfirmPopoverBuilderTest.java
+│   ├── SwitchBuilderTest.java
 │   ├── PanelBuilderTest.java
 │   └── SwingXBuildersTest.java
 └── component/
@@ -151,6 +154,7 @@ swingnext-core/src/test/java/buddha/swingnext/
     ├── JAudioPlayerTest.java
     ├── JDateTimePickerTest.java
     ├── JConfirmPopoverTest.java
+    ├── JSwitchTest.java
     ├── ConfirmPopoverSnapshot.java
     ├── DateTimeFormatsTest.java
     ├── CalendarPanelTest.java

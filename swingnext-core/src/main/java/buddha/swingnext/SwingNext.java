@@ -8,6 +8,7 @@ import buddha.swingnext.builder.DateTimePickerBuilder;
 import buddha.swingnext.builder.JImageViewerBuilder;
 import buddha.swingnext.builder.LabelBuilder;
 import buddha.swingnext.builder.MultiSelectComboBoxBuilder;
+import buddha.swingnext.builder.SwitchBuilder;
 import buddha.swingnext.builder.TextFieldBuilder;
 import buddha.swingnext.builder.PanelBuilder;
 import buddha.swingnext.builder.PasswordFieldBuilder;
@@ -73,6 +74,25 @@ public final class SwingNext {
      */
     public static ButtonBuilder button(String text) {
         return new ButtonBuilder(text);
+    }
+
+    /**
+     * 创建开关 Builder。
+     *
+     * @return 开关 Builder
+     */
+    public static SwitchBuilder switchButton() {
+        return new SwitchBuilder("");
+    }
+
+    /**
+     * 创建带标题的开关 Builder。
+     *
+     * @param text 标题文字
+     * @return 开关 Builder
+     */
+    public static SwitchBuilder switchButton(String text) {
+        return new SwitchBuilder(text);
     }
 
     /**

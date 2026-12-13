@@ -20,6 +20,7 @@
 - `TextField`：FlatLaf 前置/后置图标与组件、数字输入、正则校验、内容内边距、聚焦全选、清除按钮。
 - `PasswordField`：reveal 按钮、Caps Lock 提示、自定义回显字符、前置/后置、正则校验。
 - `JDateTimePicker`：日期 / 日期时间 / 时间三种模式，年月可点击进入网格，支持秒、min/max 和今日高亮。
+- `JSwitch`：带图标和提示文字的开关，支持选中态图标、动画、键盘和禁用状态。
 - `JConfirmPopover`：锚定确认弹层，支持箭头、危险操作、同步/异步确认和加载态。
 - SwingX 核心增强组件：`xTable` / `xTree` / `xList` / `xComboBox` / `xDatePicker` /
   `xMonthView` / `xBusyLabel` / `xHyperlink` / `xSearchField` / `xStatusBar` /
@@ -197,6 +198,29 @@ JPasswordField password = SwingNext.passwordField()
 - `regex` / `onValidation` 同样可用；`onChange` 回调 `char[]`，不直接暴露 String。
 
 ![密码框增强](docs/images/passwordfield.png)
+
+### 开关
+
+```java
+import buddha.swingnext.SwingNext;
+import buddha.swingnext.component.JSwitch;
+
+JSwitch notifications = SwingNext.switchButton("通知")
+        .hint("接收桌面通知和声音提醒")
+        .icon(bellIcon)
+        .selected(true)
+        .onChange(on -> status.setText(on ? "已开启" : "已关闭"))
+        .build();
+```
+
+- 左侧图标、标题和提示文字，右侧开关轨道。
+- 支持 `.selectedIcon(iconOn)` 在选中时替换图标。
+- 点击整行或开关本身切换，Space / Enter 切换；带 150ms 滑动动画。
+- `.onChange(Consumer<Boolean>)` 监听状态，`.onAction(...)` 监听用户点击。
+- `.hint(String)` 是标题下方的可见提示；需要悬浮提示时仍可用 `.tooltip(...)`。
+- `.accent(Color)` 自定义开启态主色；禁用状态自动弱化。
+
+![开关](docs/images/switch.png)
 
 ### 日期时间选择器
 
@@ -402,6 +426,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 # 密码框增强
 ./gradlew :swingnext-demo:passwordField
 
+# 开关
+./gradlew :swingnext-demo:switchDemo
+
 # 日期时间选择器
 ./gradlew :swingnext-demo:dateTimePicker
 
@@ -424,6 +451,7 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 ./gradlew :swingnext-demo:eventBusSnapshot
 ./gradlew :swingnext-demo:textFieldSnapshot
 ./gradlew :swingnext-demo:passwordFieldSnapshot
+./gradlew :swingnext-demo:switchSnapshot
 ./gradlew :swingnext-demo:dateTimePickerSnapshot
 
 # 日期弹出层截图（测试类路径）
@@ -456,7 +484,8 @@ swingnext/
     ├── PLAN_MULTI_SELECT_COMBOBOX.md 多选 ComboBox
     ├── PLAN_AUDIO_PLAYER.md        音频播放组件规划
     ├── PLAN_DATE_TIME_PICKER.md    日期时间选择器规划与实现
-    └── PLAN_CONFIRM_POPOVER.md     确认 Popover 规划与实现
+    ├── PLAN_CONFIRM_POPOVER.md     确认 Popover 规划与实现
+    └── PLAN_SWITCH.md              JSwitch 开关规划与实现
 ```
 
 ## 依赖项
@@ -474,8 +503,8 @@ swingnext/
 ## 设计要点
 
 - **单一工厂**：`SwingNext` 是唯一组件入口。标准组件用 `button` / `label` / `textField` /
-  `passwordField` / `datePicker` / `dateTimePicker` / `timePicker` / `audioPlayer` /
-  `confirmPopover` / `panel` / `frame`；SwingX 组件用
+  `passwordField` / `switchButton` / `datePicker` / `dateTimePicker` / `timePicker` /
+  `audioPlayer` / `confirmPopover` / `panel` / `frame`；SwingX 组件用
   `xTable` / `xDatePicker` 等 `x` 前缀方法。
 - **Builder 类型公开**：`ButtonBuilder`、`PanelBuilder`、`JXTableBuilder` 等可用于声明变量或扩展，
   日常从 `SwingNext` 进入。
@@ -490,9 +519,10 @@ swingnext/
 
 ## 测试
 
-当前 147 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
-日期时间选择器、音频播放器状态引擎/波形/紧凑布局、确认 Popover 同步/异步流程、
-SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
+当前 155 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+JSwitch 状态/可访问性/Builder、日期时间选择器、音频播放器状态引擎/波形/紧凑布局、
+确认 Popover 同步/异步流程、SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、
+多选 ComboBox。
 
 ## 许可证
 

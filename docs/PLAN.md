@@ -16,6 +16,8 @@
 >
 > 确认 Popover 规划见 [PLAN_CONFIRM_POPOVER.md](PLAN_CONFIRM_POPOVER.md)。
 >
+> JSwitch 开关规划见 [PLAN_SWITCH.md](PLAN_SWITCH.md)。
+>
 > 包结构约定见 [PACKAGE_STRUCTURE.md](PACKAGE_STRUCTURE.md)。
 
 ---
