@@ -9,14 +9,15 @@ import javax.swing.BorderFactory;
 import javax.swing.Icon;
 import javax.swing.JButton;
 import javax.swing.JLabel;
+import javax.swing.JComponent;
+import javax.swing.JLayeredPane;
 import javax.swing.JPanel;
-import javax.swing.JPopupMenu;
 import javax.swing.JProgressBar;
+import javax.swing.JRootPane;
+import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
-import javax.swing.event.PopupMenuEvent;
-import javax.swing.event.PopupMenuListener;
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -26,10 +27,13 @@ import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Point;
-import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.ActionEvent;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 import java.util.ArrayList;
@@ -45,13 +49,18 @@ import java.util.function.Supplier;
  * <p>现代确认弹层的共同特征：小尺寸、带箭头、标题 + 说明、取消/确认按钮、危险操作红色、
  * 支持同步/异步确认、加载态、Esc 取消、点击外部关闭。通常通过
  * {@code SwingNext.confirmPopover()} 创建。</p>
+ *
+ * <p>Popover 不创建原生窗口，而是叠加到锚点所在窗口的 {@link JLayeredPane} 上。
+ * 这样可以避免 macOS 等平台给弹出窗口附加的矩形面板和系统阴影，只保留自绘的圆角卡片。</p>
  */
-public final class JConfirmPopover extends JPopupMenu {
+public final class JConfirmPopover extends JPanel {
 
     private static final Color DEFAULT_ACCENT = new Color(0x2563EB);
     private static final Color DANGER = new Color(0xDC2626);
     private static final int ARROW = 8;
     private static final int PADDING = 12;
+    private static final KeyStroke ESCAPE_KEY = KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0);
+    private static final String CANCEL_KEY = "swingnext.cancelPopover";
 
     private final PopoverSurface surface;
     private final JLabel iconLabel;
@@ -84,11 +93,42 @@ public final class JConfirmPopover extends JPopupMenu {
     private boolean cancelHandled;
     private int asyncGeneration;
 
+    private final AbstractAction cancelAction = new AbstractAction() {
+        @Override
+        public void actionPerformed(ActionEvent event) {
+            if (isShowing()) {
+                cancel();
+            }
+        }
+    };
+
+    private JLayeredPane layeredPane;
+    private JRootPane rootPane;
+    private JPanel overlay;
+    private Component anchor;
+    private final ComponentAdapter layeredResizeListener = new ComponentAdapter() {
+        @Override
+        public void componentResized(ComponentEvent event) {
+            hidePopover();
+        }
+    };
+    private final ComponentAdapter anchorMoveListener = new ComponentAdapter() {
+        @Override
+        public void componentMoved(ComponentEvent event) {
+            hidePopover();
+        }
+
+        @Override
+        public void componentResized(ComponentEvent event) {
+            hidePopover();
+        }
+    };
+
     /**
      * 通常通过 {@code SwingNext.confirmPopover()} 创建。
      */
     public JConfirmPopover() {
-        setLayout(new BorderLayout());
+        super(new BorderLayout());
         setOpaque(false);
         setBorder(BorderFactory.createEmptyBorder());
         setFocusable(true);
@@ -154,37 +194,24 @@ public final class JConfirmPopover extends JPopupMenu {
         surface.add(content, BorderLayout.CENTER);
         add(surface);
 
-        addPopupMenuListener(new PopupMenuListener() {
-            @Override
-            public void popupMenuWillBecomeVisible(PopupMenuEvent event) {
-                notifyOpen(true);
-            }
-
-            @Override
-            public void popupMenuWillBecomeInvisible(PopupMenuEvent event) {
-                notifyOpen(false);
-            }
-
-            @Override
-            public void popupMenuCanceled(PopupMenuEvent event) {
-                // Esc 等取消路径；显式按钮会自行调用 cancel()
-                if (!busy) {
-                    fireCancel();
-                }
-            }
-        });
-
         surface.getInputMap(WHEN_ANCESTOR_OF_FOCUSED_COMPONENT)
-                .put(javax.swing.KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0), "cancelPopover");
-        surface.getActionMap().put("cancelPopover", new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent event) {
-                cancel();
-            }
-        });
+                .put(ESCAPE_KEY, CANCEL_KEY);
+        surface.getActionMap().put(CANCEL_KEY, cancelAction);
+        getInputMap(WHEN_IN_FOCUSED_WINDOW).put(ESCAPE_KEY, CANCEL_KEY);
+        getActionMap().put(CANCEL_KEY, cancelAction);
 
         applyContent();
         applyStyle();
+    }
+
+    @Override
+    protected void paintComponent(Graphics graphics) {
+        // 窗口叠加层完全透明，只由 PopoverSurface 绘制圆角卡片、阴影和箭头。
+    }
+
+    @Override
+    protected void paintBorder(Graphics graphics) {
+        // 边框由 PopoverSurface 负责。
     }
 
     // ------------------------------------------------------------------
@@ -323,18 +350,28 @@ public final class JConfirmPopover extends JPopupMenu {
         if (!anchor.isShowing()) {
             return;
         }
+        JRootPane root = SwingUtilities.getRootPane(anchor);
+        JLayeredPane layered = root != null ? root.getLayeredPane() : null;
+        if (layered == null || layered.getWidth() <= 0 || layered.getHeight() <= 0) {
+            return;
+        }
+        if (isShowing()) {
+            hidePopover();
+        }
         resetState();
+        this.anchor = anchor;
 
-        Point location = anchor.getLocationOnScreen();
-        Rectangle screen = screenBounds(anchor);
         int gap = UIScale.scale(6);
+        surface.setArrow(PopoverSurface.Arrow.TOP);
+        Dimension size = getPreferredSize();
+        Point anchorInLayer = SwingUtilities.convertPoint(anchor, 0, 0, layered);
 
         PopoverPlacement actual = placement;
         if (actual == PopoverPlacement.AUTO) {
-            int below = screen.y + screen.height
-                    - (location.y + anchor.getHeight()) - gap;
-            int above = location.y - screen.y - gap;
-            actual = below >= getPreferredSize().height || below >= above
+            int below = layered.getHeight()
+                    - (anchorInLayer.y + anchor.getHeight()) - gap;
+            int above = anchorInLayer.y - gap;
+            actual = below >= size.height || below >= above
                     ? PopoverPlacement.BOTTOM
                     : PopoverPlacement.TOP;
         }
@@ -342,26 +379,102 @@ public final class JConfirmPopover extends JPopupMenu {
                 ? PopoverSurface.Arrow.BOTTOM
                 : PopoverSurface.Arrow.TOP);
 
-        Dimension size = getPreferredSize();
-        int x = location.x + (anchor.getWidth() - size.width) / 2;
+        size = getPreferredSize();
+        int x = anchorInLayer.x + (anchor.getWidth() - size.width) / 2;
         int y = actual == PopoverPlacement.BOTTOM
-                ? location.y + anchor.getHeight() + gap
-                : location.y - size.height - gap;
+                ? anchorInLayer.y + anchor.getHeight() + gap
+                : anchorInLayer.y - size.height - gap;
 
-        x = Math.max(screen.x + 4,
-                Math.min(x, screen.x + screen.width - size.width - 4));
-        y = Math.max(screen.y + 4,
-                Math.min(y, screen.y + screen.height - size.height - 4));
+        x = Math.max(4, Math.min(x, layered.getWidth() - size.width - 4));
+        y = Math.max(4, Math.min(y, layered.getHeight() - size.height - 4));
 
-        surface.setArrowX(location.x + anchor.getWidth() / 2 - x);
-        setPopupSize(size);
-        show(anchor, x - location.x, y - location.y);
+        surface.setArrowX(anchorInLayer.x + anchor.getWidth() / 2 - x);
+        setBounds(x, y, size.width, size.height);
+
+        ensureOverlay();
+        overlay.setBounds(0, 0, layered.getWidth(), layered.getHeight());
+        layered.add(overlay, Integer.valueOf(JLayeredPane.POPUP_LAYER - 1));
+        layered.add(this, Integer.valueOf(JLayeredPane.POPUP_LAYER));
+        layeredPane = layered;
+        rootPane = root;
+        rootPane.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(ESCAPE_KEY, CANCEL_KEY);
+        rootPane.getActionMap().put(CANCEL_KEY, cancelAction);
+
+        layered.addComponentListener(layeredResizeListener);
+        anchor.addComponentListener(anchorMoveListener);
+
+        super.setVisible(true);
+        notifyOpen(true);
+        revalidate();
+        repaint();
 
         SwingUtilities.invokeLater(() -> {
+            if (!isShowing()) {
+                return;
+            }
             if (danger) {
                 cancelButton.requestFocusInWindow();
             } else {
                 confirmButton.requestFocusInWindow();
+            }
+        });
+    }
+
+    @Override
+    public void setVisible(boolean visible) {
+        if (visible) {
+            if (layeredPane != null) {
+                super.setVisible(true);
+            }
+        } else {
+            hidePopover();
+        }
+    }
+
+    private void hidePopover() {
+        if (layeredPane == null && !isVisible()) {
+            return;
+        }
+        JLayeredPane layered = layeredPane;
+        if (layered != null) {
+            layered.remove(this);
+            if (overlay != null) {
+                layered.remove(overlay);
+            }
+            layered.removeComponentListener(layeredResizeListener);
+        }
+        if (anchor != null) {
+            anchor.removeComponentListener(anchorMoveListener);
+        }
+        if (rootPane != null) {
+            rootPane.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                    .remove(ESCAPE_KEY);
+            rootPane.getActionMap().remove(CANCEL_KEY);
+            rootPane = null;
+        }
+        layeredPane = null;
+        super.setVisible(false);
+        notifyOpen(false);
+        Component invoker = anchor;
+        anchor = null;
+        if (invoker != null && invoker.isShowing()) {
+            invoker.requestFocusInWindow();
+        }
+        repaint();
+    }
+
+    private void ensureOverlay() {
+        if (overlay != null) {
+            return;
+        }
+        overlay = new JPanel(null);
+        overlay.setOpaque(false);
+        overlay.setFocusable(false);
+        overlay.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent event) {
+                hidePopover();
             }
         });
     }
@@ -398,7 +511,7 @@ public final class JConfirmPopover extends JPopupMenu {
                 onConfirm.run();
             }
             if (closeOnConfirm) {
-                setVisible(false);
+                hidePopover();
             }
         } catch (RuntimeException ex) {
             showError(messageOf(ex));
@@ -410,7 +523,7 @@ public final class JConfirmPopover extends JPopupMenu {
             return;
         }
         fireCancel();
-        setVisible(false);
+        hidePopover();
     }
 
     private void fireCancel() {
@@ -451,7 +564,7 @@ public final class JConfirmPopover extends JPopupMenu {
             if (error != null) {
                 showError(messageOf(error));
             } else if (closeOnConfirm) {
-                setVisible(false);
+                hidePopover();
             }
         }));
     }
@@ -485,8 +598,8 @@ public final class JConfirmPopover extends JPopupMenu {
         getAccessibleContext().setAccessibleName(title);
         revalidate();
         repaint();
-        if (isVisible()) {
-            setPopupSize(getPreferredSize());
+        if (isShowing()) {
+            setSize(getPreferredSize());
         }
     }
 
@@ -516,8 +629,8 @@ public final class JConfirmPopover extends JPopupMenu {
         busyBar.setVisible(busy);
         revalidate();
         repaint();
-        if (isVisible()) {
-            setPopupSize(getPreferredSize());
+        if (isShowing()) {
+            setSize(getPreferredSize());
         }
     }
 
@@ -529,8 +642,8 @@ public final class JConfirmPopover extends JPopupMenu {
         errorLabel.setVisible(text != null && !text.isBlank());
         revalidate();
         repaint();
-        if (isVisible()) {
-            setPopupSize(getPreferredSize());
+        if (isShowing()) {
+            setSize(getPreferredSize());
         }
     }
 
@@ -610,14 +723,6 @@ public final class JConfirmPopover extends JPopupMenu {
         return message == null || message.isBlank()
                 ? "操作失败"
                 : "操作失败：" + message;
-    }
-
-    private static Rectangle screenBounds(Component anchor) {
-        if (anchor.getGraphicsConfiguration() != null) {
-            return anchor.getGraphicsConfiguration().getBounds();
-        }
-        return java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment()
-                .getMaximumWindowBounds();
     }
 
     private static String hex(Color color) {

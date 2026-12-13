@@ -15,6 +15,7 @@
 - 取消 / 确认两个动作，危险操作使用红色确认按钮。
 - 危险操作默认焦点在“取消”，避免误确认。
 - 点击外部或 Esc 关闭。
+- 叠加在应用窗口内，不产生原生 Popup 窗口的矩形背景和系统阴影。
 - 支持同步确认和异步确认；异步期间显示加载态、禁用按钮。
 - 失败时保持弹层打开并显示错误，而不是静默关闭。
 
@@ -98,7 +99,7 @@ SwingNext.confirmPopover()
 
 ```text
 buddha.swingnext.component
-├── JConfirmPopover       // JPopupMenu：锚定、确认、异步、错误状态
+├── JConfirmPopover       // JPanel 叠加层：锚定、确认、异步、错误状态
 ├── PopoverPlacement      // AUTO / BOTTOM / TOP
 └── PopoverIcons          // 感叹号矢量图标
 
@@ -106,8 +107,10 @@ buddha.swingnext.builder
 └── ConfirmPopoverBuilder
 ```
 
-- `JConfirmPopover` 继承 `JPopupMenu`，复用 Swing 的 outside-click、Esc、焦点和弹层生命周期。
-- 内容表面 `PopoverSurface` 自绘圆角卡片、阴影和箭头；`JPopupMenu` 本身透明、无边框。
+- `JConfirmPopover` 不再创建原生弹出窗口，而是作为 `JPanel` 叠加到锚点所在窗口的
+  `JLayeredPane` 上；这样不会出现 macOS 等平台弹出窗口附带的矩形面板/系统阴影。
+- 叠加层由一个透明 `JPanel` 拦截外部点击；Popover 本身位于 `POPUP_LAYER`，只绘制自绘卡片。
+- 内容表面 `PopoverSurface` 自绘圆角卡片、阴影和箭头；Popover 自身完全透明、无边框。
 - 文本按 `FontMetrics` 主动换行，避免 Swing HTML `width` 在某些 LAF/字体下不生效。
 - 普通文字、按钮、进度条仍使用原生 Swing 组件，零侵入。
 
@@ -173,6 +176,7 @@ popover.setPlacement(...);
 - Tab 在取消/确认之间移动，Enter/Space 触发按钮。
 - Esc 取消并关闭。
 - 点击外部关闭；`onOpenChange(false)` 回调。
+- 窗口大小变化、锚点移动/尺寸变化时自动关闭，避免错位。
 - Popover 的 accessible name 使用标题；取消/确认按钮保留原生按钮语义。
 - 装饰性图标不进入 Tab 链。
 - 异步处理中按钮禁用，进度条提供状态；失败文本使用错误色。
@@ -207,6 +211,7 @@ Demo 包含同步发布、危险删除和异步删除三种场景。
 ## 8. 已知限制
 
 - 只实现 AUTO / BOTTOM / TOP，未实现左右放置。
+- Popover 叠加在锚点窗口内，不能超出应用窗口；窗口较小时会被边界裁剪。
 - 未做打开/关闭动画；保持 Swing 弹层的即时响应。
 - 异步处理中点击外部仍可能关闭弹层；操作会继续，结果通过 generation token 丢弃过期 UI 更新。
 - 真实窗口的 outside-click、焦点和箭头位置需要在 demo 中手工验收；无头测试覆盖状态与回调。
