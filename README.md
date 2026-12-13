@@ -23,6 +23,7 @@
 - `JSwitch`：带图标和提示文字的开关，支持选中态图标、动画、键盘和禁用状态。
 - `JDescription`：只读描述列表，支持多列、跨列、分组、边框和自定义组件值。
 - `JLoading`：全局/目标组件 Loading 遮罩，拦截鼠标键盘，支持超时自动关闭。
+- `JNotification`：右上角通知卡片，支持类型、操作按钮、自动关闭和进度线。
 - `JForm`：Bean 表单，负责字段绑定、类型转换、回填、提交校验与回滚。
 - `JModal`：通用模态窗口外壳，接收任意 JComponent，支持关闭前阻断回调。
 - `JConfirmPopover`：锚定确认弹层，支持箭头、危险操作、同步/异步确认和加载态。
@@ -420,6 +421,28 @@ SwingNext.loading().close();
 
 ![全局 Loading](docs/images/loading.png)
 
+### 通知
+
+```java
+JNotification notification = SwingNext.notification("保存成功")
+        .message("用户资料已更新")
+        .success()
+        .timeout(Duration.ofSeconds(4))
+        .action("查看", () -> openDetails())
+        .show(frame);
+
+notification.close();
+```
+
+- 右上角堆叠显示，不阻塞通知之外的交互。
+- 支持 `info` / `success` / `warning` / `error` 四种类型图标和颜色。
+- 可配置宽度、超时时间、操作按钮和 `onClose` 回调。
+- 自动关闭时卡片底部显示类型色进度线。
+- 关闭按钮、超时、操作关闭都会触发 `onClose`；`timeout(0)` 不自动关闭。
+- 通知按窗口独立堆叠，窗口 resize 自动重新布局。
+
+![通知](docs/images/notification.png)
+
 ### Bean 表单
 
 ```java
@@ -574,6 +597,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 # 全局 Loading
 ./gradlew :swingnext-demo:loadingDemo
 
+# 通知
+./gradlew :swingnext-demo:notificationDemo
+
 # Bean 编辑模态框
 ./gradlew :swingnext-demo:modalDemo
 
@@ -602,6 +628,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 
 # Loading 截图
 ./gradlew :swingnext-demo:loadingSnapshot
+
+# 通知截图
+./gradlew :swingnext-demo:notificationSnapshot
 
 # Modal 截图
 ./gradlew :swingnext-demo:modalSnapshot
@@ -634,6 +663,7 @@ swingnext/
     ├── PLAN_DESCRIPTION.md         只读描述列表规划与实现
     ├── PLAN_SWITCH.md              JSwitch 开关规划与实现
     ├── PLAN_LOADING.md             全局 Loading 规划与实现
+    ├── PLAN_NOTIFICATION.md        通知规划与实现
     └── PLAN_MODAL.md               JForm + JModal 规划与实现
 ```
 
@@ -653,8 +683,8 @@ swingnext/
 
 - **单一工厂**：`SwingNext` 是唯一组件入口。标准组件用 `button` / `label` / `textField` /
   `passwordField` / `switchButton` / `description` / `datePicker` / `dateTimePicker` /
-  `timePicker` / `audioPlayer` / `confirmPopover` / `loading` / `form` / `modal` /
-  `panel` / `frame`；SwingX 组件用
+  `timePicker` / `audioPlayer` / `confirmPopover` / `loading` / `notification` /
+  `form` / `modal` / `panel` / `frame`；SwingX 组件用
   `xTable` / `xDatePicker` 等 `x` 前缀方法。
 - **Builder 类型公开**：`ButtonBuilder`、`PanelBuilder`、`JXTableBuilder` 等可用于声明变量或扩展，
   日常从 `SwingNext` 进入。

@@ -11,6 +11,7 @@ import buddha.swingnext.builder.JImageViewerBuilder;
 import buddha.swingnext.builder.LabelBuilder;
 import buddha.swingnext.builder.FormBuilder;
 import buddha.swingnext.builder.ModalBuilder;
+import buddha.swingnext.builder.NotificationBuilder;
 import buddha.swingnext.builder.MultiSelectComboBoxBuilder;
 import buddha.swingnext.builder.SwitchBuilder;
 import buddha.swingnext.builder.TextFieldBuilder;
@@ -109,6 +110,25 @@ public final class SwingNext {
      */
     public static ModalBuilder modal(javax.swing.JComponent content) {
         return new ModalBuilder(content);
+    }
+
+    /**
+     * 创建通知 Builder。
+     *
+     * @return 通知 Builder
+     */
+    public static NotificationBuilder notification() {
+        return new NotificationBuilder();
+    }
+
+    /**
+     * 创建带标题的通知 Builder。
+     *
+     * @param title 标题
+     * @return 通知 Builder
+     */
+    public static NotificationBuilder notification(String title) {
+        return new NotificationBuilder().title(title);
     }
 
     /**

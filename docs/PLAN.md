@@ -24,6 +24,8 @@
 >
 > JForm 与 JModal 规划见 [PLAN_MODAL.md](PLAN_MODAL.md)。
 >
+> 通知规划见 [PLAN_NOTIFICATION.md](PLAN_NOTIFICATION.md)。
+>
 > 包结构约定见 [PACKAGE_STRUCTURE.md](PACKAGE_STRUCTURE.md)。
 
 ---

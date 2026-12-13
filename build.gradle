@@ -99,6 +99,21 @@ project(':swingnext-demo') {
         systemProperty 'java.awt.headless', 'true'
     }
 
+    tasks.register('notificationDemo', JavaExec) {
+        group = 'application'
+        description = 'Run the JNotification demo.'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.NotificationDemo'
+    }
+
+    tasks.register('notificationSnapshot', JavaExec) {
+        group = 'verification'
+        description = 'Render JNotification cards to build/notification.png (headless).'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.NotificationSnapshot'
+        systemProperty 'java.awt.headless', 'true'
+    }
+
     tasks.register('modalDemo', JavaExec) {
         group = 'application'
         description = 'Run the JModal demo.'

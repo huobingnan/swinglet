@@ -38,6 +38,7 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── DescriptionBuilder.java
 │   ├── FormBuilder.java
 │   ├── ModalBuilder.java
+│   ├── NotificationBuilder.java
 │   ├── SwitchBuilder.java
 │   ├── PanelBuilder.java
 │   ├── FrameBuilder.java
@@ -71,6 +72,10 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── JForm.java
 │   ├── JModal.java
 │   ├── FormField.java
+│   ├── JNotification.java
+│   ├── NotificationCenter.java
+│   ├── NotificationIcons.java
+│   ├── NotificationType.java
 │   ├── JSwitch.java
 │   ├── PopoverPlacement.java
 │   ├── PopoverIcons.java
@@ -159,6 +164,7 @@ swingnext-core/src/test/java/buddha/swingnext/
 │   ├── DescriptionBuilderTest.java
 │   ├── FormBuilderTest.java
 │   ├── ModalBuilderTest.java
+│   ├── NotificationBuilderTest.java
 │   ├── SwitchBuilderTest.java
 │   ├── PanelBuilderTest.java
 │   └── SwingXBuildersTest.java
@@ -172,6 +178,7 @@ swingnext-core/src/test/java/buddha/swingnext/
     ├── JFormTest.java
     ├── JModalTest.java
     ├── FormFieldTest.java
+    ├── JNotificationTest.java
     ├── JSwitchTest.java
     ├── ConfirmPopoverSnapshot.java
     ├── DateTimeFormatsTest.java

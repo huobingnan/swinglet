@@ -154,7 +154,7 @@ SwingNext.loading().close();
 ./gradlew :swingnext-demo:loadingDemo
 ```
 
-当前全量测试 **186 个全部通过**；`clean build` 通过。
+当前全量测试 **192 个全部通过**；`clean build` 通过。
 
 ---
 
