@@ -311,14 +311,37 @@ public final class JLoading extends JPanel {
         stopTimeout();
         uninstallBlockers();
 
-        if (layeredPane != null) {
-            layeredPane.remove(this);
+        JLayeredPane layered = layeredPane;
+        Rectangle dirty = new Rectangle(getBounds());
+        Component oldTarget = target;
+        if (layered != null) {
+            layered.remove(this);
+            layered.revalidate();
         }
+        setVisible(false);
         layeredPane = null;
         window = null;
         target = null;
         global = false;
-        setVisible(false);
+
+        if (layered != null && !dirty.isEmpty()) {
+            // remove() 只让父容器失效，某些 LAF/层级组合不会立即重绘被遮罩区域，
+            // 会留下 dots/text 的残影。这里主动把旧区域标脏并强制绘制一次。
+            Component parent = layered.getParent();
+            if (parent != null) {
+                parent.repaint(dirty.x, dirty.y, dirty.width, dirty.height);
+            }
+            layered.repaint(dirty.x, dirty.y, dirty.width, dirty.height);
+            SwingUtilities.invokeLater(() -> {
+                layered.repaint(dirty);
+                if (layered.isShowing()) {
+                    layered.paintImmediately(dirty);
+                }
+            });
+        }
+        if (oldTarget instanceof JComponent component) {
+            component.repaint();
+        }
 
         Component previous = previousFocusOwner;
         previousFocusOwner = null;
@@ -337,7 +360,8 @@ public final class JLoading extends JPanel {
                 closeInternal(true);
                 return;
             }
-            setBounds(0, 0, layeredPane.getWidth(), layeredPane.getHeight());
+            setOverlayBounds(new Rectangle(0, 0,
+                    layeredPane.getWidth(), layeredPane.getHeight()));
         } else {
             if (target == null || !target.isShowing()) {
                 closeInternal(true);
@@ -348,7 +372,18 @@ public final class JLoading extends JPanel {
                 closeInternal(true);
                 return;
             }
-            setBounds(bounds);
+            setOverlayBounds(bounds);
+        }
+    }
+
+    private void setOverlayBounds(Rectangle bounds) {
+        Rectangle old = getBounds();
+        if (old.equals(bounds)) {
+            return;
+        }
+        setBounds(bounds);
+        if (layeredPane != null && !old.isEmpty()) {
+            layeredPane.repaint(old.x, old.y, old.width, old.height);
         }
     }
 

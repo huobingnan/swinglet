@@ -117,6 +117,8 @@ SwingNext.loading().close();
 - 手动 `close()` 会取消超时计时器，不触发 `onTimeout`。
 - 重复 `show(...)` 会先关闭旧遮罩。
 - 超时回调在 EDT 上执行。
+- 关闭时主动把旧遮罩区域标脏并 `paintImmediately`，避免某些 LAF/层级组合下
+  圆点和文字残影要等窗口重绘才消失。
 
 ---
 
