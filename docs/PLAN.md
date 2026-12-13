@@ -14,6 +14,8 @@
 >
 > 日期时间选择器规划见 [PLAN_DATE_TIME_PICKER.md](PLAN_DATE_TIME_PICKER.md)。
 >
+> 确认 Popover 规划见 [PLAN_CONFIRM_POPOVER.md](PLAN_CONFIRM_POPOVER.md)。
+>
 > 包结构约定见 [PACKAGE_STRUCTURE.md](PACKAGE_STRUCTURE.md)。
 
 ---

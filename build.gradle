@@ -49,6 +49,14 @@ project(':swingnext-core') {
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     }
 
+    tasks.register('confirmPopoverSnapshot', JavaExec) {
+        group = 'verification'
+        description = 'Render confirm popovers to build/*.png (headless, test classpath).'
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'buddha.swingnext.component.ConfirmPopoverSnapshot'
+        systemProperty 'java.awt.headless', 'true'
+    }
+
     tasks.register('dateTimePickerPopupSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render date/time picker popups to build/*.png (headless, test classpath).'
@@ -89,6 +97,13 @@ project(':swingnext-demo') {
         classpath = sourceSets.main.runtimeClasspath
         mainClass = 'buddha.swingnext.demo.TextFieldSnapshot'
         systemProperty 'java.awt.headless', 'true'
+    }
+
+    tasks.register('confirmPopover', JavaExec) {
+        group = 'application'
+        description = 'Run the confirm popover demo.'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.ConfirmPopoverDemo'
     }
 
     tasks.register('dateTimePicker', JavaExec) {

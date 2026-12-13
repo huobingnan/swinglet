@@ -3,6 +3,7 @@ package buddha.swingnext;
 import buddha.swingnext.builder.AudioPlayerBuilder;
 import buddha.swingnext.component.AudioTrack;
 import buddha.swingnext.builder.ButtonBuilder;
+import buddha.swingnext.builder.ConfirmPopoverBuilder;
 import buddha.swingnext.builder.DateTimePickerBuilder;
 import buddha.swingnext.builder.JImageViewerBuilder;
 import buddha.swingnext.builder.LabelBuilder;
@@ -206,6 +207,26 @@ public final class SwingNext {
      */
     public static DateTimePickerBuilder timePicker(java.time.LocalTime time) {
         return timePicker().time(time);
+    }
+
+    /**
+     * 创建确认 Popover Builder。
+     *
+     * @return 确认 Popover Builder
+     */
+    public static ConfirmPopoverBuilder confirmPopover() {
+        return new ConfirmPopoverBuilder();
+    }
+
+    /**
+     * 创建带标题和说明的确认 Popover Builder。
+     *
+     * @param title   标题
+     * @param message 说明
+     * @return 确认 Popover Builder
+     */
+    public static ConfirmPopoverBuilder confirmPopover(String title, String message) {
+        return new ConfirmPopoverBuilder().title(title).message(message);
     }
 
     /**

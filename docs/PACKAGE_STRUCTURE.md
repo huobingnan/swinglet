@@ -34,6 +34,7 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── FlatStyles.java             构建期 FlatLaf style 合并
 │   ├── AudioPlayerBuilder.java
 │   ├── DateTimePickerBuilder.java
+│   ├── ConfirmPopoverBuilder.java
 │   ├── PanelBuilder.java
 │   ├── FrameBuilder.java
 │   ├── JXBusyLabelBuilder.java
@@ -58,6 +59,9 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── JEventPanel.java
 │   ├── JAudioPlayer.java
 │   ├── JDateTimePicker.java
+│   ├── JConfirmPopover.java
+│   ├── PopoverPlacement.java
+│   ├── PopoverIcons.java
 │   ├── DateTimePickerMode.java
 │   ├── DateTimePickerPopup.java
 │   ├── CalendarPanel.java
@@ -139,12 +143,15 @@ swingnext-core/src/test/java/buddha/swingnext/
 │   ├── PasswordFieldBuilderTest.java
 │   ├── AudioPlayerBuilderTest.java
 │   ├── DateTimePickerBuilderTest.java
+│   ├── ConfirmPopoverBuilderTest.java
 │   ├── PanelBuilderTest.java
 │   └── SwingXBuildersTest.java
 └── component/
     ├── JEventPanelTest.java
     ├── JAudioPlayerTest.java
     ├── JDateTimePickerTest.java
+    ├── JConfirmPopoverTest.java
+    ├── ConfirmPopoverSnapshot.java
     ├── DateTimeFormatsTest.java
     ├── CalendarPanelTest.java
     ├── TimePanelTest.java

@@ -20,6 +20,7 @@
 - `TextField`：FlatLaf 前置/后置图标与组件、数字输入、正则校验、内容内边距、聚焦全选、清除按钮。
 - `PasswordField`：reveal 按钮、Caps Lock 提示、自定义回显字符、前置/后置、正则校验。
 - `JDateTimePicker`：日期 / 日期时间 / 时间三种模式，年月可点击进入网格，支持秒、min/max 和今日高亮。
+- `JConfirmPopover`：锚定确认弹层，支持箭头、危险操作、同步/异步确认和加载态。
 - SwingX 核心增强组件：`xTable` / `xTree` / `xList` / `xComboBox` / `xDatePicker` /
   `xMonthView` / `xBusyLabel` / `xHyperlink` / `xSearchField` / `xStatusBar` /
   `xTaskPane` / `xTaskPaneContainer` / `xCollapsiblePane` / `xTitledPanel` / `xHeader`。
@@ -287,6 +288,48 @@ JAudioPlayer compact = SwingNext.audioPlayer(new File("music/midnight-city.wav")
 
 ![音频播放器](docs/images/audioplayer.png)
 
+### 确认 Popover
+
+```java
+import buddha.swingnext.SwingNext;
+import buddha.swingnext.component.JConfirmPopover;
+
+JConfirmPopover popover = SwingNext.confirmPopover()
+        .title("删除这条记录？")
+        .message("删除后无法恢复，请确认。")
+        .confirmText("删除")
+        .danger()
+        .onConfirm(() -> deleteRecord())
+        .build();
+
+popover.show(deleteButton);
+```
+
+- 锚定在触发组件旁，自动选择上方/下方，并带箭头指向锚点。
+- 标题 + 说明 + 取消/确认；危险操作用红色确认按钮，默认焦点在“取消”。
+- 支持同步确认和异步确认；异步期间显示“处理中…”和进度条，失败时保持打开并显示错误。
+- Esc 或点击外部关闭；`onConfirm` / `onCancel` / `onOpenChange` 回调。
+- 内容最大宽度默认 320px，说明按字体自动换行。
+
+| 默认确认 | 危险操作 |
+| :--- | :--- |
+| ![默认确认](docs/images/confirm-popover-default.png) | ![危险操作](docs/images/confirm-popover-danger.png) |
+
+异步处理中：
+
+![异步处理中](docs/images/confirm-popover-busy.png)
+
+```java
+SwingNext.confirmPopover()
+        .title("删除这条记录？")
+        .message("操作会在后台执行，完成前请稍候。")
+        .confirmText("删除")
+        .danger()
+        .onConfirmAsync(() -> service.deleteAsync(id))
+        .build()
+        .show(deleteButton);
+```
+
 ### 跨组件通信
 
 `JEventPanel` 将 EventBus 生命周期收口到面板挂载/卸载：
@@ -364,6 +407,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 # 音频播放器
 ./gradlew :swingnext-demo:audioPlayer
 
+# 确认 Popover
+./gradlew :swingnext-demo:confirmPopover
+
 # 多选 ComboBox
 ./gradlew :swingnext-demo:multiSelectComboBox
 ```
@@ -383,6 +429,7 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 ./gradlew :swingnext-core:dateTimePickerPopupSnapshot
 
 ./gradlew :swingnext-demo:audioPlayerSnapshot
+./gradlew :swingnext-core:confirmPopoverSnapshot
 ./gradlew :swingnext-demo:multiSelectComboBoxSnapshot
 ```
 
@@ -407,7 +454,8 @@ swingnext/
     ├── PLAN_EVENT_BUS.md           事件总线与 JEventPanel
     ├── PLAN_MULTI_SELECT_COMBOBOX.md 多选 ComboBox
     ├── PLAN_AUDIO_PLAYER.md        音频播放组件规划
-    └── PLAN_DATE_TIME_PICKER.md    日期时间选择器规划与实现
+    ├── PLAN_DATE_TIME_PICKER.md    日期时间选择器规划与实现
+    └── PLAN_CONFIRM_POPOVER.md     确认 Popover 规划与实现
 ```
 
 ## 依赖项
@@ -426,7 +474,8 @@ swingnext/
 
 - **单一工厂**：`SwingNext` 是唯一组件入口。标准组件用 `button` / `label` / `textField` /
   `passwordField` / `datePicker` / `dateTimePicker` / `timePicker` / `audioPlayer` /
-  `panel` / `frame`；SwingX 组件用 `xTable` / `xDatePicker` 等 `x` 前缀方法。
+  `confirmPopover` / `panel` / `frame`；SwingX 组件用
+  `xTable` / `xDatePicker` 等 `x` 前缀方法。
 - **Builder 类型公开**：`ButtonBuilder`、`PanelBuilder`、`JXTableBuilder` 等可用于声明变量或扩展，
   日常从 `SwingNext` 进入。
 - `Builder<T>` 只有一个方法：`build()`，返回原生对象；Builder 一次性。
@@ -440,9 +489,9 @@ swingnext/
 
 ## 测试
 
-当前 138 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
-日期时间选择器、音频播放器状态引擎/波形/紧凑布局、SwingX 组件工厂、
-查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
+当前 146 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+日期时间选择器、音频播放器状态引擎/波形/紧凑布局、确认 Popover 同步/异步流程、
+SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
 
 ## 许可证
 
