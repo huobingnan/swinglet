@@ -110,13 +110,13 @@ public final class ModalDemo {
                             .build())
                     .build();
             edit.addActionListener(event -> {
-                User result = createModal(frame, user).showAndWait();
-                if (result == null) {
-                    status.setText("已取消");
+                JModal modal = createModal(frame, user);
+                if (modal.showAndWait()) {
+                    status.setText("已保存：" + user.getName()
+                            + " / " + user.getRole()
+                            + " / " + (user.isActive() ? "启用" : "停用"));
                 } else {
-                    status.setText("已保存：" + result.getName()
-                            + " / " + result.getRole()
-                            + " / " + (result.isActive() ? "启用" : "停用"));
+                    status.setText("已取消");
                 }
             });
             frame.setVisible(true);
@@ -124,7 +124,7 @@ public final class ModalDemo {
         });
     }
 
-    public static JModal<User> createModal(Window owner, User user) {
+    public static JModal createModal(Window owner, User user) {
         JTextField name = SwingNext.textField().placeholder("姓名").build();
         JTextField age = SwingNext.textField().placeholder("年龄").build();
         JComboBox<Role> role = new JComboBox<>(Role.values());
@@ -165,6 +165,7 @@ public final class ModalDemo {
                 .owner(owner)
                 .title("编辑用户")
                 .description("修改用户资料，带 * 的字段在确认时会校验")
+                .beforeClose(content -> form.submit() ? null : form.getErrorMessage())
                 .build();
     }
 

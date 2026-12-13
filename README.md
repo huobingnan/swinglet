@@ -24,7 +24,7 @@
 - `JDescription`：只读描述列表，支持多列、跨列、分组、边框和自定义组件值。
 - `JLoading`：全局/目标组件 Loading 遮罩，拦截鼠标键盘，支持超时自动关闭。
 - `JForm`：Bean 表单，负责字段绑定、类型转换、回填、提交校验与回滚。
-- `JModal`：模态窗口外壳，承载 JForm，确认后返回 Bean。
+- `JModal`：通用模态窗口外壳，接收任意 JComponent，支持关闭前阻断回调。
 - `JConfirmPopover`：锚定确认弹层，支持箭头、危险操作、同步/异步确认和加载态。
 - SwingX 核心增强组件：`xTable` / `xTree` / `xList` / `xComboBox` / `xDatePicker` /
   `xMonthView` / `xBusyLabel` / `xHyperlink` / `xSearchField` / `xStatusBar` /
@@ -459,16 +459,25 @@ if (form.submit()) {
 ### 编辑模态框
 
 ```java
-User edited = SwingNext.modal(form)
+JModal modal = SwingNext.modal(form)
         .owner(frame)
         .title("编辑用户")
         .description("修改用户资料")
-        .showAndWait();
+        .beforeClose(content -> form.submit() ? null : form.getErrorMessage())
+        .build();
+
+if (modal.showAndWait()) {
+    User edited = form.getBean();
+}
 ```
 
-- `JModal` 是模态窗口外壳：标题、滚动容器、取消/确定、错误展示和结果返回。
-- 确认时调用 `form.submit()`；成功返回 Bean，取消/Esc/关闭窗口返回 `null`。
-- Modal 不读取 Bean 属性，也不关心字段类型；校验由 JForm 的 `beforeSubmit` 完成。
+- `JModal` 只负责模态外壳，接收任意 `JComponent`，不再依赖 JForm。
+- 可以把 JForm、普通 JPanel、自定义表单或任意内容放进 Modal。
+- `.beforeClose(Function<JComponent, String>)` 在关闭前执行：
+  - 返回 null/空白：允许关闭。
+  - 返回错误文字：阻止关闭并显示错误；可以在这里调用 `form.submit()` 做校验。
+- `.onConfirm(...)` 在关闭前回调通过后执行；`.onCancel(...)` 在取消/Esc/窗口关闭时执行。
+- `showAndWait()` 返回 `boolean`：确认 true，取消/关闭 false。
 - 自动滚动、默认按钮、Esc 取消、窗口关闭等同取消。
 
 ![Bean 编辑模态框](docs/images/modal.png)
@@ -657,9 +666,10 @@ swingnext/
 
 ## 测试
 
-当前 182 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+当前 183 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
 JSwitch 状态/可访问性/Builder、JDescription 多列/跨列/分组、JLoading 配置与状态、
-JForm Bean 绑定/类型转换/校验回滚、JModal 外壳、日期时间选择器、音频播放器状态引擎/波形/紧凑布局、
+JForm Bean 绑定/类型转换/校验回滚、JModal 通用外壳/关闭前阻断、日期时间选择器、
+音频播放器状态引擎/波形/紧凑布局、
 确认 Popover 同步/异步流程、SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、
 多选 ComboBox。
 

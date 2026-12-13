@@ -1,16 +1,15 @@
 package buddha.swingnext.builder;
 
-import buddha.swingnext.component.JForm;
 import buddha.swingnext.component.JModal;
 
+import javax.swing.JComponent;
 import java.awt.Window;
 import java.util.Objects;
-import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * {@link JModal} 的链式 Builder。
- *
- * <p>Modal 只负责窗口和按钮，Bean 表单交给 {@link JForm}：</p>
  *
  * <pre>{@code
  * JForm<User> form = SwingNext.form(user)
@@ -19,17 +18,20 @@ import java.util.Optional;
  *                 ? "姓名不能为空" : null)
  *         .build();
  *
- * User edited = SwingNext.modal(form)
+ * JModal modal = SwingNext.modal(form)
  *         .owner(frame)
  *         .title("编辑用户")
- *         .showAndWait();
- * }</pre>
+ *         .beforeClose(content -> form.submit() ? null : form.getErrorMessage())
+ *         .build();
  *
- * @param <T> Bean 类型
+ * if (modal.showAndWait()) {
+ *     User edited = form.getBean();
+ * }
+ * }</pre>
  */
-public final class ModalBuilder<T> {
+public final class ModalBuilder {
 
-    private final JForm<T> form;
+    private final JComponent content;
     private Window owner;
     private String title = "编辑";
     private String description;
@@ -37,42 +39,45 @@ public final class ModalBuilder<T> {
     private String cancelText = "取消";
     private int width = 520;
     private boolean resizable;
+    private Function<JComponent, String> beforeClose;
+    private Runnable onConfirm;
+    private Runnable onCancel;
 
     /**
-     * 通常通过 {@code SwingNext.modal(form)} 创建。
+     * 通常通过 {@code SwingNext.modal(content)} 创建。
      *
-     * @param form 表单
+     * @param content 任意内容组件
      */
-    public ModalBuilder(JForm<T> form) {
-        this.form = Objects.requireNonNull(form, "form");
+    public ModalBuilder(JComponent content) {
+        this.content = Objects.requireNonNull(content, "content");
     }
 
-    public ModalBuilder<T> owner(Window owner) {
+    public ModalBuilder owner(Window owner) {
         this.owner = owner;
         return this;
     }
 
-    public ModalBuilder<T> title(String title) {
+    public ModalBuilder title(String title) {
         this.title = title;
         return this;
     }
 
-    public ModalBuilder<T> description(String description) {
+    public ModalBuilder description(String description) {
         this.description = description;
         return this;
     }
 
-    public ModalBuilder<T> okText(String okText) {
+    public ModalBuilder okText(String okText) {
         this.okText = okText;
         return this;
     }
 
-    public ModalBuilder<T> cancelText(String cancelText) {
+    public ModalBuilder cancelText(String cancelText) {
         this.cancelText = cancelText;
         return this;
     }
 
-    public ModalBuilder<T> width(int width) {
+    public ModalBuilder width(int width) {
         if (width < 360) {
             throw new IllegalArgumentException("width must be at least 360");
         }
@@ -80,13 +85,39 @@ public final class ModalBuilder<T> {
         return this;
     }
 
-    public ModalBuilder<T> resizable(boolean resizable) {
+    public ModalBuilder resizable(boolean resizable) {
         this.resizable = resizable;
         return this;
     }
 
-    public JModal<T> build() {
-        JModal<T> modal = new JModal<>(owner, form);
+    /**
+     * 关闭前回调。返回 null/空白允许关闭；返回错误文字阻止关闭并显示错误。
+     *
+     * @param beforeClose 回调
+     * @return {@code this}
+     */
+    public ModalBuilder beforeClose(Function<JComponent, String> beforeClose) {
+        this.beforeClose = beforeClose;
+        return this;
+    }
+
+    public ModalBuilder beforeClose(Supplier<String> beforeClose) {
+        Objects.requireNonNull(beforeClose, "beforeClose");
+        return beforeClose(content -> beforeClose.get());
+    }
+
+    public ModalBuilder onConfirm(Runnable onConfirm) {
+        this.onConfirm = onConfirm;
+        return this;
+    }
+
+    public ModalBuilder onCancel(Runnable onCancel) {
+        this.onCancel = onCancel;
+        return this;
+    }
+
+    public JModal build() {
+        JModal modal = new JModal(owner, content);
         modal.setTitle(title);
         if (description != null) {
             modal.setDescription(description);
@@ -94,19 +125,18 @@ public final class ModalBuilder<T> {
         modal.setButtonTexts(cancelText, okText);
         modal.setPreferredWidth(width);
         modal.setResizable(resizable);
+        modal.beforeClose(beforeClose);
+        modal.onConfirm(onConfirm);
+        modal.onCancel(onCancel);
         return modal;
     }
 
     /**
-     * 构建并显示，返回编辑后的 Bean；取消返回 null。
+     * 构建并显示。
      *
-     * @return Bean 或 null
+     * @return true 表示确认，false 表示取消/关闭
      */
-    public T showAndWait() {
+    public boolean showAndWait() {
         return build().showAndWait();
-    }
-
-    public Optional<T> showAndWaitOptional() {
-        return Optional.ofNullable(showAndWait());
     }
 }

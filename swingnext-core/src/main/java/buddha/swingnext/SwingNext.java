@@ -107,8 +107,8 @@ public final class SwingNext {
      * @param <T>  Bean 类型
      * @return 模态框 Builder
      */
-    public static <T> ModalBuilder<T> modal(buddha.swingnext.component.JForm<T> form) {
-        return new ModalBuilder<>(form);
+    public static ModalBuilder modal(javax.swing.JComponent content) {
+        return new ModalBuilder(content);
     }
 
     /**
@@ -119,9 +119,9 @@ public final class SwingNext {
      * @param <T>   Bean 类型
      * @return 模态框 Builder
      */
-    public static <T> ModalBuilder<T> modal(java.awt.Window owner,
-                                            buddha.swingnext.component.JForm<T> form) {
-        return new ModalBuilder<T>(form).owner(owner);
+    public static ModalBuilder modal(java.awt.Window owner,
+                                     javax.swing.JComponent content) {
+        return new ModalBuilder(content).owner(owner);
     }
 
     /**

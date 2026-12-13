@@ -28,7 +28,7 @@ public final class ModalSnapshot {
 
         SwingNext.onEdt(() -> {
             ModalDemo.User user = sampleUser();
-            JModal<ModalDemo.User> modal = ModalDemo.createModal(null, user);
+            JModal modal = ModalDemo.createModal(null, user);
             JPanel preview = new JPanel(new BorderLayout(0, 12));
             preview.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 20, 20, 20));
             preview.add(SwingNext.label("编辑用户").subtitle().build(), BorderLayout.NORTH);

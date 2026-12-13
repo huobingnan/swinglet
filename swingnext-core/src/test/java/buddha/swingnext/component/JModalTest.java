@@ -3,85 +3,100 @@ package buddha.swingnext.component;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import javax.swing.JTextField;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class JModalTest {
 
-    private User user;
-    private JTextField name;
-    private JForm<User> form;
-    private JModal<User> modal;
+    private JPanel content;
+    private JModal modal;
 
     @BeforeEach
     void setUp() {
-        user = new User();
-        user.setName("Alice");
-        name = new JTextField();
-        form = new JForm<>(user);
-        form.addField(FormField.of("name", "姓名", name));
-        modal = new JModal<>(null, form);
-        modal.setTitle("编辑用户");
+        content = new JPanel();
+        content.add(new JLabel("content"));
+        modal = new JModal(null, content);
+        modal.setTitle("编辑");
     }
 
     @Test
-    void confirmDelegatesToFormAndReturnsBean() {
-        name.setText("Bob");
-
+    void confirmWithoutBeforeCloseSetsConfirmed() {
         modal.confirm();
 
-        assertEquals("Bob", user.getName());
-        assertSame(user, modal.getResult());
+        assertTrue(modal.isConfirmed());
+        assertSame(content, modal.getContent());
         assertEquals("", modal.errorTextForTest());
     }
 
     @Test
-    void formValidationErrorKeepsModalOpenAndReturnsNoResult() {
-        form.beforeSubmit(candidate -> "姓名不能为空");
-        name.setText("Bob");
+    void beforeCloseCanBlockClose() {
+        modal.beforeClose(component -> "不能关闭");
+        AtomicInteger confirmed = new AtomicInteger();
+        modal.onConfirm(confirmed::incrementAndGet);
 
         modal.confirm();
 
-        assertEquals("Alice", user.getName());
-        assertNull(modal.getResult());
-        assertTrue(modal.errorTextForTest().contains("姓名不能为空"));
+        assertFalse(modal.isConfirmed());
+        assertEquals(0, confirmed.get());
+        assertTrue(modal.errorTextForTest().contains("不能关闭"));
     }
 
     @Test
-    void cancelReturnsNull() {
+    void beforeCloseCanAccessContentAndAllowClose() {
+        modal.beforeClose(component -> {
+            assertSame(content, component);
+            return null;
+        });
+        AtomicInteger confirmed = new AtomicInteger();
+        modal.onConfirm(confirmed::incrementAndGet);
+
         modal.confirm();
+
+        assertTrue(modal.isConfirmed());
+        assertEquals(1, confirmed.get());
+    }
+
+    @Test
+    void onConfirmFailureBlocksClose() {
+        modal.onConfirm(() -> {
+            throw new IllegalStateException("保存失败");
+        });
+
+        modal.confirm();
+
+        assertFalse(modal.isConfirmed());
+        assertTrue(modal.errorTextForTest().contains("保存失败"));
+    }
+
+    @Test
+    void cancelRunsCallbackAndIsNotConfirmed() {
+        AtomicInteger cancelled = new AtomicInteger();
+        modal.onCancel(cancelled::incrementAndGet);
+
         modal.cancel();
 
-        assertNull(modal.getResult());
+        assertFalse(modal.isConfirmed());
+        assertEquals(1, cancelled.get());
     }
 
     @Test
-    void exposesFormAndConfiguration() {
+    void configurationIsApplied() {
         modal.setDescription("修改资料");
         modal.setButtonTexts("返回", "保存");
         modal.setPreferredWidth(600);
+        modal.setResizable(true);
 
-        assertSame(form, modal.getForm());
-        assertEquals("编辑用户", modal.getTitle());
+        assertEquals("编辑", modal.getTitle());
         assertEquals("修改资料", modal.getDescription());
         assertEquals("保存", modal.getOkText());
         assertEquals("返回", modal.getCancelText());
         assertEquals(600, modal.getPreferredWidth());
-    }
-
-    public static class User {
-        private String name;
-
-        public String getName() {
-            return name;
-        }
-
-        public void setName(String name) {
-            this.name = name;
-        }
+        assertTrue(modal.isResizable());
     }
 }

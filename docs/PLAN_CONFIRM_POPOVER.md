@@ -188,7 +188,7 @@ popover.setPlacement(...);
 
 - `JConfirmPopoverTest`：同步确认、异常、异步 busy/成功/失败、取消、busy 时取消被忽略。
 - `ConfirmPopoverBuilderTest`：标题/说明/按钮文案/危险模式/图标/宽度/位置。
-- 当前全量 **182 个测试全部通过**；`clean build` 通过。
+- 当前全量 **183 个测试全部通过**；`clean build` 通过。
 - 无头截图：
   - `docs/images/confirm-popover-default.png`
   - `docs/images/confirm-popover-danger.png`

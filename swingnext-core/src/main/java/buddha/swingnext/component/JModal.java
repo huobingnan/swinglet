@@ -25,36 +25,38 @@ import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.Objects;
-import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
- * 模态框外壳。
+ * 模态窗口外壳。
  *
- * <p>负责窗口、标题、滚动、底部按钮、确认/取消和结果返回；Bean 字段绑定、值转换、
- * 回填和校验全部由 {@link JForm} 完成。这样 JForm 可以独立嵌入页面，JModal 只负责
- * 模态生命周期。</p>
+ * <p>只负责窗口、标题、内容、滚动、按钮、关闭前回调和结果状态，接收任意
+ * {@link JComponent}，不依赖表单或 Bean。JForm 可以作为普通内容传入。</p>
  *
  * <pre>{@code
  * JForm<User> form = SwingNext.form(user)
  *         .field("name", "姓名", nameField)
- *         .beforeSubmit(candidate -> candidate.getName().isBlank()
- *                 ? "姓名不能为空" : null)
  *         .build();
  *
- * User edited = SwingNext.modal(form)
+ * JModal modal = SwingNext.modal(form)
  *         .owner(frame)
  *         .title("编辑用户")
- *         .showAndWait();
+ *         .beforeClose(content -> form.submit() ? null : form.getErrorMessage())
+ *         .build();
+ *
+ * if (modal.showAndWait()) {
+ *     User edited = form.getBean();
+ * }
  * }</pre>
  *
- * @param <T> Bean 类型
+ * <p>{@link #beforeClose(Function)} 返回非空文字时会阻止关闭并在底部显示该错误。</p>
  */
-public final class JModal<T> extends JPanel {
+public final class JModal extends JPanel {
 
     private static final Color ERROR = new Color(0xDC2626);
 
-    private final JForm<T> form;
-    private final JScrollPane scroll;
+    private final JComponent content;
     private final JLabel descriptionLabel;
     private final JLabel errorLabel;
     private final JButton okButton;
@@ -67,22 +69,17 @@ public final class JModal<T> extends JPanel {
     private String cancelText = "取消";
     private int preferredWidth = 520;
     private boolean resizable;
-    private T result;
+    private boolean confirmed;
+    private Function<JComponent, String> beforeClose;
+    private Runnable onConfirm;
+    private Runnable onCancel;
 
-    public JModal(Window owner, JForm<T> form) {
+    public JModal(Window owner, JComponent content) {
         super(new BorderLayout(0, 12));
         this.owner = owner;
-        this.form = Objects.requireNonNull(form, "form");
+        this.content = Objects.requireNonNull(content, "content");
         setBorder(BorderFactory.createEmptyBorder(20, 20, 16, 20));
         setOpaque(false);
-
-        scroll = new JScrollPane(form,
-                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-        scroll.setBorder(null);
-        scroll.setOpaque(false);
-        scroll.getViewport().setOpaque(false);
-        scroll.getVerticalScrollBar().setUnitIncrement(16);
 
         descriptionLabel = new JLabel();
         descriptionLabel.setVisible(false);
@@ -91,10 +88,13 @@ public final class JModal<T> extends JPanel {
             descriptionLabel.setForeground(muted);
         }
 
+        JComponent scrolledContent = content instanceof JScrollPane
+                ? content
+                : wrapInScrollPane(content);
         JPanel body = new JPanel(new BorderLayout(0, 8));
         body.setOpaque(false);
         body.add(descriptionLabel, BorderLayout.NORTH);
-        body.add(scroll, BorderLayout.CENTER);
+        body.add(scrolledContent, BorderLayout.CENTER);
 
         errorLabel = new JLabel();
         errorLabel.setForeground(ERROR);
@@ -127,20 +127,23 @@ public final class JModal<T> extends JPanel {
         add(footer, BorderLayout.SOUTH);
     }
 
+    private static JComponent wrapInScrollPane(JComponent content) {
+        JScrollPane scroll = new JScrollPane(content,
+                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scroll.setBorder(null);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        return scroll;
+    }
+
     // ------------------------------------------------------------------
     // 配置
     // ------------------------------------------------------------------
 
-    public JForm<T> getForm() {
-        return form;
-    }
-
-    public T getBean() {
-        return form.getBean();
-    }
-
-    public T getResult() {
-        return result;
+    public JComponent getContent() {
+        return content;
     }
 
     public String getTitle() {
@@ -170,7 +173,7 @@ public final class JModal<T> extends JPanel {
         return cancelText;
     }
 
-    public JModal<T> setButtonTexts(String cancelText, String okText) {
+    public JModal setButtonTexts(String cancelText, String okText) {
         this.cancelText = cancelText == null ? "" : cancelText;
         this.okText = okText == null ? "" : okText;
         cancelButton.setText(this.cancelText);
@@ -182,7 +185,7 @@ public final class JModal<T> extends JPanel {
         return preferredWidth;
     }
 
-    public JModal<T> setPreferredWidth(int preferredWidth) {
+    public JModal setPreferredWidth(int preferredWidth) {
         this.preferredWidth = Math.max(360, preferredWidth);
         return this;
     }
@@ -191,7 +194,7 @@ public final class JModal<T> extends JPanel {
         return resizable;
     }
 
-    public JModal<T> setResizable(boolean resizable) {
+    public JModal setResizable(boolean resizable) {
         this.resizable = resizable;
         return this;
     }
@@ -200,9 +203,57 @@ public final class JModal<T> extends JPanel {
         return owner;
     }
 
-    public JModal<T> setOwner(Window owner) {
+    public JModal setOwner(Window owner) {
         this.owner = owner;
         return this;
+    }
+
+    /**
+     * 关闭前回调。返回 null/空白允许关闭；返回错误文字会阻止关闭并显示该文字。
+     *
+     * <p>回调可以访问内容组件，例如调用 {@link JForm#submit()}。</p>
+     *
+     * @param beforeClose 回调
+     * @return {@code this}
+     */
+    public JModal beforeClose(Function<JComponent, String> beforeClose) {
+        this.beforeClose = beforeClose;
+        return this;
+    }
+
+    public JModal beforeClose(Supplier<String> beforeClose) {
+        Objects.requireNonNull(beforeClose, "beforeClose");
+        return beforeClose(content -> beforeClose.get());
+    }
+
+    public Function<JComponent, String> getBeforeClose() {
+        return beforeClose;
+    }
+
+    /**
+     * 关闭前回调通过后执行。
+     *
+     * @param onConfirm 确认动作
+     * @return {@code this}
+     */
+    public JModal onConfirm(Runnable onConfirm) {
+        this.onConfirm = onConfirm;
+        return this;
+    }
+
+    /**
+     * 取消、Esc 或窗口关闭时执行。
+     *
+     * @param onCancel 取消动作
+     * @return {@code this}
+     */
+    public JModal onCancel(Runnable onCancel) {
+        this.onCancel = onCancel;
+        return this;
+    }
+
+    public boolean isConfirmed() {
+        return confirmed;
     }
 
     String errorTextForTest() {
@@ -214,22 +265,17 @@ public final class JModal<T> extends JPanel {
     // ------------------------------------------------------------------
 
     /**
-     * 以模态对话框显示。确定时调用 {@link JForm#submit()}，成功后返回 Bean；
-     * 取消/关闭返回 null。应在 EDT 调用。
+     * 以模态对话框显示。返回 true 表示确认关闭，false 表示取消/关闭。
+     * 应在 EDT 调用。
      *
-     * @return 编辑后的 Bean；取消返回 null
+     * @return 是否确认
      */
-    public T showAndWait() {
-        result = null;
-        form.resetFromBean();
+    public boolean showAndWait() {
+        confirmed = false;
         JDialog dialog = createDialog();
         dialog.setVisible(true);
         dialog.dispose();
-        return result;
-    }
-
-    public Optional<T> showAndWaitOptional() {
-        return Optional.ofNullable(showAndWait());
+        return confirmed;
     }
 
     private JDialog createDialog() {
@@ -264,7 +310,7 @@ public final class JModal<T> extends JPanel {
                 cancel();
             }
         });
-        SwingUtilities.invokeLater(form::focusFirstField);
+        SwingUtilities.invokeLater(this::focusFirstComponent);
         return dialog;
     }
 
@@ -274,17 +320,36 @@ public final class JModal<T> extends JPanel {
 
     void confirm() {
         hideError();
-        if (!form.submit()) {
-            showError(form.getErrorMessage());
-            form.focusFirstField();
+        try {
+            if (beforeClose != null) {
+                String error = beforeClose.apply(content);
+                if (error != null && !error.isBlank()) {
+                    showError(error);
+                    focusFirstComponent();
+                    return;
+                }
+            }
+            if (onConfirm != null) {
+                onConfirm.run();
+            }
+        } catch (RuntimeException ex) {
+            showError(messageOf(ex));
+            focusFirstComponent();
             return;
         }
-        result = form.getBean();
+        confirmed = true;
         closeDialog();
     }
 
     void cancel() {
-        result = null;
+        confirmed = false;
+        if (onCancel != null) {
+            try {
+                onCancel.run();
+            } catch (RuntimeException ignored) {
+                // 取消动作异常不阻止关闭
+            }
+        }
         closeDialog();
     }
 
@@ -293,6 +358,30 @@ public final class JModal<T> extends JPanel {
         if (window instanceof JDialog dialog) {
             dialog.dispose();
         }
+    }
+
+    private void focusFirstComponent() {
+        Component first = focusable(content);
+        if (first != null) {
+            first.requestFocusInWindow();
+        } else {
+            okButton.requestFocusInWindow();
+        }
+    }
+
+    private static Component focusable(Component component) {
+        if (component.isVisible() && component.isEnabled() && component.isFocusable()) {
+            return component;
+        }
+        if (component instanceof Container container) {
+            for (Component child : container.getComponents()) {
+                Component result = focusable(child);
+                if (result != null) {
+                    return result;
+                }
+            }
+        }
+        return null;
     }
 
     private void showError(String message) {
@@ -305,6 +394,14 @@ public final class JModal<T> extends JPanel {
     private void hideError() {
         errorLabel.setText("");
         errorLabel.setVisible(false);
+    }
+
+    private static String messageOf(Throwable throwable) {
+        Throwable cause = throwable.getCause() != null ? throwable.getCause() : throwable;
+        String message = cause.getMessage();
+        return message == null || message.isBlank()
+                ? cause.getClass().getSimpleName()
+                : message;
     }
 
     private static Window activeWindow() {
