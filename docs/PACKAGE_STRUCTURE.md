@@ -41,6 +41,7 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── MessageBuilder.java
 │   ├── ModalBuilder.java
 │   ├── NotificationBuilder.java
+│   ├── StepsBuilder.java
 │   ├── SwitchBuilder.java
 │   ├── PanelBuilder.java
 │   ├── FrameBuilder.java
@@ -81,6 +82,10 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── MessageType.java
 │   ├── JDrawer.java
 │   ├── DrawerPlacement.java
+│   ├── JSteps.java
+│   ├── StepItem.java
+│   ├── StepStatus.java
+│   ├── StepsOrientation.java
 │   ├── NotificationCenter.java
 │   ├── NotificationIcons.java
 │   ├── NotificationType.java
@@ -175,6 +180,7 @@ swingnext-core/src/test/java/buddha/swingnext/
 │   ├── MessageBuilderTest.java
 │   ├── ModalBuilderTest.java
 │   ├── NotificationBuilderTest.java
+│   ├── StepsBuilderTest.java
 │   ├── SwitchBuilderTest.java
 │   ├── PanelBuilderTest.java
 │   └── SwingXBuildersTest.java

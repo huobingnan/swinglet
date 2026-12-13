@@ -86,7 +86,7 @@ Builder：
 ./gradlew :swingnext-demo:messageDemo
 ```
 
-当前全量测试 **203 个全部通过**；`clean build` 通过。
+当前全量测试 **208 个全部通过**；`clean build` 通过。
 
 ---
 

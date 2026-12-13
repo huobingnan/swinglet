@@ -15,6 +15,7 @@ import buddha.swingnext.builder.MessageBuilder;
 import buddha.swingnext.builder.ModalBuilder;
 import buddha.swingnext.builder.NotificationBuilder;
 import buddha.swingnext.builder.MultiSelectComboBoxBuilder;
+import buddha.swingnext.builder.StepsBuilder;
 import buddha.swingnext.builder.SwitchBuilder;
 import buddha.swingnext.builder.TextFieldBuilder;
 import buddha.swingnext.builder.PanelBuilder;
@@ -39,6 +40,7 @@ import buddha.swingnext.builder.FrameBuilder;
 import buddha.swingnext.util.Edt;
 import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.FlatLightLaf;
+import com.formdev.flatlaf.themes.FlatMacDarkLaf;
 
 import javax.swing.ComboBoxModel;
 import javax.swing.ListModel;
@@ -131,6 +133,15 @@ public final class SwingNext {
      */
     public static DrawerBuilder drawer() {
         return new DrawerBuilder(new javax.swing.JPanel());
+    }
+
+    /**
+     * 创建步骤条 Builder。
+     *
+     * @return 步骤条 Builder
+     */
+    public static StepsBuilder steps() {
+        return new StepsBuilder();
     }
 
     /**
@@ -628,7 +639,7 @@ public final class SwingNext {
     }
 
     private static void installLookAndFeel() {
-        FlatLaf.setup(new FlatLightLaf());
+        FlatLaf.setup(new FlatMacDarkLaf());
 
         UIManager.put("Component.arc", 8);
         UIManager.put("Button.arc", 8);

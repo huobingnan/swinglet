@@ -30,6 +30,8 @@
 >
 > 抽屉规划见 [PLAN_DRAWER.md](PLAN_DRAWER.md)。
 >
+> 步骤条规划见 [PLAN_STEPS.md](PLAN_STEPS.md)。
+>
 > 包结构约定见 [PACKAGE_STRUCTURE.md](PACKAGE_STRUCTURE.md)。
 
 ---
