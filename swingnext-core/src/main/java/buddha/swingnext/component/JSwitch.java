@@ -21,7 +21,9 @@ import javax.swing.UIManager;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import java.awt.BasicStroke;
+import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
@@ -72,6 +74,7 @@ public final class JSwitch extends JPanel {
     private final JLabel titleLabel;
     private final JLabel hintLabel;
     private final JPanel textPanel;
+    private final JPanel labelHolder;
     private final SwitchTrack track;
     private final List<ChangeListener> changeListeners = new CopyOnWriteArrayList<>();
     private final List<ActionListener> actionListeners = new CopyOnWriteArrayList<>();
@@ -82,6 +85,9 @@ public final class JSwitch extends JPanel {
     private Font hintFont;
     private Icon icon;
     private Icon selectedIcon;
+    private JComponent labelComponent;
+    private boolean showLabel = true;
+    private boolean showIcon = true;
     private Color accent = DEFAULT_ACCENT;
     private boolean selected;
     private float progress;
@@ -173,11 +179,15 @@ public final class JSwitch extends JPanel {
         textPanel.add(titleLabel, "growx");
         textPanel.add(hintLabel, "growx");
 
+        labelHolder = new JPanel(new BorderLayout());
+        labelHolder.setOpaque(false);
+        labelHolder.add(textPanel, BorderLayout.CENTER);
+
         track = new SwitchTrack();
         track.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
         add(iconLabel, "w " + UIScale.scale(20) + "!, h " + UIScale.scale(20) + "!");
-        add(textPanel, "growx");
+        add(labelHolder, "growx");
         add(track, "w " + UIScale.scale(TRACK_WIDTH) + "!, h "
                 + UIScale.scale(TRACK_HEIGHT) + "!");
 
@@ -233,6 +243,60 @@ public final class JSwitch extends JPanel {
         updateAccessibleText();
         revalidate();
         repaint();
+    }
+
+    /**
+     * 自定义前置标签组件，替代内建的标题/提示文字区域。
+     *
+     * @param labelComponent 自定义组件；null 恢复内建标题/提示
+     */
+    public void setLabelComponent(JComponent labelComponent) {
+        if (this.labelComponent != null) {
+            labelHolder.remove(this.labelComponent);
+        }
+        this.labelComponent = labelComponent;
+        labelHolder.removeAll();
+        if (labelComponent != null) {
+            labelHolder.add(labelComponent, BorderLayout.CENTER);
+            labelComponent.setEnabled(isEnabled());
+            setChildCursor(labelComponent, getCursor());
+            installMouseHandler(labelComponent);
+        } else {
+            labelHolder.add(textPanel, BorderLayout.CENTER);
+        }
+        updateTextVisibility();
+        revalidate();
+        repaint();
+    }
+
+    public JComponent getLabelComponent() {
+        return labelComponent;
+    }
+
+    /**
+     * 是否显示前置标签（内建标题/提示或自定义组件）。表单内可以关闭，
+     * 由表单自身的字段标签承担标题。
+     *
+     * @param showLabel 是否显示
+     */
+    public void setShowLabel(boolean showLabel) {
+        this.showLabel = showLabel;
+        updateTextVisibility();
+        revalidate();
+        repaint();
+    }
+
+    public boolean isShowLabel() {
+        return showLabel;
+    }
+
+    public boolean isShowIcon() {
+        return showIcon;
+    }
+
+    public void setShowIcon(boolean showIcon) {
+        this.showIcon = showIcon;
+        updateIcon();
     }
 
     public Icon getIcon() {
@@ -369,6 +433,10 @@ public final class JSwitch extends JPanel {
             titleLabel.setEnabled(enabled);
             hintLabel.setEnabled(enabled);
             textPanel.setEnabled(enabled);
+            labelHolder.setEnabled(enabled);
+            if (labelComponent != null) {
+                setEnabledRecursive(labelComponent, enabled);
+            }
             track.setEnabled(enabled);
             Color muted = UIManager.getColor("Label.disabledForeground");
             titleLabel.setForeground(enabled ? getForeground() : muted);
@@ -411,7 +479,29 @@ public final class JSwitch extends JPanel {
         titleLabel.setCursor(cursor);
         hintLabel.setCursor(cursor);
         textPanel.setCursor(cursor);
+        labelHolder.setCursor(cursor);
+        if (labelComponent != null) {
+            setChildCursor(labelComponent, cursor);
+        }
         track.setCursor(cursor);
+    }
+
+    private static void setChildCursor(Component component, Cursor cursor) {
+        component.setCursor(cursor);
+        if (component instanceof java.awt.Container container) {
+            for (Component child : container.getComponents()) {
+                setChildCursor(child, cursor);
+            }
+        }
+    }
+
+    private static void setEnabledRecursive(Component component, boolean enabled) {
+        component.setEnabled(enabled);
+        if (component instanceof java.awt.Container container) {
+            for (Component child : container.getComponents()) {
+                setEnabledRecursive(child, enabled);
+            }
+        }
     }
 
     private void installMouseHandlers() {
@@ -420,7 +510,17 @@ public final class JSwitch extends JPanel {
         titleLabel.addMouseListener(mouseHandler);
         hintLabel.addMouseListener(mouseHandler);
         textPanel.addMouseListener(mouseHandler);
+        labelHolder.addMouseListener(mouseHandler);
         track.addMouseListener(mouseHandler);
+    }
+
+    private void installMouseHandler(Component component) {
+        component.addMouseListener(mouseHandler);
+        if (component instanceof java.awt.Container container) {
+            for (Component child : container.getComponents()) {
+                installMouseHandler(child);
+            }
+        }
     }
 
     private void installKeyboardHandlers() {
@@ -439,7 +539,13 @@ public final class JSwitch extends JPanel {
     private void updateTextVisibility() {
         titleLabel.setVisible(!text.isBlank());
         hintLabel.setVisible(!hint.isBlank());
-        textPanel.setVisible(!text.isBlank() || !hint.isBlank());
+        boolean builtInVisible = labelComponent == null
+                && (!text.isBlank() || !hint.isBlank());
+        textPanel.setVisible(builtInVisible);
+        if (labelComponent != null) {
+            labelComponent.setVisible(showLabel);
+        }
+        labelHolder.setVisible(showLabel && (labelComponent != null || builtInVisible));
         if (hintFont != null) {
             hintLabel.setFont(text.isBlank() ? titleFont : hintFont);
         }
@@ -449,7 +555,7 @@ public final class JSwitch extends JPanel {
     private void updateIcon() {
         Icon activeIcon = selected && selectedIcon != null ? selectedIcon : icon;
         iconLabel.setIcon(activeIcon);
-        iconLabel.setVisible(activeIcon != null);
+        iconLabel.setVisible(showIcon && activeIcon != null);
         revalidate();
     }
 

@@ -157,7 +157,7 @@ description.clear();
 ./gradlew :swingnext-demo:descriptionDemo
 ```
 
-当前全量测试 **183 个全部通过**；`clean build` 通过。
+当前全量测试 **186 个全部通过**；`clean build` 通过。
 
 ---
 

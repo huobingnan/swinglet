@@ -38,6 +38,8 @@
 - 点击图标、标题、提示文字、空白区域或轨道本身都能切换。
 - `Space` / `Enter` 切换。
 - 状态变化触发 `ChangeListener`；用户点击额外触发 `ActionListener`。
+- 集成到 JForm 等已有字段标签的表单时，使用 `.showLabel(false)` 或 `.compact()`，
+  由表单字段标签承担标题，避免重复。
 
 ---
 
@@ -79,6 +81,10 @@ Builder 方法：
 | `hint(String)` | 标题下方的提示文字 |
 | `icon(Icon)` | 左侧图标 |
 | `selectedIcon(Icon)` | 选中时替换的图标 |
+| `label(JComponent)` | 自定义前置标签组件 |
+| `showLabel(boolean)` | 隐藏/显示前置标签 |
+| `showIcon(boolean)` | 隐藏/显示前置图标 |
+| `compact()` | 隐藏标签和图标，只保留轨道 |
 | `selected(boolean)` / `checked()` | 初始状态 |
 | `accent(Color)` | 开启态主色 |
 | `onChange(Consumer<Boolean>)` | 状态变化回调 |
@@ -137,7 +143,7 @@ toggle.addActionListener(listener);
 ./gradlew :swingnext-demo:switchDemo
 ```
 
-当前全量测试 **183 个全部通过**；`clean build` 通过。
+当前全量测试 **186 个全部通过**；`clean build` 通过。
 
 ---
 

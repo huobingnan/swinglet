@@ -3,6 +3,7 @@ package buddha.swingnext.builder;
 import buddha.swingnext.component.JSwitch;
 
 import javax.swing.Icon;
+import javax.swing.JComponent;
 import java.awt.Color;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
@@ -28,6 +29,9 @@ public final class SwitchBuilder extends ComponentBuilder<JSwitch, SwitchBuilder
     private String hint;
     private Icon icon;
     private Icon selectedIcon;
+    private JComponent labelComponent;
+    private boolean showLabel = true;
+    private boolean showIcon = true;
     private boolean selected;
     private Color accent;
     private final List<Consumer<Boolean>> changeHandlers = new ArrayList<>();
@@ -72,6 +76,44 @@ public final class SwitchBuilder extends ComponentBuilder<JSwitch, SwitchBuilder
      */
     public SwitchBuilder selectedIcon(Icon selectedIcon) {
         this.selectedIcon = selectedIcon;
+        return this;
+    }
+
+    /**
+     * 自定义前置标签组件，替代内建标题/提示文字区域。
+     *
+     * @param labelComponent 自定义组件
+     * @return {@code this}
+     */
+    public SwitchBuilder label(JComponent labelComponent) {
+        this.labelComponent = labelComponent;
+        return this;
+    }
+
+    /**
+     * 是否显示前置标签。集成到 JForm 等已有字段标签的表单里时，可以关闭。
+     *
+     * @param showLabel 是否显示
+     * @return {@code this}
+     */
+    public SwitchBuilder showLabel(boolean showLabel) {
+        this.showLabel = showLabel;
+        return this;
+    }
+
+    /**
+     * 紧凑模式：隐藏前置标签和图标，只保留开关轨道。
+     *
+     * @return {@code this}
+     */
+    public SwitchBuilder compact() {
+        this.showLabel = false;
+        this.showIcon = false;
+        return this;
+    }
+
+    public SwitchBuilder showIcon(boolean showIcon) {
+        this.showIcon = showIcon;
         return this;
     }
 
@@ -128,6 +170,9 @@ public final class SwitchBuilder extends ComponentBuilder<JSwitch, SwitchBuilder
         }
         toggle.setIcon(icon);
         toggle.setSelectedIcon(selectedIcon);
+        toggle.setShowIcon(showIcon);
+        toggle.setShowLabel(showLabel);
+        toggle.setLabelComponent(labelComponent);
         toggle.setSelected(selected);
         if (accent != null) {
             toggle.setAccent(accent);

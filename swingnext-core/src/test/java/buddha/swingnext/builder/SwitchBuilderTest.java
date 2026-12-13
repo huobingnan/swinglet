@@ -11,6 +11,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SwitchBuilderTest {
@@ -33,6 +34,27 @@ class SwitchBuilderTest {
         assertEquals(on, toggle.getSelectedIcon());
         assertTrue(toggle.isSelected());
         assertEquals(java.awt.Color.RED, toggle.getAccent());
+    }
+
+    @Test
+    void supportsCustomLabelAndCompactMode() {
+        JSwitch toggle = SwingNext.switchButton("通知")
+                .label(new javax.swing.JLabel("自定义"))
+                .showLabel(false)
+                .showIcon(false)
+                .build();
+
+        assertFalse(toggle.isShowLabel());
+        assertFalse(toggle.isShowIcon());
+        assertEquals("自定义", ((javax.swing.JLabel) toggle.getLabelComponent()).getText());
+    }
+
+    @Test
+    void compactHidesLabelAndIcon() {
+        JSwitch toggle = SwingNext.switchButton("通知").compact().build();
+
+        assertFalse(toggle.isShowLabel());
+        assertFalse(toggle.isShowIcon());
     }
 
     @Test

@@ -88,6 +88,24 @@ class JSwitchTest {
     }
 
     @Test
+    void customLabelAndVisibilityCanBeConfigured() {
+        JSwitch toggle = new JSwitch("内建标题");
+        javax.swing.JLabel custom = new javax.swing.JLabel("自定义标签");
+
+        toggle.setLabelComponent(custom);
+        assertSame(custom, toggle.getLabelComponent());
+
+        toggle.setShowLabel(false);
+        assertFalse(toggle.isShowLabel());
+
+        toggle.setShowLabel(true);
+        assertTrue(toggle.isShowLabel());
+
+        toggle.setLabelComponent(null);
+        org.junit.jupiter.api.Assertions.assertNull(toggle.getLabelComponent());
+    }
+
+    @Test
     void textHintAndAccentCanBeUpdated() {
         JSwitch toggle = new JSwitch("通知");
         toggle.setHint("接收提醒");

@@ -128,8 +128,9 @@ public final class ModalDemo {
         JTextField name = SwingNext.textField().placeholder("姓名").build();
         JTextField age = SwingNext.textField().placeholder("年龄").build();
         JComboBox<Role> role = new JComboBox<>(Role.values());
-        JSwitch active = SwingNext.switchButton("启用账号")
-                .hint("停用后该用户无法登录")
+        JSwitch active = SwingNext.switchButton()
+                .compact()
+                .tooltip("停用后该用户无法登录")
                 .build();
         JDateTimePicker birthday = SwingNext.datePicker().build();
 
@@ -145,7 +146,7 @@ public final class ModalDemo {
                 .field("name", "姓名 *", name)
                 .field("age", "年龄 *", age)
                 .field("role", "角色", role)
-                .field("active", "", active)
+                .field("active", "启用账号", active)
                 .field("birthday", "生日", birthday)
                 .field("notes", "备注", notesScroll,
                         c -> notes.getText(),

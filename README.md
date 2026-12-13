@@ -219,6 +219,9 @@ JSwitch notifications = SwingNext.switchButton("通知")
 
 - 左侧图标、标题和提示文字，右侧开关轨道。
 - 支持 `.selectedIcon(iconOn)` 在选中时替换图标。
+- 支持 `.label(JComponent)` 自定义前置标签组件。
+- 集成到 JForm 等已有字段标签的表单时，用 `.showLabel(false)` 隐藏内建标题/提示；
+  `.compact()` 同时隐藏标签和图标，只保留轨道。
 - 点击整行或开关本身切换，Space / Enter 切换；带 150ms 滑动动画。
 - `.onChange(Consumer<Boolean>)` 监听状态，`.onAction(...)` 监听用户点击。
 - `.hint(String)` 是标题下方的可见提示；需要悬浮提示时仍可用 `.tooltip(...)`。
@@ -424,7 +427,7 @@ JForm<User> form = SwingNext.form(user)
         .field("name", "姓名", nameField)
         .field("age", "年龄", ageField)
         .field("role", "角色", roleCombo)
-        .field("active", "", activeSwitch)
+        .field("active", "启用账号", activeSwitch)
         .display("id", "用户 ID", idLabel)
         .beforeSubmit(candidate -> {
             if (candidate.getName().isBlank()) {
@@ -666,7 +669,7 @@ swingnext/
 
 ## 测试
 
-当前 183 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+当前 186 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
 JSwitch 状态/可访问性/Builder、JDescription 多列/跨列/分组、JLoading 配置与状态、
 JForm Bean 绑定/类型转换/校验回滚、JModal 通用外壳/关闭前阻断、日期时间选择器、
 音频播放器状态引擎/波形/紧凑布局、
