@@ -23,6 +23,7 @@
 - `JSwitch`：带图标和提示文字的开关，支持选中态图标、动画、键盘和禁用状态。
 - `JDescription`：只读描述列表，支持多列、跨列、分组、边框和自定义组件值。
 - `JLoading`：全局/目标组件 Loading 遮罩，拦截鼠标键盘，支持超时自动关闭。
+- `JModal`：Bean 编辑模态框，字段自动绑定组件，支持关闭前校验钩子。
 - `JConfirmPopover`：锚定确认弹层，支持箭头、危险操作、同步/异步确认和加载态。
 - SwingX 核心增强组件：`xTable` / `xTree` / `xList` / `xComboBox` / `xDatePicker` /
   `xMonthView` / `xBusyLabel` / `xHyperlink` / `xSearchField` / `xStatusBar` /
@@ -415,6 +416,40 @@ SwingNext.loading().close();
 
 ![全局 Loading](docs/images/loading.png)
 
+### Bean 编辑模态框
+
+```java
+User edited = SwingNext.modal(user)
+        .owner(frame)
+        .title("编辑用户")
+        .description("修改用户资料")
+        .field("name", "姓名", nameField)
+        .field("age", "年龄", ageField)
+        .field("role", "角色", roleCombo)
+        .field("active", "", activeSwitch)
+        .display("id", "用户 ID", idLabel)
+        .beforeClose(candidate -> {
+            if (candidate.getName().isBlank()) {
+                return "姓名不能为空";
+            }
+            if (candidate.getAge() < 0) {
+                return "年龄不能为负数";
+            }
+            return null;
+        })
+        .showAndWait();
+```
+
+- 传入 JavaBean，字段按属性名自动读写；确认返回 Bean，取消返回 `null`。
+- 内置文本框、下拉框、Spinner、Slider、Switch、日期时间选择器和 JLabel 适配。
+- 只读字段用 `.display(...)`；自定义组件用 `.field(..., reader, writer)`。
+- `.beforeClose(Function<T, String>)` 在确认关闭前执行校验：
+  - 返回 null/空白：正常关闭。
+  - 返回错误文字：阻止关闭、显示错误，并回滚本次字段写入。
+- 自动滚动、默认按钮、Esc 取消、窗口关闭等同取消。
+
+![Bean 编辑模态框](docs/images/modal.png)
+
 ### 跨组件通信
 
 `JEventPanel` 将 EventBus 生命周期收口到面板挂载/卸载：
@@ -504,6 +539,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 # 全局 Loading
 ./gradlew :swingnext-demo:loadingDemo
 
+# Bean 编辑模态框
+./gradlew :swingnext-demo:modalDemo
+
 # 多选 ComboBox
 ./gradlew :swingnext-demo:multiSelectComboBox
 ```
@@ -529,6 +567,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 
 # Loading 截图
 ./gradlew :swingnext-demo:loadingSnapshot
+
+# Modal 截图
+./gradlew :swingnext-demo:modalSnapshot
 ./gradlew :swingnext-demo:multiSelectComboBoxSnapshot
 ```
 
@@ -557,7 +598,8 @@ swingnext/
     ├── PLAN_CONFIRM_POPOVER.md     确认 Popover 规划与实现
     ├── PLAN_DESCRIPTION.md         只读描述列表规划与实现
     ├── PLAN_SWITCH.md              JSwitch 开关规划与实现
-    └── PLAN_LOADING.md             全局 Loading 规划与实现
+    ├── PLAN_LOADING.md             全局 Loading 规划与实现
+    └── PLAN_MODAL.md               Bean 编辑模态框规划与实现
 ```
 
 ## 依赖项
@@ -576,8 +618,8 @@ swingnext/
 
 - **单一工厂**：`SwingNext` 是唯一组件入口。标准组件用 `button` / `label` / `textField` /
   `passwordField` / `switchButton` / `description` / `datePicker` / `dateTimePicker` /
-  `timePicker` / `audioPlayer` / `confirmPopover` / `loading` / `panel` / `frame`；
-  SwingX 组件用
+  `timePicker` / `audioPlayer` / `confirmPopover` / `loading` / `modal` / `panel` /
+  `frame`；SwingX 组件用
   `xTable` / `xDatePicker` 等 `x` 前缀方法。
 - **Builder 类型公开**：`ButtonBuilder`、`PanelBuilder`、`JXTableBuilder` 等可用于声明变量或扩展，
   日常从 `SwingNext` 进入。
@@ -592,10 +634,11 @@ swingnext/
 
 ## 测试
 
-当前 166 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+当前 176 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
 JSwitch 状态/可访问性/Builder、JDescription 多列/跨列/分组、JLoading 配置与状态、
-日期时间选择器、音频播放器状态引擎/波形/紧凑布局、确认 Popover 同步/异步流程、
-SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
+JModal Bean 绑定/类型转换/校验回滚、日期时间选择器、音频播放器状态引擎/波形/紧凑布局、
+确认 Popover 同步/异步流程、SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、
+多选 ComboBox。
 
 ## 许可证
 

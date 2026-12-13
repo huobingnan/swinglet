@@ -99,6 +99,21 @@ project(':swingnext-demo') {
         systemProperty 'java.awt.headless', 'true'
     }
 
+    tasks.register('modalDemo', JavaExec) {
+        group = 'application'
+        description = 'Run the JModal demo.'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.ModalDemo'
+    }
+
+    tasks.register('modalSnapshot', JavaExec) {
+        group = 'verification'
+        description = 'Render the JModal form to build/modal.png (headless).'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.ModalSnapshot'
+        systemProperty 'java.awt.headless', 'true'
+    }
+
     tasks.register('loadingDemo', JavaExec) {
         group = 'application'
         description = 'Run the JLoading demo.'
