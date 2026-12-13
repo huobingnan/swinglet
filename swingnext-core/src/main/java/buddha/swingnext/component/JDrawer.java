@@ -338,6 +338,7 @@ public final class JDrawer extends JPanel {
 
         Rectangle offscreen = offscreenBounds(targetBounds);
         setBounds(animated ? offscreen : targetBounds);
+        revalidate();
         setVisible(true);
         installFocusTrap();
         installEscape();
@@ -459,6 +460,7 @@ public final class JDrawer extends JPanel {
             int width = Math.round(from.width + (target.width - from.width) * eased);
             int height = Math.round(from.height + (target.height - from.height) * eased);
             setBounds(x, y, width, height);
+            revalidate();
             if (ratio >= 1f) {
                 stopAnimation();
                 if (animationDone != null) {
@@ -597,8 +599,10 @@ public final class JDrawer extends JPanel {
                     mask.setBounds(0, 0, layeredPane.getWidth(), layeredPane.getHeight());
                 }
                 targetBounds = targetBounds();
-                if (animationTimer == null) {
+                if (!closing) {
+                    stopAnimation();
                     setBounds(targetBounds);
+                    revalidate();
                 }
             }
         };

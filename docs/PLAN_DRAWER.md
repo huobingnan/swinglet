@@ -75,7 +75,8 @@ JDrawer (JPanel, BorderLayout)
 - 遮罩层 `POPUP_LAYER+50`，抽屉层 `+1`，位于普通内容和 Popover 之上、通知/Loading 之下。
 - 抽屉从对应边缘滑入，180ms 缓出；关闭时滑出。
 - 点击遮罩（可配置）关闭。
-- 窗口 resize 时重新计算遮罩和抽屉 bounds。
+- 窗口 resize 时重新计算遮罩和抽屉 bounds，并 `revalidate` 抽屉内容，
+  保证窗口变高/变宽后 body 跟随膨胀。
 - 关闭后主动重绘旧区域，避免残影。
 
 ---
