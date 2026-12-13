@@ -36,6 +36,7 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── DateTimePickerBuilder.java
 │   ├── ConfirmPopoverBuilder.java
 │   ├── DescriptionBuilder.java
+│   ├── DrawerBuilder.java
 │   ├── FormBuilder.java
 │   ├── ModalBuilder.java
 │   ├── NotificationBuilder.java
@@ -73,6 +74,8 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── JModal.java
 │   ├── FormField.java
 │   ├── JNotification.java
+│   ├── JDrawer.java
+│   ├── DrawerPlacement.java
 │   ├── NotificationCenter.java
 │   ├── NotificationIcons.java
 │   ├── NotificationType.java
@@ -162,6 +165,7 @@ swingnext-core/src/test/java/buddha/swingnext/
 │   ├── DateTimePickerBuilderTest.java
 │   ├── ConfirmPopoverBuilderTest.java
 │   ├── DescriptionBuilderTest.java
+│   ├── DrawerBuilderTest.java
 │   ├── FormBuilderTest.java
 │   ├── ModalBuilderTest.java
 │   ├── NotificationBuilderTest.java

@@ -7,6 +7,7 @@ import buddha.swingnext.builder.ButtonBuilder;
 import buddha.swingnext.builder.ConfirmPopoverBuilder;
 import buddha.swingnext.builder.DateTimePickerBuilder;
 import buddha.swingnext.builder.DescriptionBuilder;
+import buddha.swingnext.builder.DrawerBuilder;
 import buddha.swingnext.builder.JImageViewerBuilder;
 import buddha.swingnext.builder.LabelBuilder;
 import buddha.swingnext.builder.FormBuilder;
@@ -110,6 +111,25 @@ public final class SwingNext {
      */
     public static ModalBuilder modal(javax.swing.JComponent content) {
         return new ModalBuilder(content);
+    }
+
+    /**
+     * 创建抽屉 Builder。
+     *
+     * @param content 抽屉内容
+     * @return 抽屉 Builder
+     */
+    public static DrawerBuilder drawer(javax.swing.JComponent content) {
+        return new DrawerBuilder(content);
+    }
+
+    /**
+     * 创建空抽屉 Builder。
+     *
+     * @return 抽屉 Builder
+     */
+    public static DrawerBuilder drawer() {
+        return new DrawerBuilder(new javax.swing.JPanel());
     }
 
     /**
