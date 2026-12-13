@@ -26,6 +26,8 @@
 >
 > 通知规划见 [PLAN_NOTIFICATION.md](PLAN_NOTIFICATION.md)。
 >
+> 轻量消息规划见 [PLAN_MESSAGE.md](PLAN_MESSAGE.md)。
+>
 > 抽屉规划见 [PLAN_DRAWER.md](PLAN_DRAWER.md)。
 >
 > 包结构约定见 [PACKAGE_STRUCTURE.md](PACKAGE_STRUCTURE.md)。

@@ -38,6 +38,7 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── DescriptionBuilder.java
 │   ├── DrawerBuilder.java
 │   ├── FormBuilder.java
+│   ├── MessageBuilder.java
 │   ├── ModalBuilder.java
 │   ├── NotificationBuilder.java
 │   ├── SwitchBuilder.java
@@ -74,6 +75,10 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── JModal.java
 │   ├── FormField.java
 │   ├── JNotification.java
+│   ├── JMessage.java
+│   ├── MessageCenter.java
+│   ├── MessageIcons.java
+│   ├── MessageType.java
 │   ├── JDrawer.java
 │   ├── DrawerPlacement.java
 │   ├── NotificationCenter.java
@@ -167,6 +172,7 @@ swingnext-core/src/test/java/buddha/swingnext/
 │   ├── DescriptionBuilderTest.java
 │   ├── DrawerBuilderTest.java
 │   ├── FormBuilderTest.java
+│   ├── MessageBuilderTest.java
 │   ├── ModalBuilderTest.java
 │   ├── NotificationBuilderTest.java
 │   ├── SwitchBuilderTest.java

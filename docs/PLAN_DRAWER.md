@@ -108,7 +108,7 @@ JDrawer (JPanel, BorderLayout)
 ./gradlew :swingnext-demo:drawerDemo
 ```
 
-当前全量测试 **198 个全部通过**；`clean build` 通过。
+当前全量测试 **203 个全部通过**；`clean build` 通过。
 
 ---
 

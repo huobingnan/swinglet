@@ -236,7 +236,7 @@ picker.addValueListener(...);
 - DATE 即选即关；DATE_TIME / TIME 通过 footer 确定。
 - 时间默认分钟，支持可选秒；24 小时制。
 - 支持 `minDate` / `maxDate`、今日高亮、清除、文本直接编辑。
-- 当前全量测试 **198 个全部通过**（日期选择器新增 21 个）；`clean build` 通过。
+- 当前全量测试 **203 个全部通过**（日期选择器新增 21 个）；`clean build` 通过。
 
 ### 已知限制
 

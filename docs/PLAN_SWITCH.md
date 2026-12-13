@@ -143,7 +143,7 @@ toggle.addActionListener(listener);
 ./gradlew :swingnext-demo:switchDemo
 ```
 
-当前全量测试 **198 个全部通过**；`clean build` 通过。
+当前全量测试 **203 个全部通过**；`clean build` 通过。
 
 ---
 

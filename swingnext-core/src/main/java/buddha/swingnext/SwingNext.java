@@ -11,6 +11,7 @@ import buddha.swingnext.builder.DrawerBuilder;
 import buddha.swingnext.builder.JImageViewerBuilder;
 import buddha.swingnext.builder.LabelBuilder;
 import buddha.swingnext.builder.FormBuilder;
+import buddha.swingnext.builder.MessageBuilder;
 import buddha.swingnext.builder.ModalBuilder;
 import buddha.swingnext.builder.NotificationBuilder;
 import buddha.swingnext.builder.MultiSelectComboBoxBuilder;
@@ -130,6 +131,16 @@ public final class SwingNext {
      */
     public static DrawerBuilder drawer() {
         return new DrawerBuilder(new javax.swing.JPanel());
+    }
+
+    /**
+     * 创建轻量消息 Builder。
+     *
+     * @param text 消息文本
+     * @return 消息 Builder
+     */
+    public static MessageBuilder message(String text) {
+        return new MessageBuilder(text);
     }
 
     /**
