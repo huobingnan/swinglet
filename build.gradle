@@ -99,6 +99,21 @@ project(':swingnext-demo') {
         systemProperty 'java.awt.headless', 'true'
     }
 
+    tasks.register('paginationDemo', JavaExec) {
+        group = 'application'
+        description = 'Run the JPagination + JTable demo.'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.PaginationDemo'
+    }
+
+    tasks.register('paginationSnapshot', JavaExec) {
+        group = 'verification'
+        description = 'Render JTable + JPagination to build/pagination.png (headless).'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.PaginationSnapshot'
+        systemProperty 'java.awt.headless', 'true'
+    }
+
     tasks.register('transferDemo', JavaExec) {
         group = 'application'
         description = 'Run the JTransfer demo.'

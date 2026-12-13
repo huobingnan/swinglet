@@ -40,6 +40,7 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── FormBuilder.java
 │   ├── MessageBuilder.java
 │   ├── ModalBuilder.java
+│   ├── PaginationBuilder.java
 │   ├── NotificationBuilder.java
 │   ├── StepsBuilder.java
 │   ├── SwitchBuilder.java
@@ -88,6 +89,9 @@ swingnext-core/src/main/java/buddha/swingnext/
 │   ├── StepStatus.java
 │   ├── StepsOrientation.java
 │   ├── JTransfer.java
+│   ├── JPagination.java
+│   ├── PagedTableModel.java
+│   ├── PaginationChangeListener.java
 │   ├── TransferItem.java
 │   ├── TransferRenderer.java
 │   ├── NotificationCenter.java
@@ -183,6 +187,7 @@ swingnext-core/src/test/java/buddha/swingnext/
 │   ├── FormBuilderTest.java
 │   ├── MessageBuilderTest.java
 │   ├── ModalBuilderTest.java
+│   ├── PaginationBuilderTest.java
 │   ├── NotificationBuilderTest.java
 │   ├── StepsBuilderTest.java
 │   ├── SwitchBuilderTest.java

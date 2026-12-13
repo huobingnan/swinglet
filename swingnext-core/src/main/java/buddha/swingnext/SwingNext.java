@@ -14,6 +14,7 @@ import buddha.swingnext.builder.FormBuilder;
 import buddha.swingnext.builder.MessageBuilder;
 import buddha.swingnext.builder.ModalBuilder;
 import buddha.swingnext.builder.NotificationBuilder;
+import buddha.swingnext.builder.PaginationBuilder;
 import buddha.swingnext.builder.MultiSelectComboBoxBuilder;
 import buddha.swingnext.builder.StepsBuilder;
 import buddha.swingnext.builder.SwitchBuilder;
@@ -143,6 +144,26 @@ public final class SwingNext {
      */
     public static StepsBuilder steps() {
         return new StepsBuilder();
+    }
+
+    /**
+     * 创建分页器 Builder。
+     *
+     * @return 分页器 Builder
+     */
+    public static PaginationBuilder pagination() {
+        return new PaginationBuilder();
+    }
+
+    /**
+     * 创建绑定 JTable 分页模型的分页器 Builder。
+     *
+     * @param model 分页表格模型
+     * @return 分页器 Builder
+     */
+    public static PaginationBuilder pagination(
+            buddha.swingnext.component.PagedTableModel model) {
+        return new PaginationBuilder().model(model);
     }
 
     /**

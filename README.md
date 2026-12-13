@@ -28,6 +28,7 @@
 - `JDrawer`：上/右/下/左滑入抽屉，带遮罩、Esc、焦点恢复和滑出动画。
 - `JSteps`：水平/垂直步骤条，支持完成/进行中/等待/错误、自定义图标和点击切换。
 - `JTransfer`：左右穿梭框，支持搜索、全选、禁用项、目标 key 和自定义行内容。
+- `JPagination`：分页器，支持页码省略、每页条数、快速跳页，可直接绑定 JTable。
 - `JForm`：Bean 表单，负责字段绑定、类型转换、回填、提交校验与回滚。
 - `JModal`：通用模态窗口外壳，接收任意 JComponent，支持关闭前阻断回调。
 - `JConfirmPopover`：锚定确认弹层，支持箭头、危险操作、同步/异步确认和加载态。
@@ -532,6 +533,29 @@ JTransfer<String> transfer = SwingNext.transfer(List.of(
 
 ![穿梭框](docs/images/transfer.png)
 
+### 分页器 + JTable
+
+```java
+PagedTableModel paged = new PagedTableModel(sourceModel, 8);
+JTable table = new JTable(paged);
+
+JPagination pagination = SwingNext.pagination(paged)
+        .pageSizeOptions(8, 16, 24)
+        .showSizeChanger(true)
+        .showQuickJumper(true)
+        .showTotal(total -> "共 " + total + " 条")
+        .onChange((page, size) -> status.setText(page + "/" + size))
+        .build();
+```
+
+- `PagedTableModel` 只向 JTable 暴露当前页数据，自动完成行号映射和编辑透传。
+- `JPagination.bind(paged)` 双向同步页码、每页条数和总行数。
+- 源 `TableModel` 增删/修改后自动重新计算页数并刷新表格。
+- 支持页码省略、上一页/下一页、每页条数选择、快速跳页和总数文案。
+- 可独立使用，也可作为 JTable 底部 footer。
+
+![分页器](docs/images/pagination.png)
+
 ### Bean 表单
 
 ```java
@@ -701,6 +725,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 # 穿梭框
 ./gradlew :swingnext-demo:transferDemo
 
+# 分页器
+./gradlew :swingnext-demo:paginationDemo
+
 # Bean 编辑模态框
 ./gradlew :swingnext-demo:modalDemo
 
@@ -745,6 +772,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 # 穿梭框截图
 ./gradlew :swingnext-demo:transferSnapshot
 
+# 分页器截图
+./gradlew :swingnext-demo:paginationSnapshot
+
 # Modal 截图
 ./gradlew :swingnext-demo:modalSnapshot
 ./gradlew :swingnext-demo:multiSelectComboBoxSnapshot
@@ -781,6 +811,7 @@ swingnext/
     ├── PLAN_DRAWER.md              抽屉规划与实现
     ├── PLAN_STEPS.md               步骤条规划与实现
     ├── PLAN_TRANSFER.md            穿梭框规划与实现
+    ├── PLAN_PAGINATION.md          分页器规划与实现
     └── PLAN_MODAL.md               JForm + JModal 规划与实现
 ```
 
@@ -801,8 +832,8 @@ swingnext/
 - **单一工厂**：`SwingNext` 是唯一组件入口。标准组件用 `button` / `label` / `textField` /
   `passwordField` / `switchButton` / `description` / `datePicker` / `dateTimePicker` /
   `timePicker` / `audioPlayer` / `confirmPopover` / `loading` / `notification` /
-  `message` / `drawer` / `steps` / `transfer` / `form` / `modal` / `panel` / `frame`；
-  SwingX 组件用
+  `message` / `drawer` / `steps` / `transfer` / `pagination` / `form` / `modal` /
+  `panel` / `frame`；SwingX 组件用
   `xTable` / `xDatePicker` 等 `x` 前缀方法。
 - **Builder 类型公开**：`ButtonBuilder`、`PanelBuilder`、`JXTableBuilder` 等可用于声明变量或扩展，
   日常从 `SwingNext` 进入。
@@ -817,13 +848,14 @@ swingnext/
 
 ## 测试
 
-当前 214 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+当前 222 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
 JSwitch 状态/可访问性/Builder、JDescription 多列/跨列/分组、JLoading 配置与状态、
 JNotification 配置/关闭回调、JMessage 配置/关闭回调、JDrawer 方向/尺寸/关闭配置、
 JSteps 状态推导/边界/Builder、JTransfer 分发/移动/禁用项/按钮布局、
-JForm Bean 绑定/类型转换/校验回滚、JModal 通用外壳/关闭前阻断、日期时间选择器、
-音频播放器状态引擎/波形/紧凑布局、确认 Popover 同步/异步流程、SwingX 组件工厂、
-查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
+JPagination 页码/每页条数/JTable 行映射、JForm Bean 绑定/类型转换/校验回滚、
+JModal 通用外壳/关闭前阻断、日期时间选择器、音频播放器状态引擎/波形/紧凑布局、
+确认 Popover 同步/异步流程、SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、
+多选 ComboBox。
 
 ## 许可证
 

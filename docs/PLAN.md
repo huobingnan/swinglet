@@ -34,6 +34,8 @@
 >
 > 穿梭框规划见 [PLAN_TRANSFER.md](PLAN_TRANSFER.md)。
 >
+> 分页器规划见 [PLAN_PAGINATION.md](PLAN_PAGINATION.md)。
+>
 > 包结构约定见 [PACKAGE_STRUCTURE.md](PACKAGE_STRUCTURE.md)。
 
 ---

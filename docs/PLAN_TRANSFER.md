@@ -132,7 +132,7 @@ JTransfer<String> transfer = SwingNext.transfer(items)
 ./gradlew :swingnext-demo:transferDemo
 ```
 
-当前全量测试 **214 个全部通过**；`clean build` 通过。
+当前全量测试 **222 个全部通过**；`clean build` 通过。
 
 ---
 
