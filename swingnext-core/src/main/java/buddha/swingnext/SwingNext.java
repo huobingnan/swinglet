@@ -5,6 +5,7 @@ import buddha.swingnext.component.AudioTrack;
 import buddha.swingnext.builder.ButtonBuilder;
 import buddha.swingnext.builder.ConfirmPopoverBuilder;
 import buddha.swingnext.builder.DateTimePickerBuilder;
+import buddha.swingnext.builder.DescriptionBuilder;
 import buddha.swingnext.builder.JImageViewerBuilder;
 import buddha.swingnext.builder.LabelBuilder;
 import buddha.swingnext.builder.MultiSelectComboBoxBuilder;
@@ -74,6 +75,15 @@ public final class SwingNext {
      */
     public static ButtonBuilder button(String text) {
         return new ButtonBuilder(text);
+    }
+
+    /**
+     * 创建只读描述列表 Builder。
+     *
+     * @return 描述列表 Builder
+     */
+    public static DescriptionBuilder description() {
+        return new DescriptionBuilder();
     }
 
     /**

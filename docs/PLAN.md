@@ -18,6 +18,8 @@
 >
 > JSwitch 开关规划见 [PLAN_SWITCH.md](PLAN_SWITCH.md)。
 >
+> 只读描述列表规划见 [PLAN_DESCRIPTION.md](PLAN_DESCRIPTION.md)。
+>
 > 包结构约定见 [PACKAGE_STRUCTURE.md](PACKAGE_STRUCTURE.md)。
 
 ---

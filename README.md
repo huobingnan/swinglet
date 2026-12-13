@@ -21,6 +21,7 @@
 - `PasswordField`：reveal 按钮、Caps Lock 提示、自定义回显字符、前置/后置、正则校验。
 - `JDateTimePicker`：日期 / 日期时间 / 时间三种模式，年月可点击进入网格，支持秒、min/max 和今日高亮。
 - `JSwitch`：带图标和提示文字的开关，支持选中态图标、动画、键盘和禁用状态。
+- `JDescription`：只读描述列表，支持多列、跨列、分组、边框和自定义组件值。
 - `JConfirmPopover`：锚定确认弹层，支持箭头、危险操作、同步/异步确认和加载态。
 - SwingX 核心增强组件：`xTable` / `xTree` / `xList` / `xComboBox` / `xDatePicker` /
   `xMonthView` / `xBusyLabel` / `xHyperlink` / `xSearchField` / `xStatusBar` /
@@ -221,6 +222,35 @@ JSwitch notifications = SwingNext.switchButton("通知")
 - `.accent(Color)` 自定义开启态主色；禁用状态自动弱化。
 
 ![开关](docs/images/switch.png)
+
+### 描述列表
+
+```java
+import buddha.swingnext.SwingNext;
+import buddha.swingnext.component.JDescription;
+
+JDescription description = SwingNext.description()
+        .title("订单详情")
+        .extra(SwingNext.button("复制").ghost().build())
+        .columns(3)
+        .item("Product", "Cloud Database")
+        .item("Billing Mode", "Prepaid")
+        .item("Automatic Renewal", "YES")
+        .item("Order time", "2018-04-24 18:00:00")
+        .item("Usage Time", "2019-04-24 18:00:00", 2)
+        .item("Status", runningLabel, 3)
+        .section("Config Info")
+        .item("Region", "cn-hangzhou")
+        .build();
+```
+
+- 只读信息展示：多列、跨列、整行分组标题。
+- 默认 3 列、带边框、标签在上；可切换无边框和 `HORIZONTAL`（标签在左）。
+- 值支持字符串、`Icon` 或任意 Swing 组件，状态标签、徽章、按钮都可以直接放入。
+- 标题右侧可通过 `.extra(Component)` 放操作按钮。
+- 自动跟随 FlatLaf 亮暗主题。
+
+![描述列表](docs/images/description.png)
 
 ### 日期时间选择器
 
@@ -429,6 +459,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 # 开关
 ./gradlew :swingnext-demo:switchDemo
 
+# 描述列表
+./gradlew :swingnext-demo:descriptionDemo
+
 # 日期时间选择器
 ./gradlew :swingnext-demo:dateTimePicker
 
@@ -452,6 +485,7 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 ./gradlew :swingnext-demo:textFieldSnapshot
 ./gradlew :swingnext-demo:passwordFieldSnapshot
 ./gradlew :swingnext-demo:switchSnapshot
+./gradlew :swingnext-demo:descriptionSnapshot
 ./gradlew :swingnext-demo:dateTimePickerSnapshot
 
 # 日期弹出层截图（测试类路径）
@@ -503,8 +537,8 @@ swingnext/
 ## 设计要点
 
 - **单一工厂**：`SwingNext` 是唯一组件入口。标准组件用 `button` / `label` / `textField` /
-  `passwordField` / `switchButton` / `datePicker` / `dateTimePicker` / `timePicker` /
-  `audioPlayer` / `confirmPopover` / `panel` / `frame`；SwingX 组件用
+  `passwordField` / `switchButton` / `description` / `datePicker` / `dateTimePicker` /
+  `timePicker` / `audioPlayer` / `confirmPopover` / `panel` / `frame`；SwingX 组件用
   `xTable` / `xDatePicker` 等 `x` 前缀方法。
 - **Builder 类型公开**：`ButtonBuilder`、`PanelBuilder`、`JXTableBuilder` 等可用于声明变量或扩展，
   日常从 `SwingNext` 进入。
@@ -519,10 +553,10 @@ swingnext/
 
 ## 测试
 
-当前 155 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
-JSwitch 状态/可访问性/Builder、日期时间选择器、音频播放器状态引擎/波形/紧凑布局、
-确认 Popover 同步/异步流程、SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、
-多选 ComboBox。
+当前 162 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+JSwitch 状态/可访问性/Builder、JDescription 多列/跨列/分组、日期时间选择器、
+音频播放器状态引擎/波形/紧凑布局、确认 Popover 同步/异步流程、SwingX 组件工厂、
+查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
 
 ## 许可证
 
