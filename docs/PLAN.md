@@ -36,6 +36,8 @@
 >
 > 分页器规划见 [PLAN_PAGINATION.md](PLAN_PAGINATION.md)。
 >
+> 树选择器规划见 [PLAN_TREE_SELECT.md](PLAN_TREE_SELECT.md)。
+>
 > 包结构约定见 [PACKAGE_STRUCTURE.md](PACKAGE_STRUCTURE.md)。
 
 ---

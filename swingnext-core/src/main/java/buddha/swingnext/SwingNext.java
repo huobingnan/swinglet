@@ -19,6 +19,7 @@ import buddha.swingnext.builder.MultiSelectComboBoxBuilder;
 import buddha.swingnext.builder.StepsBuilder;
 import buddha.swingnext.builder.SwitchBuilder;
 import buddha.swingnext.builder.TransferBuilder;
+import buddha.swingnext.builder.TreeSelectBuilder;
 import buddha.swingnext.builder.TextFieldBuilder;
 import buddha.swingnext.builder.PanelBuilder;
 import buddha.swingnext.builder.PasswordFieldBuilder;
@@ -144,6 +145,28 @@ public final class SwingNext {
      */
     public static StepsBuilder steps() {
         return new StepsBuilder();
+    }
+
+    /**
+     * 创建树选择器 Builder。
+     *
+     * @param items 树节点
+     * @param <T>   值类型
+     * @return 树选择器 Builder
+     */
+    public static <T> TreeSelectBuilder<T> treeSelect(
+            java.util.Collection<buddha.swingnext.component.TreeSelectNode<T>> items) {
+        return new TreeSelectBuilder<>(items);
+    }
+
+    /**
+     * 创建空树选择器 Builder。
+     *
+     * @param <T> 值类型
+     * @return 树选择器 Builder
+     */
+    public static <T> TreeSelectBuilder<T> treeSelect() {
+        return new TreeSelectBuilder<>();
     }
 
     /**

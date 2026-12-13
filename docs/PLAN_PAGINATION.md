@@ -115,7 +115,7 @@ Builder：
 ./gradlew :swingnext-demo:paginationDemo
 ```
 
-当前全量测试 **222 个全部通过**；`clean build` 通过。
+当前全量测试 **227 个全部通过**；`clean build` 通过。
 
 ---
 

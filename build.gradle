@@ -99,6 +99,21 @@ project(':swingnext-demo') {
         systemProperty 'java.awt.headless', 'true'
     }
 
+    tasks.register('treeSelectDemo', JavaExec) {
+        group = 'application'
+        description = 'Run the JTreeSelect demo.'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.TreeSelectDemo'
+    }
+
+    tasks.register('treeSelectSnapshot', JavaExec) {
+        group = 'verification'
+        description = 'Render JTreeSelect fields to build/tree-select.png (headless).'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swingnext.demo.TreeSelectSnapshot'
+        systemProperty 'java.awt.headless', 'true'
+    }
+
     tasks.register('paginationDemo', JavaExec) {
         group = 'application'
         description = 'Run the JPagination + JTable demo.'

@@ -29,6 +29,7 @@
 - `JSteps`：水平/垂直步骤条，支持完成/进行中/等待/错误、自定义图标和点击切换。
 - `JTransfer`：左右穿梭框，支持搜索、全选、禁用项、目标 key 和自定义行内容。
 - `JPagination`：分页器，支持页码省略、每页条数、快速跳页，可直接绑定 JTable。
+- `JTreeSelect`：树选择器，支持搜索、多选、树形复选框、禁用节点和清空。
 - `JForm`：Bean 表单，负责字段绑定、类型转换、回填、提交校验与回滚。
 - `JModal`：通用模态窗口外壳，接收任意 JComponent，支持关闭前阻断回调。
 - `JConfirmPopover`：锚定确认弹层，支持箭头、危险操作、同步/异步确认和加载态。
@@ -556,6 +557,32 @@ JPagination pagination = SwingNext.pagination(paged)
 
 ![分页器](docs/images/pagination.png)
 
+### 树选择器
+
+```java
+JTreeSelect<String> treeSelect = SwingNext.treeSelect(List.of(
+                TreeSelectNode.of("design", "设计")
+                        .child(TreeSelectNode.of("ui", "UI 设计"))
+                        .child(TreeSelectNode.of("ux", "UX 设计")),
+                TreeSelectNode.of("dev", "研发")
+                        .child(TreeSelectNode.of("frontend", "前端"))))
+        .values(List.of("ui", "frontend"))
+        .multiple(true)
+        .checkable(true)
+        .showSearch(true)
+        .onChange((values, labels) -> { })
+        .build();
+```
+
+- 点击输入框打开下拉树，支持搜索过滤和路径自动展开。
+- 支持单选、多选和树形复选框；`checkable(true)` 隐式开启多选。
+- 复选框父节点级联选中后代；禁用节点不可选。
+- 多选值以 chip 标签展示，支持清空。
+- 下拉使用 owner 绑定的 `JWindow`，点击外部失焦关闭。
+- 支持键盘打开/关闭，焦点边框使用主题蓝。
+
+![树选择器](docs/images/tree-select.png)
+
 ### Bean 表单
 
 ```java
@@ -728,6 +755,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 # 分页器
 ./gradlew :swingnext-demo:paginationDemo
 
+# 树选择器
+./gradlew :swingnext-demo:treeSelectDemo
+
 # Bean 编辑模态框
 ./gradlew :swingnext-demo:modalDemo
 
@@ -775,6 +805,9 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 # 分页器截图
 ./gradlew :swingnext-demo:paginationSnapshot
 
+# 树选择器截图
+./gradlew :swingnext-demo:treeSelectSnapshot
+
 # Modal 截图
 ./gradlew :swingnext-demo:modalSnapshot
 ./gradlew :swingnext-demo:multiSelectComboBoxSnapshot
@@ -812,6 +845,7 @@ swingnext/
     ├── PLAN_STEPS.md               步骤条规划与实现
     ├── PLAN_TRANSFER.md            穿梭框规划与实现
     ├── PLAN_PAGINATION.md          分页器规划与实现
+    ├── PLAN_TREE_SELECT.md         树选择器规划与实现
     └── PLAN_MODAL.md               JForm + JModal 规划与实现
 ```
 
@@ -832,8 +866,8 @@ swingnext/
 - **单一工厂**：`SwingNext` 是唯一组件入口。标准组件用 `button` / `label` / `textField` /
   `passwordField` / `switchButton` / `description` / `datePicker` / `dateTimePicker` /
   `timePicker` / `audioPlayer` / `confirmPopover` / `loading` / `notification` /
-  `message` / `drawer` / `steps` / `transfer` / `pagination` / `form` / `modal` /
-  `panel` / `frame`；SwingX 组件用
+  `message` / `drawer` / `steps` / `transfer` / `pagination` / `treeSelect` /
+  `form` / `modal` / `panel` / `frame`；SwingX 组件用
   `xTable` / `xDatePicker` 等 `x` 前缀方法。
 - **Builder 类型公开**：`ButtonBuilder`、`PanelBuilder`、`JXTableBuilder` 等可用于声明变量或扩展，
   日常从 `SwingNext` 进入。
@@ -848,14 +882,14 @@ swingnext/
 
 ## 测试
 
-当前 222 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+当前 227 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
 JSwitch 状态/可访问性/Builder、JDescription 多列/跨列/分组、JLoading 配置与状态、
 JNotification 配置/关闭回调、JMessage 配置/关闭回调、JDrawer 方向/尺寸/关闭配置、
 JSteps 状态推导/边界/Builder、JTransfer 分发/移动/禁用项/按钮布局、
-JPagination 页码/每页条数/JTable 行映射、JForm Bean 绑定/类型转换/校验回滚、
-JModal 通用外壳/关闭前阻断、日期时间选择器、音频播放器状态引擎/波形/紧凑布局、
-确认 Popover 同步/异步流程、SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、
-多选 ComboBox。
+JPagination 页码/每页条数/JTable 行映射、JTreeSelect 值/标签/多选校验、
+JForm Bean 绑定/类型转换/校验回滚、JModal 通用外壳/关闭前阻断、日期时间选择器、
+音频播放器状态引擎/波形/紧凑布局、确认 Popover 同步/异步流程、SwingX 组件工厂、
+查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
 
 ## 许可证
 
