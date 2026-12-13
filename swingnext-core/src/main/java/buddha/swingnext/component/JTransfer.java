@@ -86,15 +86,15 @@ public final class JTransfer<T> extends JPanel {
     }
 
     private JPanel centerPanel() {
-        JPanel center = new JPanel(new MigLayout("insets 0, fill", "[36!]",
-                "push[]8[]push"));
+        JPanel center = new JPanel(new MigLayout("insets 0, fill, wrap 1", "[36!]",
+                "push[]10[]push"));
         center.setOpaque(false);
         styleMoveButton(toTarget, "移到右侧");
         styleMoveButton(toSource, "移到左侧");
         toTarget.addActionListener(event -> moveSelectedToTarget());
         toSource.addActionListener(event -> moveSelectedToSource());
-        center.add(toTarget, "h 32!");
-        center.add(toSource, "h 32!");
+        center.add(toTarget, "w 32!, h 32!, alignx center");
+        center.add(toSource, "w 32!, h 32!, alignx center");
         return center;
     }
 

@@ -817,12 +817,13 @@ swingnext/
 
 ## 测试
 
-当前 186 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+当前 214 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
 JSwitch 状态/可访问性/Builder、JDescription 多列/跨列/分组、JLoading 配置与状态、
+JNotification 配置/关闭回调、JMessage 配置/关闭回调、JDrawer 方向/尺寸/关闭配置、
+JSteps 状态推导/边界/Builder、JTransfer 分发/移动/禁用项/按钮布局、
 JForm Bean 绑定/类型转换/校验回滚、JModal 通用外壳/关闭前阻断、日期时间选择器、
-音频播放器状态引擎/波形/紧凑布局、
-确认 Popover 同步/异步流程、SwingX 组件工厂、查看器变换与文件加载、事件面板生命周期、
-多选 ComboBox。
+音频播放器状态引擎/波形/紧凑布局、确认 Popover 同步/异步流程、SwingX 组件工厂、
+查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
 
 ## 许可证
 

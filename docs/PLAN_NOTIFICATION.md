@@ -111,7 +111,7 @@ SwingNext.notification("同步失败")
 ./gradlew :swingnext-demo:notificationDemo
 ```
 
-当前全量测试 **213 个全部通过**；`clean build` 通过。
+当前全量测试 **214 个全部通过**；`clean build` 通过。
 
 ---
 

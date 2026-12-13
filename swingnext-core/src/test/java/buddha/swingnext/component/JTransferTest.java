@@ -2,6 +2,10 @@ package buddha.swingnext.component;
 
 import org.junit.jupiter.api.Test;
 
+import javax.swing.JButton;
+import java.awt.Component;
+import java.awt.Container;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -59,6 +63,23 @@ class JTransferTest {
     }
 
     @Test
+    void moveButtonsAreStackedVertically() {
+        JTransfer<String> transfer = new JTransfer<>();
+        transfer.setItems(List.of(
+                TransferItem.of("a", "A"),
+                TransferItem.of("b", "B")));
+        transfer.setSize(800, 400);
+        layoutRecursively(transfer);
+
+        List<JButton> arrows = new ArrayList<>();
+        collectArrowButtons(transfer, arrows);
+
+        assertEquals(2, arrows.size());
+        assertEquals(arrows.get(0).getX(), arrows.get(1).getX());
+        assertTrue(arrows.get(0).getY() < arrows.get(1).getY());
+    }
+
+    @Test
     void duplicatesAreIgnored() {
         JTransfer<String> transfer = new JTransfer<>();
         transfer.setItems(List.of(
@@ -68,5 +89,26 @@ class JTransferTest {
 
         assertEquals(2, transfer.getSourceItems().size());
         assertEquals("A", transfer.getSourceItems().get(0).getTitle());
+    }
+
+    private static void layoutRecursively(Component component) {
+        component.doLayout();
+        if (component instanceof Container container) {
+            for (Component child : container.getComponents()) {
+                layoutRecursively(child);
+            }
+        }
+    }
+
+    private static void collectArrowButtons(Component component, List<JButton> target) {
+        if (component instanceof JButton button
+                && ("›".equals(button.getText()) || "‹".equals(button.getText()))) {
+            target.add(button);
+        }
+        if (component instanceof Container container) {
+            for (Component child : container.getComponents()) {
+                collectArrowButtons(child, target);
+            }
+        }
     }
 }
