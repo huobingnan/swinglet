@@ -9,6 +9,7 @@
 - **图片查看器**：内置 `JImageViewer`，支持缩放、拖动、旋转、目录导航、缩略图、全屏、幻灯片。
 - **事件总线**：`JEventPanel` 在挂载/卸载时自动注册/反注册 EventBus，跨组件通信不再手工管理订阅。
 - **多选组件**：`JMultiSelectComboBox` 支持搜索、复选框、全选/反选/清空、禁用项和摘要展示。
+- **下拉菜单**：`JDropdown` 支持点击/悬停/右键触发、12 种位置、子菜单、禁用项和自定义弹层。
 
 ![JImageViewer](docs/images/jimageviewer.png)
 
@@ -33,6 +34,7 @@
 - `JForm`：Bean 表单，负责字段绑定、类型转换、回填、提交校验与回滚。
 - `JModal`：通用模态窗口外壳，接收任意 JComponent，支持关闭前阻断回调。
 - `JConfirmPopover`：锚定确认弹层，支持箭头、危险操作、同步/异步确认和加载态。
+- `JDropdown`：锚定菜单，支持多种触发方式、自动避让屏幕边缘、子菜单、分隔线和危险项。
 - SwingX 核心增强组件：`xTable` / `xTree` / `xList` / `xComboBox` / `xDatePicker` /
   `xMonthView` / `xBusyLabel` / `xHyperlink` / `xSearchField` / `xStatusBar` /
   `xTaskPane` / `xTaskPaneContainer` / `xCollapsiblePane` / `xTitledPanel` / `xHeader`。
@@ -354,6 +356,29 @@ JAudioPlayer compact = Swinglet.audioPlayer(new File("music/midnight-city.wav"))
 - 播放列表、自动折叠、加载动画、时间气泡、流式引擎在 P1。
 
 ![音频播放器](docs/images/audioplayer.png)
+
+### Dropdown
+
+```java
+import buddha.swinglet.Swinglet;
+import buddha.swinglet.component.DropdownItem;
+import buddha.swinglet.component.DropdownTrigger;
+import buddha.swinglet.component.JDropdown;
+
+JDropdown dropdown = Swinglet.dropdown()
+        .trigger(Swinglet.button("更多操作").build())
+        .triggerMode(DropdownTrigger.CLICK)
+        .item("edit", "编辑", () -> editRecord())
+        .divider()
+        .item(DropdownItem.of("delete", "删除").danger()
+                .onClick(() -> deleteRecord()))
+        .build();
+```
+
+- 默认悬停打开，也可设置点击、右键或多个触发方式。
+- 支持上下左右 12 种位置，并可自动避开屏幕边缘。
+- `DropdownItem` 支持图标、禁用态、危险操作、分隔线和级联子菜单；也可用 `popupContent(...)` 自定义弹层。
+- 可通过 `setOpen` / `onOpenChange` 控制和监听开关，通过 `onSelect` 获取选中的菜单项。
 
 ### 确认 Popover
 
@@ -763,6 +788,9 @@ JMultiSelectComboBox<User> combo = Swinglet.multiSelectComboBox(users)
 
 # 多选 ComboBox
 ./gradlew :swinglet-demo:multiSelectComboBox
+
+# Dropdown 下拉菜单
+./gradlew :swinglet-demo:dropdownDemo
 ```
 
 无头生成截图：
@@ -811,6 +839,9 @@ JMultiSelectComboBox<User> combo = Swinglet.multiSelectComboBox(users)
 # Modal 截图
 ./gradlew :swinglet-demo:modalSnapshot
 ./gradlew :swinglet-demo:multiSelectComboBoxSnapshot
+
+# Dropdown 截图
+./gradlew :swinglet-demo:dropdownSnapshot
 ```
 
 截图输出在 `swinglet-demo/build/`。
@@ -865,7 +896,7 @@ swinglet/
 
 - **单一工厂**：`Swinglet` 是唯一组件入口。标准组件用 `button` / `label` / `textField` /
   `passwordField` / `switchButton` / `description` / `datePicker` / `dateTimePicker` /
-  `timePicker` / `audioPlayer` / `confirmPopover` / `loading` / `notification` /
+  `timePicker` / `audioPlayer` / `dropdown` / `confirmPopover` / `loading` / `notification` /
   `message` / `drawer` / `steps` / `transfer` / `pagination` / `treeSelect` /
   `form` / `modal` / `panel` / `frame`；SwingX 组件用
   `xTable` / `xDatePicker` 等 `x` 前缀方法。

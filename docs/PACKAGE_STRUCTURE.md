@@ -37,6 +37,7 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── ConfirmPopoverBuilder.java
 │   ├── DescriptionBuilder.java
 │   ├── DrawerBuilder.java
+│   ├── DropdownBuilder.java
 │   ├── FormBuilder.java
 │   ├── MessageBuilder.java
 │   ├── ModalBuilder.java
@@ -71,6 +72,11 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── JAudioPlayer.java
 │   ├── JDateTimePicker.java
 │   ├── JConfirmPopover.java
+│   ├── JDropdown.java
+│   ├── DropdownItem.java
+│   ├── DropdownPlacement.java
+│   ├── DropdownTrigger.java
+│   ├── DropdownOpenSource.java
 │   ├── JDescription.java
 │   ├── JDescriptionItem.java
 │   ├── DescriptionLayout.java
@@ -162,11 +168,11 @@ Swinglet (root)
 
 | 类型 | 归属 | 例子 |
 | :--- | :--- | :--- |
-| 自定义组件（`J` 前缀） | `component` | `JEventPanel`、`JImageViewer`、`JMultiSelectComboBox` |
+| 自定义组件（`J` 前缀） | `component` | `JEventPanel`、`JImageViewer`、`JMultiSelectComboBox`、`JDropdown` |
 | 组件私有辅助类 | `component` | `ImageCanvas`、`MultiSelectPopup`、`MultiSelectModel`、`CheckListRenderer` |
 | Builder（`XxxBuilder`） | `builder` | `ButtonBuilder`、`JXTableBuilder`、`JImageViewerBuilder` |
 | 构建期枚举/样式 | `builder` | `ButtonVariant`、`ButtonStyles`、`SwingXStyles` |
-| 统一工厂方法 | 根包 `Swinglet` | `Swinglet.multiSelectComboBox(...)` |
+| 统一工厂方法 | 根包 `Swinglet` | `Swinglet.multiSelectComboBox(...)`、`Swinglet.dropdown(...)` |
 | 事件/EDT 基础设施 | `event` / `util` | `Events`、`Edt` |
 
 > 判断规则：运行时组件及其私有依赖放 `component`；只在构建阶段使用的 Builder、变体、样式放 `builder`。

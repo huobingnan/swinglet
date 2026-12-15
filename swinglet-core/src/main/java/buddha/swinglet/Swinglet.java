@@ -8,6 +8,7 @@ import buddha.swinglet.builder.ConfirmPopoverBuilder;
 import buddha.swinglet.builder.DateTimePickerBuilder;
 import buddha.swinglet.builder.DescriptionBuilder;
 import buddha.swinglet.builder.DrawerBuilder;
+import buddha.swinglet.builder.DropdownBuilder;
 import buddha.swinglet.builder.JImageViewerBuilder;
 import buddha.swinglet.builder.LabelBuilder;
 import buddha.swinglet.builder.FormBuilder;
@@ -424,6 +425,25 @@ public final class Swinglet {
      */
     public static ConfirmPopoverBuilder confirmPopover(String title, String message) {
         return new ConfirmPopoverBuilder().title(title).message(message);
+    }
+
+    /**
+     * 创建 Dropdown Builder。
+     *
+     * @return Dropdown Builder
+     */
+    public static DropdownBuilder dropdown() {
+        return new DropdownBuilder();
+    }
+
+    /**
+     * 创建绑定到指定触发组件的 Dropdown Builder。
+     *
+     * @param trigger 触发组件
+     * @return Dropdown Builder
+     */
+    public static DropdownBuilder dropdown(java.awt.Component trigger) {
+        return dropdown().trigger(trigger);
     }
 
     /**

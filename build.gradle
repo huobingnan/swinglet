@@ -339,6 +339,21 @@ project(':swinglet-demo') {
         mainClass = 'buddha.swinglet.demo.MultiSelectComboBoxDemo'
     }
 
+    tasks.register('dropdownDemo', JavaExec) {
+        group = 'application'
+        description = 'Run the JDropdown demo.'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swinglet.demo.DropdownDemo'
+    }
+
+    tasks.register('dropdownSnapshot', JavaExec) {
+        group = 'verification'
+        description = 'Render the JDropdown demo to build/dropdown.png (headless).'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swinglet.demo.DropdownSnapshot'
+        systemProperty 'java.awt.headless', 'true'
+    }
+
     tasks.register('eventBus', JavaExec) {
         group = 'application'
         description = 'Run the EventBus / JEventPanel demo.'
