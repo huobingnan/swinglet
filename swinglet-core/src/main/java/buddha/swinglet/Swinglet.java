@@ -11,6 +11,7 @@ import buddha.swinglet.builder.DrawerBuilder;
 import buddha.swinglet.builder.DropdownBuilder;
 import buddha.swinglet.builder.JImageViewerBuilder;
 import buddha.swinglet.builder.LabelBuilder;
+import buddha.swinglet.builder.LogViewBuilder;
 import buddha.swinglet.builder.FormBuilder;
 import buddha.swinglet.builder.MessageBuilder;
 import buddha.swinglet.builder.ModalBuilder;
@@ -444,6 +445,15 @@ public final class Swinglet {
      */
     public static DropdownBuilder dropdown(java.awt.Component trigger) {
         return dropdown().trigger(trigger);
+    }
+
+    /**
+     * 创建只读日志展示组件 Builder。
+     *
+     * @return 日志组件 Builder
+     */
+    public static LogViewBuilder logView() {
+        return new LogViewBuilder();
     }
 
     /**

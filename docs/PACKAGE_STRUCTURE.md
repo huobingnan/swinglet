@@ -66,7 +66,8 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── JXTreeBuilder.java
 │   ├── SwingXStyles.java           SwingX 构建期样式
 │   ├── JImageViewerBuilder.java
-│   └── MultiSelectComboBoxBuilder.java
+│   ├── MultiSelectComboBoxBuilder.java
+│   └── LogViewBuilder.java
 ├── component/
 │   ├── JEventPanel.java
 │   ├── JAudioPlayer.java
@@ -77,6 +78,13 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── DropdownPlacement.java
 │   ├── DropdownTrigger.java
 │   ├── DropdownOpenSource.java
+│   ├── JLogView.java
+│   ├── LogLevel.java
+│   ├── LogSink.java
+│   ├── ProcessLogPump.java         ProcessBuilder 输出适配（独立于 JLogView）
+│   ├── AnsiStyle.java             包内 ANSI 样式快照
+│   ├── AnsiTextParser.java        包内流式终端文本解析
+│   ├── LogPalette.java            包内等级/ANSI 调色板
 │   ├── JDescription.java
 │   ├── JDescriptionItem.java
 │   ├── DescriptionLayout.java
@@ -216,6 +224,11 @@ swinglet-core/src/test/java/buddha/swinglet/
     ├── FormFieldTest.java
     ├── JNotificationTest.java
     ├── JSwitchTest.java
+    ├── AnsiTextParserTest.java
+    ├── JLogViewTest.java
+    ├── LogViewBuilderTest.java
+    ├── ProcessLogPumpTest.java
+    ├── ProcessLogPumpTestMain.java
     ├── ConfirmPopoverSnapshot.java
     ├── DateTimeFormatsTest.java
     ├── CalendarPanelTest.java

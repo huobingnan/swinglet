@@ -10,6 +10,7 @@
 - **事件总线**：`JEventPanel` 在挂载/卸载时自动注册/反注册 EventBus，跨组件通信不再手工管理订阅。
 - **多选组件**：`JMultiSelectComboBox` 支持搜索、复选框、全选/反选/清空、禁用项和摘要展示。
 - **下拉菜单**：`JDropdown` 支持点击/悬停/右键触发、12 种位置、子菜单、禁用项和自定义弹层。
+- **日志视图**：`JLogView` 只读展示流式日志，支持 ANSI 颜色、等级着色、自动跟随和有界缓冲。
 
 ![JImageViewer](docs/images/jimageviewer.png)
 
@@ -35,6 +36,8 @@
 - `JModal`：通用模态窗口外壳，接收任意 JComponent，支持关闭前阻断回调。
 - `JConfirmPopover`：锚定确认弹层，支持箭头、危险操作、同步/异步确认和加载态。
 - `JDropdown`：锚定菜单，支持多种触发方式、自动避让屏幕边缘、子菜单、分隔线和危险项。
+- `JLogView`：只读流式日志视图，支持任意线程追加、ANSI SGR、回车进度覆写、最大行数裁剪、
+  自动跟随与暂停提示；`ProcessLogPump` 独立适配 `ProcessBuilder` 的 stdout / stderr。
 - SwingX 核心增强组件：`xTable` / `xTree` / `xList` / `xComboBox` / `xDatePicker` /
   `xMonthView` / `xBusyLabel` / `xHyperlink` / `xSearchField` / `xStatusBar` /
   `xTaskPane` / `xTaskPaneContainer` / `xCollapsiblePane` / `xTitledPanel` / `xHeader`。
@@ -379,6 +382,39 @@ JDropdown dropdown = Swinglet.dropdown()
 - 支持上下左右 12 种位置，并可自动避开屏幕边缘。
 - `DropdownItem` 支持图标、禁用态、危险操作、分隔线和级联子菜单；也可用 `popupContent(...)` 自定义弹层。
 - 可通过 `setOpen` / `onOpenChange` 控制和监听开关，通过 `onSelect` 获取选中的菜单项。
+
+### 日志视图
+
+```java
+import buddha.swinglet.Swinglet;
+import buddha.swinglet.component.JLogView;
+import buddha.swinglet.component.LogLevel;
+import buddha.swinglet.component.ProcessLogPump;
+
+import java.util.concurrent.CompletableFuture;
+
+JLogView log = Swinglet.logView()
+        .maxLines(5000)
+        .wrap(true)
+        .build();
+log.appendLine("服务启动", LogLevel.INFO);
+log.append("\u001B[1;33m警告内容\u001B[0m\n", LogLevel.WARN);
+
+Process process = new ProcessBuilder("git", "status").start();
+ProcessLogPump pump = ProcessLogPump.attach(process, log);
+CompletableFuture.allOf(pump.completion(), process.onExit())
+        .thenRun(() -> Swinglet.onEdt(() ->
+                log.appendLine("进程已退出，退出码 " + process.exitValue(), LogLevel.INFO)));
+```
+
+- 只读但可选择复制，支持从任意线程追加文本、ANSI SGR 颜色、等级着色、回车进度覆写和换行开关。
+- 只保留最近 `maxLines` 行；默认跟随最新日志，向上滚动后暂停并显示“回到底部”。
+- `JLogView` 不依赖进程或日志框架；`ProcessLogPump` 是独立的 `ProcessBuilder` 适配器，
+  标准输出以 INFO、错误输出以 ERROR 转发，不负责启动或销毁进程。
+- 可用 `ProcessLogPump.attach(process, log, charset)` 指定字符集；需要严格合并流顺序时，
+  可使用 `ProcessBuilder.redirectErrorStream(true)`。
+
+![日志视图](docs/images/logview.png)
 
 ### 确认 Popover
 
@@ -791,6 +827,9 @@ JMultiSelectComboBox<User> combo = Swinglet.multiSelectComboBox(users)
 
 # Dropdown 下拉菜单
 ./gradlew :swinglet-demo:dropdownDemo
+
+# 日志视图 + ProcessBuilder 子进程
+./gradlew :swinglet-demo:logViewDemo
 ```
 
 无头生成截图：
@@ -842,6 +881,9 @@ JMultiSelectComboBox<User> combo = Swinglet.multiSelectComboBox(users)
 
 # Dropdown 截图
 ./gradlew :swinglet-demo:dropdownSnapshot
+
+# 日志视图截图
+./gradlew :swinglet-demo:logViewSnapshot
 ```
 
 截图输出在 `swinglet-demo/build/`。

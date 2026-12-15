@@ -354,6 +354,21 @@ project(':swinglet-demo') {
         systemProperty 'java.awt.headless', 'true'
     }
 
+    tasks.register('logViewDemo', JavaExec) {
+        group = 'application'
+        description = 'Run the JLogView / ProcessBuilder demo.'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swinglet.demo.LogViewDemo'
+    }
+
+    tasks.register('logViewSnapshot', JavaExec) {
+        group = 'verification'
+        description = 'Render the JLogView demo to build/logview.png (headless).'
+        classpath = sourceSets.main.runtimeClasspath
+        mainClass = 'buddha.swinglet.demo.LogViewSnapshot'
+        systemProperty 'java.awt.headless', 'true'
+    }
+
     tasks.register('eventBus', JavaExec) {
         group = 'application'
         description = 'Run the EventBus / JEventPanel demo.'
