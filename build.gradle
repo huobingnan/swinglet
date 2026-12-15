@@ -1,6 +1,6 @@
 allprojects {
     group = 'buddha'
-    version = rootProject.properties['swingnext.version']
+    version = rootProject.properties['swinglet.version']
 
     repositories {
         mavenCentral()
@@ -27,15 +27,15 @@ subprojects {
     }
 }
 
-project(':swingnext-core') {
-    version = rootProject.properties['swingnext-core.version']
+project(':swinglet-core') {
+    version = rootProject.properties['swinglet-core.version']
 
-    def flatlafVersion = rootProject.properties['swingnext-core.flatlaf.version']
-    def flatlafExtrasVersion = rootProject.properties['swingnext-core.flatlaf-extras.version']
-    def miglayoutVersion = rootProject.properties['swingnext-core.miglayout.version']
-    def modalDialogVersion = rootProject.properties['swingnext-core.modal-dialog.version']
-    def swingxVersion = rootProject.properties["swingnext-core.swingx.version"]
-    def eventbusVersion = rootProject.properties["swingnext-core.eventbus.version"]
+    def flatlafVersion = rootProject.properties['swinglet-core.flatlaf.version']
+    def flatlafExtrasVersion = rootProject.properties['swinglet-core.flatlaf-extras.version']
+    def miglayoutVersion = rootProject.properties['swinglet-core.miglayout.version']
+    def modalDialogVersion = rootProject.properties['swinglet-core.modal-dialog.version']
+    def swingxVersion = rootProject.properties["swinglet-core.swingx.version"]
+    def eventbusVersion = rootProject.properties["swinglet-core.eventbus.version"]
     dependencies {
         api "com.formdev:flatlaf:$flatlafVersion"
         api "com.formdev:flatlaf-extras:$flatlafExtrasVersion"
@@ -53,7 +53,7 @@ project(':swingnext-core') {
         group = 'verification'
         description = 'Render confirm popovers to build/*.png (headless, test classpath).'
         classpath = sourceSets.test.runtimeClasspath
-        mainClass = 'buddha.swingnext.component.ConfirmPopoverSnapshot'
+        mainClass = 'buddha.swinglet.component.ConfirmPopoverSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -61,41 +61,41 @@ project(':swingnext-core') {
         group = 'verification'
         description = 'Render date/time picker popups to build/*.png (headless, test classpath).'
         classpath = sourceSets.test.runtimeClasspath
-        mainClass = 'buddha.swingnext.component.DateTimePickerPopupSnapshot'
+        mainClass = 'buddha.swinglet.component.DateTimePickerPopupSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 }
 
-project(':swingnext-demo') {
+project(':swinglet-demo') {
     apply plugin: 'application'
 
     dependencies {
-        implementation project(':swingnext-core')
+        implementation project(':swinglet-core')
     }
 
     application {
-        mainClass = 'buddha.swingnext.demo.DemoApp'
+        mainClass = 'buddha.swinglet.demo.DemoApp'
     }
 
     tasks.register('imageViewer', JavaExec) {
         group = 'application'
         description = 'Run the JImageViewer demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.JImageViewerDemo'
+        mainClass = 'buddha.swinglet.demo.JImageViewerDemo'
     }
 
     tasks.register('textField', JavaExec) {
         group = 'application'
         description = 'Run the enhanced JTextField demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.TextFieldDemo'
+        mainClass = 'buddha.swinglet.demo.TextFieldDemo'
     }
 
     tasks.register('textFieldSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render the enhanced JTextField demo to build/textfield.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.TextFieldSnapshot'
+        mainClass = 'buddha.swinglet.demo.TextFieldSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -103,14 +103,14 @@ project(':swingnext-demo') {
         group = 'application'
         description = 'Run the JTreeSelect demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.TreeSelectDemo'
+        mainClass = 'buddha.swinglet.demo.TreeSelectDemo'
     }
 
     tasks.register('treeSelectSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render JTreeSelect fields to build/tree-select.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.TreeSelectSnapshot'
+        mainClass = 'buddha.swinglet.demo.TreeSelectSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -118,14 +118,14 @@ project(':swingnext-demo') {
         group = 'application'
         description = 'Run the JPagination + JTable demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.PaginationDemo'
+        mainClass = 'buddha.swinglet.demo.PaginationDemo'
     }
 
     tasks.register('paginationSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render JTable + JPagination to build/pagination.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.PaginationSnapshot'
+        mainClass = 'buddha.swinglet.demo.PaginationSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -133,14 +133,14 @@ project(':swingnext-demo') {
         group = 'application'
         description = 'Run the JTransfer demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.TransferDemo'
+        mainClass = 'buddha.swinglet.demo.TransferDemo'
     }
 
     tasks.register('transferSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render JTransfer to build/transfer.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.TransferSnapshot'
+        mainClass = 'buddha.swinglet.demo.TransferSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -148,14 +148,14 @@ project(':swingnext-demo') {
         group = 'application'
         description = 'Run the JSteps demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.StepsDemo'
+        mainClass = 'buddha.swinglet.demo.StepsDemo'
     }
 
     tasks.register('stepsSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render JSteps to build/steps.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.StepsSnapshot'
+        mainClass = 'buddha.swinglet.demo.StepsSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -163,14 +163,14 @@ project(':swingnext-demo') {
         group = 'application'
         description = 'Run the JMessage demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.MessageDemo'
+        mainClass = 'buddha.swinglet.demo.MessageDemo'
     }
 
     tasks.register('messageSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render JMessage cards to build/message.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.MessageSnapshot'
+        mainClass = 'buddha.swinglet.demo.MessageSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -178,14 +178,14 @@ project(':swingnext-demo') {
         group = 'application'
         description = 'Run the JDrawer demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.DrawerDemo'
+        mainClass = 'buddha.swinglet.demo.DrawerDemo'
     }
 
     tasks.register('drawerSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render the JDrawer to build/drawer.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.DrawerSnapshot'
+        mainClass = 'buddha.swinglet.demo.DrawerSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -193,14 +193,14 @@ project(':swingnext-demo') {
         group = 'application'
         description = 'Run the JNotification demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.NotificationDemo'
+        mainClass = 'buddha.swinglet.demo.NotificationDemo'
     }
 
     tasks.register('notificationSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render JNotification cards to build/notification.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.NotificationSnapshot'
+        mainClass = 'buddha.swinglet.demo.NotificationSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -208,14 +208,14 @@ project(':swingnext-demo') {
         group = 'application'
         description = 'Run the JModal demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.ModalDemo'
+        mainClass = 'buddha.swinglet.demo.ModalDemo'
     }
 
     tasks.register('modalSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render the JModal form to build/modal.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.ModalSnapshot'
+        mainClass = 'buddha.swinglet.demo.ModalSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -223,14 +223,14 @@ project(':swingnext-demo') {
         group = 'application'
         description = 'Run the JLoading demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.LoadingDemo'
+        mainClass = 'buddha.swinglet.demo.LoadingDemo'
     }
 
     tasks.register('loadingSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render the JLoading overlay to build/loading.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.LoadingSnapshot'
+        mainClass = 'buddha.swinglet.demo.LoadingSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -238,14 +238,14 @@ project(':swingnext-demo') {
         group = 'application'
         description = 'Run the JDescription demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.DescriptionDemo'
+        mainClass = 'buddha.swinglet.demo.DescriptionDemo'
     }
 
     tasks.register('descriptionSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render the JDescription demo to build/description.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.DescriptionSnapshot'
+        mainClass = 'buddha.swinglet.demo.DescriptionSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -253,14 +253,14 @@ project(':swingnext-demo') {
         group = 'application'
         description = 'Run the JSwitch demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.SwitchDemo'
+        mainClass = 'buddha.swinglet.demo.SwitchDemo'
     }
 
     tasks.register('switchSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render the JSwitch demo to build/switch.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.SwitchSnapshot'
+        mainClass = 'buddha.swinglet.demo.SwitchSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -268,21 +268,21 @@ project(':swingnext-demo') {
         group = 'application'
         description = 'Run the confirm popover demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.ConfirmPopoverDemo'
+        mainClass = 'buddha.swinglet.demo.ConfirmPopoverDemo'
     }
 
     tasks.register('dateTimePicker', JavaExec) {
         group = 'application'
         description = 'Run the date/time picker demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.DateTimePickerDemo'
+        mainClass = 'buddha.swinglet.demo.DateTimePickerDemo'
     }
 
     tasks.register('dateTimePickerSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render the date/time picker demo to build/datetimepicker.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.DateTimePickerSnapshot'
+        mainClass = 'buddha.swinglet.demo.DateTimePickerSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -290,14 +290,14 @@ project(':swingnext-demo') {
         group = 'application'
         description = 'Run the JAudioPlayer demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.AudioPlayerDemo'
+        mainClass = 'buddha.swinglet.demo.AudioPlayerDemo'
     }
 
     tasks.register('audioPlayerSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render the audio player to build/audioplayer.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.AudioPlayerSnapshot'
+        mainClass = 'buddha.swinglet.demo.AudioPlayerSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -305,14 +305,14 @@ project(':swingnext-demo') {
         group = 'application'
         description = 'Run the enhanced JPasswordField demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.PasswordFieldDemo'
+        mainClass = 'buddha.swinglet.demo.PasswordFieldDemo'
     }
 
     tasks.register('passwordFieldSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render the enhanced JPasswordField demo to build/passwordfield.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.PasswordFieldSnapshot'
+        mainClass = 'buddha.swinglet.demo.PasswordFieldSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -320,7 +320,7 @@ project(':swingnext-demo') {
         group = 'verification'
         description = 'Render the EventBus demo to build/eventbus.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.EventBusSnapshot'
+        mainClass = 'buddha.swinglet.demo.EventBusSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -328,7 +328,7 @@ project(':swingnext-demo') {
         group = 'verification'
         description = 'Render the multi-select field to build/multiselect-field.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.MultiSelectComboBoxSnapshot'
+        mainClass = 'buddha.swinglet.demo.MultiSelectComboBoxSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -336,28 +336,28 @@ project(':swingnext-demo') {
         group = 'application'
         description = 'Run the JMultiSelectComboBox demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.MultiSelectComboBoxDemo'
+        mainClass = 'buddha.swinglet.demo.MultiSelectComboBoxDemo'
     }
 
     tasks.register('eventBus', JavaExec) {
         group = 'application'
         description = 'Run the EventBus / JEventPanel demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.EventBusDemo'
+        mainClass = 'buddha.swinglet.demo.EventBusDemo'
     }
 
     tasks.register('swingxGallery', JavaExec) {
         group = 'application'
         description = 'Run the SwingX gallery demo.'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.SwingXGalleryDemo'
+        mainClass = 'buddha.swinglet.demo.SwingXGalleryDemo'
     }
 
     tasks.register('imageViewerSnapshot', JavaExec) {
         group = 'verification'
         description = 'Render the JImageViewer demo to build/jimageviewer.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.JImageViewerSnapshot'
+        mainClass = 'buddha.swinglet.demo.JImageViewerSnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -365,7 +365,7 @@ project(':swingnext-demo') {
         group = 'verification'
         description = 'Render the SwingX gallery to build/swingx-gallery.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.SwingXGallerySnapshot'
+        mainClass = 'buddha.swinglet.demo.SwingXGallerySnapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 
@@ -373,7 +373,7 @@ project(':swingnext-demo') {
         group = 'verification'
         description = 'Render the demo content to build/m0-demo.png (headless).'
         classpath = sourceSets.main.runtimeClasspath
-        mainClass = 'buddha.swingnext.demo.Snapshot'
+        mainClass = 'buddha.swinglet.demo.Snapshot'
         systemProperty 'java.awt.headless', 'true'
     }
 }

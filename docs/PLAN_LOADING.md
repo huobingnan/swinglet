@@ -17,10 +17,10 @@
 
 ## 2. API
 
-通过 `SwingNext.loading()` 获取全局单例：
+通过 `Swinglet.loading()` 获取全局单例：
 
 ```java
-SwingNext.loading()
+Swinglet.loading()
         .text("Loading")
         .timeout(Duration.ofSeconds(10))
         .onTimeout(() -> status.setText("加载超时"))
@@ -30,7 +30,7 @@ SwingNext.loading()
 全局模式：
 
 ```java
-SwingNext.loading()
+Swinglet.loading()
         .text("Loading")
         .timeout(Duration.ofSeconds(10))
         .showGlobal();          // 当前活动窗口
@@ -39,13 +39,13 @@ SwingNext.loading()
 指定窗口：
 
 ```java
-SwingNext.loading().showGlobal(frame);
+Swinglet.loading().showGlobal(frame);
 ```
 
 关闭：
 
 ```java
-SwingNext.loading().close();
+Swinglet.loading().close();
 ```
 
 配置方法：
@@ -145,13 +145,13 @@ SwingNext.loading().close();
 - 截图：
 
 ```bash
-./gradlew :swingnext-demo:loadingSnapshot
+./gradlew :swinglet-demo:loadingSnapshot
 ```
 
 - demo：
 
 ```bash
-./gradlew :swingnext-demo:loadingDemo
+./gradlew :swinglet-demo:loadingDemo
 ```
 
 当前全量测试 **227 个全部通过**；`clean build` 通过。

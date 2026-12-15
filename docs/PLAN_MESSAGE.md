@@ -9,7 +9,7 @@
 ## 1. API
 
 ```java
-JMessage message = SwingNext.message("This is a success message")
+JMessage message = Swinglet.message("This is a success message")
         .success()
         .duration(Duration.ofSeconds(3))
         .show(frame);
@@ -20,11 +20,11 @@ message.close();
 类型快捷方法：
 
 ```java
-SwingNext.message("提示").info().show(frame);
-SwingNext.message("成功").success().show(frame);
-SwingNext.message("警告").warning().show(frame);
-SwingNext.message("失败").error().show(frame);
-SwingNext.message("Loading...").loading().show(frame);
+Swinglet.message("提示").info().show(frame);
+Swinglet.message("成功").success().show(frame);
+Swinglet.message("警告").warning().show(frame);
+Swinglet.message("失败").error().show(frame);
+Swinglet.message("Loading...").loading().show(frame);
 ```
 
 Builder：
@@ -77,13 +77,13 @@ Builder：
 - 截图：
 
 ```bash
-./gradlew :swingnext-demo:messageSnapshot
+./gradlew :swinglet-demo:messageSnapshot
 ```
 
 - demo：
 
 ```bash
-./gradlew :swingnext-demo:messageDemo
+./gradlew :swinglet-demo:messageDemo
 ```
 
 当前全量测试 **227 个全部通过**；`clean build` 通过。

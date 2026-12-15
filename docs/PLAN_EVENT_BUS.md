@@ -10,7 +10,7 @@
 2. 面板挂载时自动注册 EventBus，卸载/销毁时自动反注册。
 3. 提供简单、类型安全的跨组件通信 API，不需要每个视图写一堆 `@Subscribe` 方法。
 4. 保证事件处理在 Swing EDT 上执行。
-5. 与现有 `SwingNext.panel(...)`、`JImageViewer` 和单一工厂约定兼容。
+5. 与现有 `Swinglet.panel(...)`、`JImageViewer` 和单一工厂约定兼容。
 
 ---
 
@@ -31,7 +31,7 @@
 ### 2.2 当前项目现状
 
 - `Events` 已有 `post/register/unregister/bus`，但还只是门面。
-- `SwingNext.panel(...)` 目前返回普通 `JPanel`。
+- `Swinglet.panel(...)` 目前返回普通 `JPanel`。
 - `JImageViewer extends JPanel`，自己管理生命周期。
 - `FrameBuilder` 的 content 接收 `Container`，可以接收 `JEventPanel`。
 - 无头测试环境已验证：对 `JPanel` 手动调用 `addNotify()` / `removeNotify()` 可以正常工作。
@@ -208,9 +208,9 @@ public final class PanelBuilder extends ComponentBuilder<JEventPanel, PanelBuild
 }
 ```
 
-- `SwingNext.panel(...)` 的调用方式不变，只是 `build()` 返回 `JEventPanel`。
-- 因为 `JEventPanel extends JPanel`，现有 `JPanel panel = SwingNext.panel(...).build()` 仍然编译。
-- 所有通过 `SwingNext.panel` 创建的视图/容器自动拥有事件总线生命周期。
+- `Swinglet.panel(...)` 的调用方式不变，只是 `build()` 返回 `JEventPanel`。
+- 因为 `JEventPanel extends JPanel`，现有 `JPanel panel = Swinglet.panel(...).build()` 仍然编译。
+- 所有通过 `Swinglet.panel` 创建的视图/容器自动拥有事件总线生命周期。
 
 **`JImageViewer` 改为继承 `JEventPanel`：**
 
@@ -288,9 +288,9 @@ public static void removeAllSticky();
 
 | 位置 | 变化 |
 | :--- | :--- |
-| 新增 `JEventPanel` | 所有视图/容器的基类；`SwingNext.panel` 默认使用 |
+| 新增 `JEventPanel` | 所有视图/容器的基类；`Swinglet.panel` 默认使用 |
 | `PanelBuilder` | `build()` 返回 `JEventPanel`；调用方赋给 `JPanel` 仍兼容 |
-| `SwingNext.panel` | 不变；自动生成 `JEventPanel` |
+| `Swinglet.panel` | 不变；自动生成 `JEventPanel` |
 | `JImageViewer` | 改为继承 `JEventPanel`；`dispose` 改为 `onDispose` 钩子 |
 | `Events` | 补充 sticky 相关方法 |
 | 测试 | 新增 `JEventPanelTest` 8 个用例；`PanelBuilderTest` 增加类型断言 |
@@ -329,7 +329,7 @@ public static void removeAllSticky();
 | 基类名称 | **`JEventPanel`** |
 | 生命周期 | **`addNotify` 注册 / `removeNotify` 反注册 + `dispose` 兜底** |
 | 订阅 API | **`on(Class<T>, Consumer<T>)`，handler 保证在 EDT** |
-| 面板默认 | **`SwingNext.panel` 默认返回 `JEventPanel`** |
+| 面板默认 | **`Swinglet.panel` 默认返回 `JEventPanel`** |
 | 作用域 | **全局单例 EventBus** |
 | 粘性事件 | `onBusEvent` 使用 `sticky = true`，挂载时补发 |
 
@@ -337,7 +337,7 @@ public static void removeAllSticky();
 
 - `JEventPanel`：构造器、`on/off`、`post/postSticky`、`getSticky/removeSticky`、
   `addNotify/removeNotify`、`dispose`、`onMount/onUnmount/onDispose` 全部落地。
-- `PanelBuilder` 改为构建 `JEventPanel`；`SwingNext.panel(...)` 自动获得事件生命周期。
+- `PanelBuilder` 改为构建 `JEventPanel`；`Swinglet.panel(...)` 自动获得事件生命周期。
 - `JImageViewer` 改为继承 `JEventPanel`；资源清理迁移到 `onDispose()`。
 - `Events` 增加 sticky 事件 API。
 - `EventBusDemo` 演示两个 `JEventPanel` 的跨组件通信；截图见 `docs/images/eventbus.png`。
@@ -347,7 +347,7 @@ public static void removeAllSticky();
 运行演示：
 
 ```bash
-./gradlew :swingnext-demo:eventBus
+./gradlew :swinglet-demo:eventBus
 ```
 
 ## 10. 后续

@@ -1,4 +1,4 @@
-# swingnext 框架规划（草案）
+# swinglet 框架规划（草案）
 
 > 状态：M0 已落地 · 2026-12-11；SwingX 与 JImageViewer 见专项规划
 >
@@ -48,9 +48,9 @@
 
 | 项 | 现状 |
 | :--- | :--- |
-| 工程 | Gradle 8.14.8，`swingnext-core` + `swingnext-demo`，已提供 Gradle Wrapper |
+| 工程 | Gradle 8.14.8，`swinglet-core` + `swinglet-demo`，已提供 Gradle Wrapper |
 | JDK | 本机默认 JDK 17（IntelliJ Project SDK 为 liberica-17），另有 JDK 21 可用 |
-| 源码 | `swingnext-core/src/main/java` 与 `src/test/java` 均为空 |
+| 源码 | `swinglet-core/src/main/java` 与 `src/test/java` 均为空 |
 | 依赖 | FlatLaf 3.8、MigLayout 11.5.2、modal-dialog 2.6.2 |
 | 构建 | `gradle build` 当前可通过（无源码，仅打空包） |
 | 定位 | README：渐进式、零侵入、融合的 Swing UI 增强框架 |
@@ -121,11 +121,11 @@
 | :--- | :--- | :--- |
 | 原生优先 | 所有构建结果都是 JDK 原生组件 | `build()` 返回 `JButton` / `JPanel` / `JFrame`，不继承、不包装 |
 | 渐进增强 | 任意一步都能退回原生 Swing | 原生组件可直接混用；`customize(Consumer<T>)` 可访问构建中的原生对象 |
-| 单一入口 | 组件工厂不分散 | 所有构建型 API 收口到 `SwingNext`，子包只放 Builder 类型 |
+| 单一入口 | 组件工厂不分散 | 所有构建型 API 收口到 `Swinglet`，子包只放 Builder 类型 |
 | 约定优于配置 | 80% 场景不需要写样式和布局参数 | 主题、间距、字号、按钮语义、表单布局内置默认值 |
 | 组合优于继承 | 用组合表达界面，而不是层层继承组件 | 容器同时接受 `Component` 和 `Builder<? extends Component>` |
 | 薄封装 | 不重复造轮子 | MigLayout 约束、FlatLaf 客户端属性、modal-dialog 能力原样透出 |
-| EDT 安全 | 构建与显示遵循 Swing 单线程模型 | 提供 `SwingNext.onEdt(...)`；窗口显示统一调度到 EDT |
+| EDT 安全 | 构建与显示遵循 Swing 单线程模型 | 提供 `Swinglet.onEdt(...)`；窗口显示统一调度到 EDT |
 
 ---
 
@@ -143,7 +143,7 @@
 └───────────────────────────────────────────────┘
 ```
 
-- **Build**：组件级 Builder，统一从 `SwingNext` 工厂进入，解决“创建和配置一个组件很啰嗦”的问题。
+- **Build**：组件级 Builder，统一从 `Swinglet` 工厂进入，解决“创建和配置一个组件很啰嗦”的问题。
 - **Compose**：用 Builder 组合出页面，解决“布局和表单样板代码多”的问题。
 - **Connect**：事件、数据、校验、异步，解决“界面和逻辑粘合代码多”的问题。
 - **Convenience**：主题、图标、弹框、Toast、应用外壳，解决“开箱即用”的问题。
@@ -214,10 +214,10 @@ public abstract class AbstractBuilder<T, B extends AbstractBuilder<T, B>>
 ### 4.3 组合
 
 ```java
-JPanel panel = SwingNext.panel("fill, insets 20", "[][grow,fill]", "[]12[]")
-        .add(SwingNext.label("名称"))
-        .add(SwingNext.textField().placeholder("请输入").build(), "growx, wrap")
-        .add(SwingNext.button("保存").primary().onClick(e -> save()).build(), "span 2, right")
+JPanel panel = Swinglet.panel("fill, insets 20", "[][grow,fill]", "[]12[]")
+        .add(Swinglet.label("名称"))
+        .add(Swinglet.textField().placeholder("请输入").build(), "growx, wrap")
+        .add(Swinglet.button("保存").primary().onClick(e -> save()).build(), "span 2, right")
         .build();
 ```
 
@@ -227,20 +227,20 @@ JPanel panel = SwingNext.panel("fill, insets 20", "[][grow,fill]", "[]12[]")
 
 ### 4.4 默认值与主题
 
-- `SwingNext.install()`：安装 FlatLaf、设置全局字体/圆角/焦点宽度/滚动条等默认值。
-- `SwingNext.setTheme(Theme.DARK)`：切换主题并刷新已有窗口。
+- `Swinglet.install()`：安装 FlatLaf、设置全局字体/圆角/焦点宽度/滚动条等默认值。
+- `Swinglet.setTheme(Theme.DARK)`：切换主题并刷新已有窗口。
 - 组件 Builder 不重复设置主题相关的值，统一由 UI 默认值兜底；Builder 只表达“这一次的差异”。
 
 ### 4.5 线程模型
 
 - 约定：`build()` 和 `setVisible(true)` 在 EDT 上执行。
-- 提供 `SwingNext.onEdt(Runnable)`、`SwingNext.onEdt(Callable<T>)`。
+- 提供 `Swinglet.onEdt(Runnable)`、`Swinglet.onEdt(Callable<T>)`。
 - 异步任务用 `Tasks`（SwingWorker 薄封装）:
   ```java
   Tasks.run(
       () -> userService.loadAll(),
       users -> table.setModel(...),
-      error -> SwingNext.toast(frame, ToastType.ERROR, "加载失败", error)
+      error -> Swinglet.toast(frame, ToastType.ERROR, "加载失败", error)
   );
   ```
 - 是否在非 EDT 构建时抛异常：默认只输出告警（避免测试环境误伤），可通过系统属性开启严格模式。
@@ -249,21 +249,21 @@ JPanel panel = SwingNext.panel("fill, insets 20", "[][grow,fill]", "[]12[]")
 
 ## 5. API 草案
 
-> 统一入口：所有构建型 API 都收口到 `SwingNext`，不再为每类组件提供独立工厂类。
+> 统一入口：所有构建型 API 都收口到 `Swinglet`，不再为每类组件提供独立工厂类。
 > 具体 Builder 类（`ButtonBuilder`、`PanelBuilder` 等）仍然公开；需要精细控制时可以直接 `new XxxBuilder(...)`。
 
 ### 5.1 启动
 
 ```java
 public static void main(String[] args) {
-    SwingNext.install();                    // FlatLaf + 全局默认值
+    Swinglet.install();                    // FlatLaf + 全局默认值
 
-    SwingNext.frame("SwingNext Demo")
+    Swinglet.frame("Swinglet Demo")
           .size(1080, 720)
           .center()
-          .content(SwingNext.panel("fill, insets 24")
-                  .add(SwingNext.label("Hello, swingnext").title())
-                  .add(SwingNext.button("开始").primary().onClick(e -> ...).build())
+          .content(Swinglet.panel("fill, insets 24")
+                  .add(Swinglet.label("Hello, swinglet").title())
+                  .add(Swinglet.button("开始").primary().onClick(e -> ...).build())
                   .build())
           .show();                          // 内部 build() + EDT setVisible
 }
@@ -272,27 +272,27 @@ public static void main(String[] args) {
 ### 5.2 组件
 
 ```java
-JButton save = SwingNext.button("保存")
+JButton save = Swinglet.button("保存")
         .primary()
-        .icon(SwingNext.icon("save.svg", 16).build())
+        .icon(Swinglet.icon("save.svg", 16).build())
         .tooltip("保存当前修改")
         .onClick(e -> save())
         .build();
 
-JTextField name = SwingNext.textField()
+JTextField name = Swinglet.textField()
         .placeholder("请输入名称")
         .clearButton(true)
         .onChange(text -> preview.setText(text))
         .onEnter(e -> submit())
         .build();
 
-JComboBox<Role> role = SwingNext.comboBox(Role.values())
+JComboBox<Role> role = Swinglet.comboBox(Role.values())
         .renderer(r -> r.label())
         .selected(Role.ADMIN)
         .onSelect(r -> ...)
         .build();
 
-JCheckBox remember = SwingNext.checkBox("记住我")
+JCheckBox remember = Swinglet.checkBox("记住我")
         .selected(true)
         .onChange(selected -> ...)
         .build();
@@ -307,36 +307,36 @@ JCheckBox remember = SwingNext.checkBox("记住我")
 薄封装 + 预设，不发明新布局语言：
 
 ```java
-JPanel form = SwingNext.panel("fillx, insets 16", "[right]12[grow,fill]", "[]10[]")
-        .add(SwingNext.label("用户名"))
+JPanel form = Swinglet.panel("fillx, insets 16", "[right]12[grow,fill]", "[]10[]")
+        .add(Swinglet.label("用户名"))
         .add(usernameField, "growx, wrap")
-        .add(SwingNext.label("密码"))
+        .add(Swinglet.label("密码"))
         .add(passwordField, "growx, wrap")
         .build();
 
-JPanel row = SwingNext.hBox(8)      // 常用预设，内部仍是 MigLayout
+JPanel row = Swinglet.hBox(8)      // 常用预设，内部仍是 MigLayout
         .add(cancelButton)
         .add(saveButton)
         .build();
 
-JScrollPane scroll = SwingNext.scrollPane(content)
+JScrollPane scroll = Swinglet.scrollPane(content)
         .borderless()
         .smoothScrolling()
         .build();
 ```
 
-- `SwingNext.panel(lc[, cc[, rc]])`：完整透传 MigLayout 约束。
-- `SwingNext.vBox(gap)` / `SwingNext.hBox(gap)` / `SwingNext.page()`：常用预设。
+- `Swinglet.panel(lc[, cc[, rc]])`：完整透传 MigLayout 约束。
+- `Swinglet.vBox(gap)` / `Swinglet.hBox(gap)` / `Swinglet.page()`：常用预设。
 - 需要复杂布局时直接写 MigLayout 字符串，框架不挡路。
 
 ### 5.4 表单（M3）
 
 ```java
-JPanel form = SwingNext.form()
+JPanel form = Swinglet.form()
         .section("基本信息")
-        .field("用户名", SwingNext.textField().required().build())
-        .field("邮箱", SwingNext.textField().validator(Validators.email()).build())
-        .field("启用", SwingNext.checkBox("允许登录").build())
+        .field("用户名", Swinglet.textField().required().build())
+        .field("邮箱", Swinglet.textField().validator(Validators.email()).build())
+        .field("启用", Swinglet.checkBox("允许登录").build())
         .build();
 
 // 校验态使用 1px 错误色边框 + 错误文案
@@ -350,7 +350,7 @@ form.validate();
 ### 5.5 窗口与菜单
 
 ```java
-JMenuBar menuBar = SwingNext.menuBar()
+JMenuBar menuBar = Swinglet.menuBar()
         .menu("文件", m -> m
                 .item("新建", KeyStroke.getKeyStroke("meta N"), e -> newFile())
                 .separator()
@@ -358,7 +358,7 @@ JMenuBar menuBar = SwingNext.menuBar()
         .menu("帮助", m -> m.item("关于", e -> showAbout()))
         .build();
 
-JFrame frame = SwingNext.frame("用户管理")
+JFrame frame = Swinglet.frame("用户管理")
         .size(1024, 700)
         .center()
         .menuBar(menuBar)
@@ -372,24 +372,24 @@ JFrame frame = SwingNext.frame("用户管理")
 弹框采用**回调式**，贴合 modal-dialog 的动画语义：
 
 ```java
-SwingNext.dialog(frame, "编辑用户")
+Swinglet.dialog(frame, "编辑用户")
         .content(form)
         .okCancel("保存", "取消")
         .onOk(() -> userService.save(formData()))
         .show();
 
-SwingNext.toast(frame, ToastType.SUCCESS, "保存成功");
-SwingNext.toast(frame, ToastType.ERROR, "保存失败", ex);
+Swinglet.toast(frame, ToastType.SUCCESS, "保存成功");
+Swinglet.toast(frame, ToastType.ERROR, "保存失败", ex);
 ```
 
 - 底层：`SimpleModalBorder` + `ModalDialog.showModal(...)`；框架负责默认样式、按钮语义、滚动、校验拦截。
-- 后续可提供 `SwingNext.confirm(...)`、`SwingNext.input(...)` 等快捷方法。
+- 后续可提供 `Swinglet.confirm(...)`、`Swinglet.input(...)` 等快捷方法。
 - 不提供阻塞式 `showAndWait()`（避免二次事件循环），统一用回调 / `CompletableFuture`。
 
 ### 5.7 表格（M4）
 
 ```java
-JTable table = SwingNext.table(User.class)
+JTable table = Swinglet.table(User.class)
         .column("姓名", User::name)
         .column("邮箱", User::email)
         .column("角色", User::role, new RoleRenderer())
@@ -406,13 +406,13 @@ JTable table = SwingNext.table(User.class)
 ### 5.8 应用外壳（M5）
 
 ```java
-JFrame frame = SwingNext.shell()
-        .title("SwingNext Admin")
+JFrame frame = Swinglet.shell()
+        .title("Swinglet Admin")
         .size(1280, 800)
         .sidebar(sidebar -> sidebar
-                .header("SwingNext")
-                .item("仪表盘", SwingNext.icon("dashboard.svg").build(), () -> new DashboardView())
-                .item("用户", SwingNext.icon("users.svg").build(), () -> new UsersView()))
+                .header("Swinglet")
+                .item("仪表盘", Swinglet.icon("dashboard.svg").build(), () -> new DashboardView())
+                .item("用户", Swinglet.icon("users.svg").build(), () -> new UsersView()))
         .status("就绪")
         .build();
 ```
@@ -424,10 +424,10 @@ JFrame frame = SwingNext.shell()
 ### 5.9 主题与图标
 
 ```java
-SwingNext.install();                    // 默认亮色
-SwingNext.setTheme(Theme.DARK);         // 运行时切换
+Swinglet.install();                    // 默认亮色
+Swinglet.setTheme(Theme.DARK);         // 运行时切换
 
-Icon icon = SwingNext.icon("icons/user.svg", 20)
+Icon icon = Swinglet.icon("icons/user.svg", 20)
         .color(Color.WHITE)             // 可选：着色
         .build();
 ```
@@ -440,7 +440,7 @@ Icon icon = SwingNext.icon("icons/user.svg", 20)
 ## 6. 模块与包结构
 
 ```text
-swingnext/
+swinglet/
 ├── settings.gradle
 ├── build.gradle
 ├── gradle.properties
@@ -449,10 +449,10 @@ swingnext/
 │   ├── PLAN.md
 │   ├── PACKAGE_STRUCTURE.md
 │   └── guide/...
-├── swingnext-core/
+├── swinglet-core/
 │   └── src/
-│       ├── main/java/buddha/swingnext/
-│       │   ├── SwingNext.java       统一工厂入口 + 外观安装
+│       ├── main/java/buddha/swinglet/
+│       │   ├── Swinglet.java       统一工厂入口 + 外观安装
 │       │   ├── builder/             扁平：Builder 契约 + 所有 Builder + 构建期样式
 │       │   │   ├── Builder.java / AbstractBuilder.java / ComponentBuilder.java
 │       │   │   ├── ButtonBuilder.java / LabelBuilder.java / TextFieldBuilder.java
@@ -467,13 +467,13 @@ swingnext/
 │       │   ├── event/               Events
 │       │   └── util/                Edt
 │       └── test/java/...
-└── swingnext-demo/
+└── swinglet-demo/
     └── src/main/java/...             Gallery + 示例应用
 ```
 
 - `component` 放自定义组件及其私有依赖，不依赖 `builder`。
 - `builder` 放构建契约、所有 Builder 和构建期支撑，可依赖 `component`。
-- `SwingNext` 根包只做统一门面和工厂。
+- `Swinglet` 根包只做统一门面和工厂。
 - 详细约定见 [PACKAGE_STRUCTURE.md](PACKAGE_STRUCTURE.md)。
 
 ---
@@ -482,12 +482,12 @@ swingnext/
 
 | 阶段 | 内容 | 验收标准 |
 | :--- | :--- | :--- |
-| **M0 基础设施** ✅ | Wrapper、toolchain、JUnit 5、demo 模块、`SwingNext.install()`、`Builder`/`AbstractBuilder`、最小 `SwingNext` 工厂（button/label/textField/panel/frame） | `./gradlew build` 通过；`./gradlew :swingnext-demo:run` 弹出一个用 Builder 写的窗口 |
-| **M1 组件与布局** | 5.2 / 5.3 的组件与容器、按钮/文本/标签语义变体、Scroll/Tabs/Split/ToolBar/Menu，全部走 `SwingNext` 工厂 | 组件画廊 demo；每个 Builder 有单测；所有 `build()` 返回原生类型 |
-| **M2 窗口/弹框/Toast/主题** | `SwingNext.frame` / `menuBar` / `dialog` / `toast`、亮暗主题切换 | demo 中能打开表单弹框、弹出成功/失败 Toast、切换主题不重启 |
-| **M3 表单/校验/绑定** | `SwingNext.form`、`Validators`、`Property`/`Bindings`、弹框 OK 校验拦截 | 登录表单 demo：必填/格式校验、错误提示、提交按钮联动 |
-| **M4 表格** | `SwingNext.table`、列定义、排序、渲染器、选择、双击、空状态 | 用户列表 demo：排序、渲染、双击编辑 |
-| **M5 应用外壳** | `SwingNext.shell`、Drawer 侧边栏、内容路由、状态栏、窗口状态记忆 | 一个可导航的 Admin Shell demo |
+| **M0 基础设施** ✅ | Wrapper、toolchain、JUnit 5、demo 模块、`Swinglet.install()`、`Builder`/`AbstractBuilder`、最小 `Swinglet` 工厂（button/label/textField/panel/frame） | `./gradlew build` 通过；`./gradlew :swinglet-demo:run` 弹出一个用 Builder 写的窗口 |
+| **M1 组件与布局** | 5.2 / 5.3 的组件与容器、按钮/文本/标签语义变体、Scroll/Tabs/Split/ToolBar/Menu，全部走 `Swinglet` 工厂 | 组件画廊 demo；每个 Builder 有单测；所有 `build()` 返回原生类型 |
+| **M2 窗口/弹框/Toast/主题** | `Swinglet.frame` / `menuBar` / `dialog` / `toast`、亮暗主题切换 | demo 中能打开表单弹框、弹出成功/失败 Toast、切换主题不重启 |
+| **M3 表单/校验/绑定** | `Swinglet.form`、`Validators`、`Property`/`Bindings`、弹框 OK 校验拦截 | 登录表单 demo：必填/格式校验、错误提示、提交按钮联动 |
+| **M4 表格** | `Swinglet.table`、列定义、排序、渲染器、选择、双击、空状态 | 用户列表 demo：排序、渲染、双击编辑 |
+| **M5 应用外壳** | `Swinglet.shell`、Drawer 侧边栏、内容路由、状态栏、窗口状态记忆 | 一个可导航的 Admin Shell demo |
 | **M6 文档与发布** | Quickstart、指南、Javadoc、示例、Maven 发布配置、CI | 新用户按 README 10 分钟内跑起来 |
 
 > M0–M2 是 v0.0.1 的最小可用范围；M3 以后按反馈迭代。
@@ -521,7 +521,7 @@ swingnext/
 | API 面无限膨胀 | 学习成本上升、维护困难 | v0.0.1 冻结组件清单；新能力走扩展方法/后续版本 |
 | 把 Swing 封装得太厚 | 违背“零侵入”，用户遇到问题无法排查 | 所有 Builder 必须暴露 `build()` 和 `customize()`，约束字符串透传 |
 | modal-dialog 异步语义 | 用户误以为 `show()` 阻塞 | API 命名用 `show()` + 回调，文档明确；不提供 `showAndWait()` |
-| EDT 误用 | 随机死锁/界面卡顿 | 统一 `SwingNext.onEdt` / `Tasks`；demo 示范正确写法 |
+| EDT 误用 | 随机死锁/界面卡顿 | 统一 `Swinglet.onEdt` / `Tasks`；demo 示范正确写法 |
 | FlatLaf 样式耦合 | 换 LAF 时样式失效 | 语义变体集中在 `theme/Styles`，不散落在 Builder 里 |
 | HiDPI / 中文字体 | 不同平台显示不一致 | 在 macOS / Windows 各跑一遍 demo；字体走 UI 默认值 |
 | 无头测试覆盖不足 | 回归发现晚 | 组件单测 + demo 截图 + 后续引入 xvfb |
@@ -534,9 +534,9 @@ swingnext/
 | :--- | :--- |
 | JDK 基线 | **Java 17** |
 | MigLayout | **11.4.3**（Java 11 字节码，兼容 JDK 17） |
-| 包名 | **`buddha.swingnext`** |
-| API 风格 | **统一 `SwingNext` 工厂 + 链式 Builder + `build()`** |
-| 工厂入口 | **单一 `SwingNext`**，移除 `Buttons` / `Panels` 等分散工厂 |
+| 包名 | **`buddha.swinglet`** |
+| API 风格 | **统一 `Swinglet` 工厂 + 链式 Builder + `build()`** |
+| 工厂入口 | **单一 `Swinglet`**，移除 `Buttons` / `Panels` 等分散工厂 |
 | v0.0.1 范围 | **M0–M2**：组件/布局 + 窗口/弹框/Toast/主题 |
 | 待定 | 是否开源 / 发布 Maven Central、许可证 |
 
@@ -549,17 +549,17 @@ swingnext/
 已落地：
 
 - Gradle Wrapper 8.14.8；Java 17；MigLayout 11.4.3；FlatLaf Extras 3.8。
-- 核心抽象：`Builder`、`AbstractBuilder`、`ComponentBuilder`、`SwingNext`（统一工厂入口）。
-- 组件：`SwingNext.button` / `label` / `textField`；`ButtonBuilder` 等类型公开。
-- 容器：`SwingNext.panel` / `vBox` / `hBox` / `page`（MigLayout 约束透传）。
-- 窗口：`SwingNext.frame`（size / center / content / menuBar / onClose / show）。
+- 核心抽象：`Builder`、`AbstractBuilder`、`ComponentBuilder`、`Swinglet`（统一工厂入口）。
+- 组件：`Swinglet.button` / `label` / `textField`；`ButtonBuilder` 等类型公开。
+- 容器：`Swinglet.panel` / `vBox` / `hBox` / `page`（MigLayout 约束透传）。
+- 窗口：`Swinglet.frame`（size / center / content / menuBar / onClose / show）。
 - Demo：`DemoApp` + `Snapshot`；截图见 `docs/images/m0-demo.png`。
 - 测试：11 个 JUnit 5 用例，全部通过。
 - 构建：`./gradlew build` 通过。
 
 与草案的差异：
 
-- 按反馈将工厂统一收口到 `SwingNext`，移除 `Buttons` / `Labels` / `TextFields` / `Panels` / `Frames` 独立工厂。
+- 按反馈将工厂统一收口到 `Swinglet`，移除 `Buttons` / `Labels` / `TextFields` / `Panels` / `Frames` 独立工厂。
 - `FrameBuilder.content(...)` 接收 `Container`（`JFrame.setContentPane` 的要求），不是 `Component`。
 - `customize(...)` 支持多次注册，按注册顺序执行。
 - Builder 一次性；重复 `build()` 抛 `IllegalStateException`。

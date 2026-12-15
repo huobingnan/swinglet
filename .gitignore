@@ -37,7 +37,7 @@ bin/
 
 ### Mac OS ###
 .DS_Store
-### swingnext ###
+### swinglet ###
 .gradle-home/
 
 ### Java ###

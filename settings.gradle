@@ -1,3 +1,3 @@
-rootProject.name = 'swingnext'
-include 'swingnext-core'
-include 'swingnext-demo'
+rootProject.name = 'swinglet'
+include 'swinglet-core'
+include 'swinglet-demo'

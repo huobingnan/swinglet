@@ -13,7 +13,7 @@
 PagedTableModel paged = new PagedTableModel(sourceModel, 8);
 JTable table = new JTable(paged);
 
-JPagination pagination = SwingNext.pagination(paged)
+JPagination pagination = Swinglet.pagination(paged)
         .pageSizeOptions(8, 16, 24)
         .showSizeChanger(true)
         .showQuickJumper(true)
@@ -37,7 +37,7 @@ JPagination pagination = SwingNext.pagination(paged)
 ## 2. 独立分页
 
 ```java
-JPagination pagination = SwingNext.pagination()
+JPagination pagination = Swinglet.pagination()
         .total(128)
         .current(4)
         .pageSize(10)
@@ -106,13 +106,13 @@ Builder：
 - 截图：
 
 ```bash
-./gradlew :swingnext-demo:paginationSnapshot
+./gradlew :swinglet-demo:paginationSnapshot
 ```
 
 - demo：
 
 ```bash
-./gradlew :swingnext-demo:paginationDemo
+./gradlew :swinglet-demo:paginationDemo
 ```
 
 当前全量测试 **227 个全部通过**；`clean build` 通过。

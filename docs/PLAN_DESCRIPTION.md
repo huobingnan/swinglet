@@ -71,9 +71,9 @@ Swing 侧使用 MigLayout 构建行列，不引入 `JTable`，便于放任意 Sw
 ## 4. API
 
 ```java
-JDescription description = SwingNext.description()
+JDescription description = Swinglet.description()
         .title("订单详情")
-        .extra(SwingNext.button("复制").ghost().build())
+        .extra(Swinglet.button("复制").ghost().build())
         .columns(3)
         .bordered(true)
         .layout(DescriptionLayout.VERTICAL)
@@ -148,13 +148,13 @@ description.clear();
 - 截图：
 
 ```bash
-./gradlew :swingnext-demo:descriptionSnapshot
+./gradlew :swinglet-demo:descriptionSnapshot
 ```
 
 - demo：
 
 ```bash
-./gradlew :swingnext-demo:descriptionDemo
+./gradlew :swinglet-demo:descriptionDemo
 ```
 
 当前全量测试 **227 个全部通过**；`clean build` 通过。

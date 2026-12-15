@@ -10,7 +10,7 @@
 ## 1. API
 
 ```java
-JNotification notification = SwingNext.notification("保存成功")
+JNotification notification = Swinglet.notification("保存成功")
         .message("用户资料已更新")
         .success()
         .timeout(Duration.ofSeconds(4))
@@ -23,10 +23,10 @@ notification.close();
 类型快捷方法：
 
 ```java
-SwingNext.notification("提示").info().show(frame);
-SwingNext.notification("成功").success().show(frame);
-SwingNext.notification("警告").warning().show(frame);
-SwingNext.notification("失败").error().show(frame);
+Swinglet.notification("提示").info().show(frame);
+Swinglet.notification("成功").success().show(frame);
+Swinglet.notification("警告").warning().show(frame);
+Swinglet.notification("失败").error().show(frame);
 ```
 
 Builder：
@@ -79,7 +79,7 @@ Builder：
 ## 5. 操作与关闭
 
 ```java
-SwingNext.notification("同步失败")
+Swinglet.notification("同步失败")
         .message("请检查网络后重试")
         .error()
         .action("重试", this::retry)
@@ -102,13 +102,13 @@ SwingNext.notification("同步失败")
 - 截图：
 
 ```bash
-./gradlew :swingnext-demo:notificationSnapshot
+./gradlew :swinglet-demo:notificationSnapshot
 ```
 
 - demo：
 
 ```bash
-./gradlew :swingnext-demo:notificationDemo
+./gradlew :swinglet-demo:notificationDemo
 ```
 
 当前全量测试 **227 个全部通过**；`clean build` 通过。

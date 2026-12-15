@@ -10,7 +10,7 @@
 ## 1. API
 
 ```java
-JTransfer<String> transfer = SwingNext.transfer(List.of(
+JTransfer<String> transfer = Swinglet.transfer(List.of(
                 TransferItem.of("alice", "Alice").description("产品设计师"),
                 TransferItem.of("bob", "Bob").description("前端工程师"),
                 TransferItem.of("carol", "Carol").description("后端工程师")))
@@ -103,7 +103,7 @@ JTransfer
 ## 5. 自定义渲染
 
 ```java
-JTransfer<String> transfer = SwingNext.transfer(items)
+JTransfer<String> transfer = Swinglet.transfer(items)
         .renderer((item, selected) -> {
             JLabel label = new JLabel(item.getTitle());
             label.setForeground(selected ? Color.BLUE : Color.GRAY);
@@ -123,13 +123,13 @@ JTransfer<String> transfer = SwingNext.transfer(items)
 - 截图：
 
 ```bash
-./gradlew :swingnext-demo:transferSnapshot
+./gradlew :swinglet-demo:transferSnapshot
 ```
 
 - demo：
 
 ```bash
-./gradlew :swingnext-demo:transferDemo
+./gradlew :swinglet-demo:transferDemo
 ```
 
 当前全量测试 **227 个全部通过**；`clean build` 通过。

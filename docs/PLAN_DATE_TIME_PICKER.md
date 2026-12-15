@@ -115,7 +115,7 @@
 ## 4. 架构
 
 ```text
-buddha.swingnext.component
+buddha.swinglet.component
 ├── JDateTimePicker           // 对外组件：输入框 + 弹出层协调
 ├── DateTimePickerMode        // DATE / DATE_TIME / TIME
 ├── DateTimePickerPopup       // JPopupMenu：日历 + 时间 + footer
@@ -124,7 +124,7 @@ buddha.swingnext.component
 ├── DateTimeFormats           // 格式化、解析、占位文案
 └── DateTimePickerIcons       // 日历/时钟/chevron 矢量图标
 
-buddha.swingnext.builder
+buddha.swinglet.builder
 └── DateTimePickerBuilder
 ```
 
@@ -138,18 +138,18 @@ buddha.swingnext.builder
 ## 5. API
 
 ```java
-JDateTimePicker date = SwingNext.datePicker(LocalDate.of(2026, 12, 13))
+JDateTimePicker date = Swinglet.datePicker(LocalDate.of(2026, 12, 13))
         .minDate(LocalDate.of(2020, 1, 1))
         .maxDate(LocalDate.of(2030, 12, 31))
         .onChange(value -> System.out.println(value))
         .build();
 
-JDateTimePicker dateTime = SwingNext.dateTimePicker()
+JDateTimePicker dateTime = Swinglet.dateTimePicker()
         .dateTime(LocalDateTime.of(2026, 12, 13, 14, 30))
         .seconds(true)
         .build();
 
-JDateTimePicker time = SwingNext.timePicker(LocalTime.of(9, 15))
+JDateTimePicker time = Swinglet.timePicker(LocalTime.of(9, 15))
         .build();
 ```
 
@@ -223,8 +223,8 @@ picker.addValueListener(...);
 截图任务：
 
 ```bash
-./gradlew :swingnext-demo:dateTimePickerSnapshot
-./gradlew :swingnext-core:dateTimePickerPopupSnapshot
+./gradlew :swinglet-demo:dateTimePickerSnapshot
+./gradlew :swinglet-core:dateTimePickerPopupSnapshot
 ```
 
 ---

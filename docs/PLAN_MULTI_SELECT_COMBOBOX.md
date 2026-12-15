@@ -10,7 +10,7 @@
 
 1. 提供一个可多选的下拉选择组件，支持勾选、搜索、全选/清空。
 2. 风格与现有 FlatLaf 界面一致，支持暗色主题和禁用态。
-3. 通过 `SwingNext` 单一工厂 + Builder 创建，遵守现有 `ComponentBuilder` / `build()` 约定。
+3. 通过 `Swinglet` 单一工厂 + Builder 创建，遵守现有 `ComponentBuilder` / `build()` 约定。
 4. 提供键盘操作、选中项监听和可测试的模型逻辑。
 5. 组件本身是 `JPanel`，可嵌入 `JEventPanel` 视图。
 
@@ -32,7 +32,7 @@
 | 现有能力 | 复用方式 |
 | :--- | :--- |
 | `ComponentBuilder` | Builder 继承它，复用 name/tooltip/font/背景/边框/customize |
-| `SwingNext` 单一工厂 | 新增 `SwingNext.multiSelectComboBox(...)` |
+| `Swinglet` 单一工厂 | 新增 `Swinglet.multiSelectComboBox(...)` |
 | FlatLaf | 弹层、列表、复选框、边框、焦点色统一使用 UI 默认值 |
 | `JEventPanel` | 组件放在视图中；视图可以监听选择变化后 `post` 事件 |
 | SwingX | 可选使用 `JXList` 做过滤/排序；首版用普通 `JList` 即可 |
@@ -58,13 +58,13 @@
 ### 4.1 类结构
 
 ```
-buddha.swingnext.component
+buddha.swinglet.component
 ├── JMultiSelectComboBox<E>           // 公开组件，extends JPanel
 ├── MultiSelectPopup<E>               // 包内可见：搜索 + 列表 + 底部操作
 ├── MultiSelectModel<E>               // 包内可见：items/selected/filter 纯逻辑
 └── CheckListRenderer<E>              // 包内可见：复选框行渲染
 
-buddha.swingnext.builder
+buddha.swinglet.builder
 └── MultiSelectComboBoxBuilder<E>     // Builder
 ```
 
@@ -76,7 +76,7 @@ buddha.swingnext.builder
 ### 4.2 对外 API 草案
 
 ```java
-JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
+JMultiSelectComboBox<User> combo = Swinglet.multiSelectComboBox(users)
         .itemText(User::name)
         .placeholder("选择用户")
         .searchable(true)
@@ -278,7 +278,7 @@ combo.onSelectionChange(selected ->
 3. **`MultiSelectPopup<E>`**
    - `JPopupMenu` + 搜索框 + `JList` + footer（全选/清空/完成）。
    - 复选框 renderer；禁用项灰色；空结果提示；宽度/高度/向上翻转。
-4. **`MultiSelectComboBoxBuilder<E>` + `SwingNext.multiSelectComboBox(...)`**
+4. **`MultiSelectComboBoxBuilder<E>` + `Swinglet.multiSelectComboBox(...)`**
    - `items`、`itemText`、`selectedItems`、`placeholder`、`searchable`、
      `selectAllVisible`、`invertVisible`、`clearable`、`popupHeight`、`disabledPredicate`、
      `onSelectionChange`。
@@ -290,13 +290,13 @@ combo.onSelectionChange(selected ->
 预计新增文件：
 
 ```
-buddha/swingnext/component/
+buddha/swinglet/component/
 ├── JMultiSelectComboBox.java
 ├── MultiSelectPopup.java
 ├── MultiSelectModel.java
 └── CheckListRenderer.java
 
-buddha/swingnext/builder/
+buddha/swinglet/builder/
 └── MultiSelectComboBoxBuilder.java
 ```
 
@@ -324,7 +324,7 @@ public static <E> MultiSelectComboBoxBuilder<E> multiSelectComboBox(Collection<E
 - `MultiSelectModel<E>`：items 去重、selected、filter、全选/清空、disabled。
 - `MultiSelectPopup<E>`：搜索框、复选框 `JList`、全选/反选/清空/完成、空结果、向上翻转。
 - `CheckListRenderer<E>`：复选框行渲染、禁用态。
-- `MultiSelectComboBoxBuilder<E>` + `SwingNext.multiSelectComboBox()`。
+- `MultiSelectComboBoxBuilder<E>` + `Swinglet.multiSelectComboBox()`。
 - `MultiSelectComboBoxDemo` + `multiSelectComboBoxSnapshot`。
 
 ### 验证
@@ -338,8 +338,8 @@ public static <E> MultiSelectComboBoxBuilder<E> multiSelectComboBox(Collection<E
 运行：
 
 ```bash
-./gradlew :swingnext-demo:multiSelectComboBox
-./gradlew :swingnext-demo:multiSelectComboBoxSnapshot
+./gradlew :swinglet-demo:multiSelectComboBox
+./gradlew :swinglet-demo:multiSelectComboBoxSnapshot
 ```
 
 ### 待真实窗口确认

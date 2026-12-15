@@ -10,7 +10,7 @@
 ## 1. API
 
 ```java
-JTreeSelect<String> treeSelect = SwingNext.treeSelect(List.of(
+JTreeSelect<String> treeSelect = Swinglet.treeSelect(List.of(
                 TreeSelectNode.of("design", "设计")
                         .child(TreeSelectNode.of("ui", "UI 设计"))
                         .child(TreeSelectNode.of("ux", "UX 设计")),
@@ -124,13 +124,13 @@ TreeSelectNode<String> design = TreeSelectNode.of("design", "设计")
 - 截图：
 
 ```bash
-./gradlew :swingnext-demo:treeSelectSnapshot
+./gradlew :swinglet-demo:treeSelectSnapshot
 ```
 
 - demo：
 
 ```bash
-./gradlew :swingnext-demo:treeSelectDemo
+./gradlew :swinglet-demo:treeSelectDemo
 ```
 
 当前全量测试 **227 个全部通过**；`clean build` 通过。

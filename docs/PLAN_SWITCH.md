@@ -64,7 +64,7 @@ JSwitch (JPanel, MigLayout)
 ## 4. API
 
 ```java
-JSwitch notifications = SwingNext.switchButton("通知")
+JSwitch notifications = Swinglet.switchButton("通知")
         .hint("接收桌面通知和声音提醒")
         .icon(bellIcon)
         .selected(true)
@@ -134,13 +134,13 @@ toggle.addActionListener(listener);
 - 截图：
 
 ```bash
-./gradlew :swingnext-demo:switchSnapshot
+./gradlew :swinglet-demo:switchSnapshot
 ```
 
 - demo：
 
 ```bash
-./gradlew :swingnext-demo:switchDemo
+./gradlew :swinglet-demo:switchDemo
 ```
 
 当前全量测试 **227 个全部通过**；`clean build` 通过。

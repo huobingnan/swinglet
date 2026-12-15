@@ -2,7 +2,7 @@
 
 > 状态：**P0 已落地（2026-12-13）**。
 >
-> 目标：为 swingnext 提供一个锚定在按钮/组件旁的现代确认弹层，替代大而重的确认对话框。
+> 目标：为 swinglet 提供一个锚定在按钮/组件旁的现代确认弹层，替代大而重的确认对话框。
 
 ---
 
@@ -61,7 +61,7 @@
 ### 同步
 
 ```java
-SwingNext.confirmPopover()
+Swinglet.confirmPopover()
         .title("发布这篇文章？")
         .message("发布后所有读者都能看到。")
         .confirmText("发布")
@@ -76,7 +76,7 @@ SwingNext.confirmPopover()
 ### 异步
 
 ```java
-SwingNext.confirmPopover()
+Swinglet.confirmPopover()
         .title("删除这条记录？")
         .message("操作会在后台执行，完成前请稍候。")
         .confirmText("删除")
@@ -98,12 +98,12 @@ SwingNext.confirmPopover()
 ## 4. 架构
 
 ```text
-buddha.swingnext.component
+buddha.swinglet.component
 ├── JConfirmPopover       // JPanel 叠加层：锚定、确认、异步、错误状态
 ├── PopoverPlacement      // AUTO / BOTTOM / TOP
 └── PopoverIcons          // 感叹号矢量图标
 
-buddha.swingnext.builder
+buddha.swinglet.builder
 └── ConfirmPopoverBuilder
 ```
 
@@ -120,7 +120,7 @@ buddha.swingnext.builder
 ## 5. API
 
 ```java
-JConfirmPopover popover = SwingNext.confirmPopover()
+JConfirmPopover popover = Swinglet.confirmPopover()
         .title("删除记录？")
         .message("删除后无法恢复。")
         .confirmText("删除")
@@ -196,13 +196,13 @@ popover.setPlacement(...);
 - 截图任务：
 
 ```bash
-./gradlew :swingnext-core:confirmPopoverSnapshot
+./gradlew :swinglet-core:confirmPopoverSnapshot
 ```
 
 - demo：
 
 ```bash
-./gradlew :swingnext-demo:confirmPopover
+./gradlew :swinglet-demo:confirmPopover
 ```
 
 Demo 包含同步发布、危险删除和异步删除三种场景。

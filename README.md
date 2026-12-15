@@ -1,11 +1,11 @@
-# swingnext
+# swinglet
 
 渐进式、零侵入、融合的 Swing UI 快速开发框架。
 
 - **渐进式**：所有 Builder 的 `build()` 都返回 Swing 原生组件，学习成本低。
 - **零侵入**：不改变既有 Swing 开发方式，原生组件、原生监听器随时可用。
 - **融合**：整合 FlatLaf、MigLayout、modal-dialog、SwingX 的能力。
-- **单一工厂**：所有组件从 `SwingNext.*` 一个入口进入，不维护多个分散工厂。
+- **单一工厂**：所有组件从 `Swinglet.*` 一个入口进入，不维护多个分散工厂。
 - **图片查看器**：内置 `JImageViewer`，支持缩放、拖动、旋转、目录导航、缩略图、全屏、幻灯片。
 - **事件总线**：`JEventPanel` 在挂载/卸载时自动注册/反注册 EventBus，跨组件通信不再手工管理订阅。
 - **多选组件**：`JMultiSelectComboBox` 支持搜索、复选框、全选/反选/清空、禁用项和摘要展示。
@@ -16,7 +16,7 @@
 
 **已跑通**：
 
-- M0：Builder 核心抽象、统一 `SwingNext` 工厂、Button / Label / TextField / Panel / Frame。
+- M0：Builder 核心抽象、统一 `Swinglet` 工厂、Button / Label / TextField / Panel / Frame。
 - `TextField`：FlatLaf 前置/后置图标与组件、数字输入、正则校验、内容内边距、聚焦全选、清除按钮。
 - `PasswordField`：reveal 按钮、Caps Lock 提示、自定义回显字符、前置/后置、正则校验。
 - `JDateTimePicker`：日期 / 日期时间 / 时间三种模式，年月可点击进入网格，支持秒、min/max 和今日高亮。
@@ -38,7 +38,7 @@
   `xTaskPane` / `xTaskPaneContainer` / `xCollapsiblePane` / `xTitledPanel` / `xHeader`。
 - `JImageViewer`：打开/异步加载、适应窗口、滚轮/按钮缩放、拖动平移、视图旋转、状态栏、
   目录上一张/下一张、缩略图胶片条、全屏、幻灯片、拖放、键盘快捷键。
-- `JEventPanel`：`SwingNext.panel(...)` 默认构建，`addNotify` 注册 EventBus、
+- `JEventPanel`：`Swinglet.panel(...)` 默认构建，`addNotify` 注册 EventBus、
   `removeNotify` 反注册、`dispose` 清理；`on(Class, Consumer)` handler 保证在 EDT。
 - `JMultiSelectComboBox`：搜索、复选框列表、全选/反选/清空、禁用项、摘要文本、立即生效；
   `JPopupMenu` 内含搜索框和操作栏。
@@ -66,22 +66,22 @@ SwingX 进阶组件、查看器进阶（EXIF/动图等）。
 ## 快速开始
 
 ```java
-import buddha.swingnext.SwingNext;
+import buddha.swinglet.Swinglet;
 
 public final class QuickStart {
 
     public static void main(String[] args) {
-        SwingNext.install();
-        SwingNext.onEdt(QuickStart::show);
+        Swinglet.install();
+        Swinglet.onEdt(QuickStart::show);
     }
 
     private static void show() {
-        SwingNext.frame("swingnext")
+        Swinglet.frame("swinglet")
                 .size(640, 360)
                 .center()
-                .content(SwingNext.panel("fill, insets 24")
-                        .add(SwingNext.label("Hello, swingnext").title())
-                        .add(SwingNext.button("确定")
+                .content(Swinglet.panel("fill, insets 24")
+                        .add(Swinglet.label("Hello, swinglet").title())
+                        .add(Swinglet.button("确定")
                                 .primary()
                                 .onClick(event -> System.out.println("clicked"))
                                 .build())
@@ -96,10 +96,10 @@ public final class QuickStart {
 SwingX 组件统一使用 `x` 前缀，和标准 Swing 组件区分：
 
 ```java
-import buddha.swingnext.SwingNext;
+import buddha.swinglet.Swinglet;
 import org.jdesktop.swingx.JXTable;
 
-JXTable table = SwingNext.xTable(
+JXTable table = Swinglet.xTable(
                 new Object[][]{{"Alice", "Admin"}, {"Bob", "User"}},
                 new String[]{"Name", "Role"})
         .columnControl(true)
@@ -110,12 +110,12 @@ JXTable table = SwingNext.xTable(
 ### 图片查看器
 
 ```java
-import buddha.swingnext.SwingNext;
-import buddha.swingnext.component.JImageViewer;
+import buddha.swinglet.Swinglet;
+import buddha.swinglet.component.JImageViewer;
 
 import java.io.File;
 
-JImageViewer viewer = SwingNext.imageViewer()
+JImageViewer viewer = Swinglet.imageViewer()
         .thumbnails(true)
         .build();
 
@@ -127,15 +127,15 @@ viewer.open(new File("photo.jpg"));
 `TextFieldBuilder` 提供 FlatLaf 的前置/后置能力、数字输入和正则校验，底层仍是原生 `JTextField`。
 
 ```java
-import buddha.swingnext.SwingNext;
+import buddha.swinglet.Swinglet;
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 
 import javax.swing.JTextField;
 
-JTextField search = SwingNext.textField()
+JTextField search = Swinglet.textField()
         .placeholder("搜索组件、文档…")
         .leadingIcon(new FlatSVGIcon("icons/search.svg", 16, 16))
-        .trailingComponent(SwingNext.button("搜索").ghost())
+        .trailingComponent(Swinglet.button("搜索").ghost())
         .clearButton(true)
         .padding(6, 4, 6, 4)
         .selectAllOnFocus(true)
@@ -150,14 +150,14 @@ JTextField search = SwingNext.textField()
 #### 数字输入
 
 ```java
-JTextField quantity = SwingNext.textField()
+JTextField quantity = Swinglet.textField()
         .number(false)          // 整数，不允许负号
-        .trailingComponent(SwingNext.label("个").muted())
+        .trailingComponent(Swinglet.label("个").muted())
         .build();
 
-JTextField price = SwingNext.textField()
+JTextField price = Swinglet.textField()
         .number(2)              // 最多两位小数，允许负号
-        .leadingComponent(SwingNext.label("￥").muted())
+        .leadingComponent(Swinglet.label("￥").muted())
         .build();
 ```
 
@@ -169,7 +169,7 @@ JTextField price = SwingNext.textField()
 #### 正则校验
 
 ```java
-JTextField phone = SwingNext.textField()
+JTextField phone = Swinglet.textField()
         .placeholder("11 位手机号")
         .regex("1\\d{10}", "请输入 11 位手机号")
         .onValidation(valid -> submit.setEnabled(valid))  // submit 为表单提交按钮
@@ -187,12 +187,12 @@ JTextField phone = SwingNext.textField()
 ### 密码框增强
 
 ```java
-import buddha.swingnext.SwingNext;
+import buddha.swinglet.Swinglet;
 import com.formdev.flatlaf.extras.FlatSVGIcon;
 
 import javax.swing.JPasswordField;
 
-JPasswordField password = SwingNext.passwordField()
+JPasswordField password = Swinglet.passwordField()
         .placeholder("请输入密码")
         .leadingIcon(new FlatSVGIcon("icons/lock.svg", 16, 16))
         .showRevealButton(true)     // 眼睛按钮，临时显示明文
@@ -213,10 +213,10 @@ JPasswordField password = SwingNext.passwordField()
 ### 开关
 
 ```java
-import buddha.swingnext.SwingNext;
-import buddha.swingnext.component.JSwitch;
+import buddha.swinglet.Swinglet;
+import buddha.swinglet.component.JSwitch;
 
-JSwitch notifications = SwingNext.switchButton("通知")
+JSwitch notifications = Swinglet.switchButton("通知")
         .hint("接收桌面通知和声音提醒")
         .icon(bellIcon)
         .selected(true)
@@ -239,12 +239,12 @@ JSwitch notifications = SwingNext.switchButton("通知")
 ### 描述列表
 
 ```java
-import buddha.swingnext.SwingNext;
-import buddha.swingnext.component.JDescription;
+import buddha.swinglet.Swinglet;
+import buddha.swinglet.component.JDescription;
 
-JDescription description = SwingNext.description()
+JDescription description = Swinglet.description()
         .title("订单详情")
-        .extra(SwingNext.button("复制").ghost().build())
+        .extra(Swinglet.button("复制").ghost().build())
         .columns(3)
         .item("Product", "Cloud Database")
         .item("Billing Mode", "Prepaid")
@@ -268,24 +268,24 @@ JDescription description = SwingNext.description()
 ### 日期时间选择器
 
 ```java
-import buddha.swingnext.SwingNext;
-import buddha.swingnext.component.JDateTimePicker;
+import buddha.swinglet.Swinglet;
+import buddha.swinglet.component.JDateTimePicker;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
-JDateTimePicker date = SwingNext.datePicker(LocalDate.of(2026, 12, 13))
+JDateTimePicker date = Swinglet.datePicker(LocalDate.of(2026, 12, 13))
         .minDate(LocalDate.of(2020, 1, 1))
         .maxDate(LocalDate.of(2030, 12, 31))
         .build();
 
-JDateTimePicker dateTime = SwingNext.dateTimePicker()
+JDateTimePicker dateTime = Swinglet.dateTimePicker()
         .dateTime(LocalDateTime.of(2026, 12, 13, 14, 30))
         .seconds(true)
         .build();
 
-JDateTimePicker time = SwingNext.timePicker(LocalTime.of(9, 15))
+JDateTimePicker time = Swinglet.timePicker(LocalTime.of(9, 15))
         .build();
 ```
 
@@ -315,12 +315,12 @@ JDateTimePicker time = SwingNext.timePicker(LocalTime.of(9, 15))
 ### 音频播放器
 
 ```java
-import buddha.swingnext.SwingNext;
-import buddha.swingnext.component.JAudioPlayer;
+import buddha.swinglet.Swinglet;
+import buddha.swinglet.component.JAudioPlayer;
 
 import java.io.File;
 
-JAudioPlayer player = SwingNext.audioPlayer(new File("music/midnight-city.wav"))
+JAudioPlayer player = Swinglet.audioPlayer(new File("music/midnight-city.wav"))
         .waveform(true)          // 波形 seek
         .volume(0.8f)
         .loop(false)
@@ -329,7 +329,7 @@ JAudioPlayer player = SwingNext.audioPlayer(new File("music/midnight-city.wav"))
         .build();
 
 // 紧凑布局
-JAudioPlayer compact = SwingNext.audioPlayer(new File("music/midnight-city.wav"))
+JAudioPlayer compact = Swinglet.audioPlayer(new File("music/midnight-city.wav"))
         .compact()
         .waveform(true)
         .build();
@@ -358,10 +358,10 @@ JAudioPlayer compact = SwingNext.audioPlayer(new File("music/midnight-city.wav")
 ### 确认 Popover
 
 ```java
-import buddha.swingnext.SwingNext;
-import buddha.swingnext.component.JConfirmPopover;
+import buddha.swinglet.Swinglet;
+import buddha.swinglet.component.JConfirmPopover;
 
-JConfirmPopover popover = SwingNext.confirmPopover()
+JConfirmPopover popover = Swinglet.confirmPopover()
         .title("删除这条记录？")
         .message("删除后无法恢复，请确认。")
         .confirmText("删除")
@@ -388,7 +388,7 @@ popover.show(deleteButton);
 ![异步处理中](docs/images/confirm-popover-busy.png)
 
 ```java
-SwingNext.confirmPopover()
+Swinglet.confirmPopover()
         .title("删除这条记录？")
         .message("操作会在后台执行，完成前请稍候。")
         .confirmText("删除")
@@ -401,22 +401,22 @@ SwingNext.confirmPopover()
 ### 全局 Loading
 
 ```java
-import buddha.swingnext.SwingNext;
+import buddha.swinglet.Swinglet;
 
 import java.time.Duration;
 
-SwingNext.loading()
+Swinglet.loading()
         .text("Loading")
         .timeout(Duration.ofSeconds(10))
         .onTimeout(() -> status.setText("加载超时"))
         .show(cardPanel);          // 只遮住目标组件
 
-SwingNext.loading()
+Swinglet.loading()
         .text("Loading")
         .timeout(Duration.ofSeconds(10))
         .showGlobal();             // 遮住当前活动窗口
 
-SwingNext.loading().close();
+Swinglet.loading().close();
 ```
 
 - 作用于目标组件或当前活动窗口；也可 `showGlobal(window)` 指定窗口。
@@ -430,7 +430,7 @@ SwingNext.loading().close();
 ### 通知
 
 ```java
-JNotification notification = SwingNext.notification("保存成功")
+JNotification notification = Swinglet.notification("保存成功")
         .message("用户资料已更新")
         .success()
         .timeout(Duration.ofSeconds(4))
@@ -452,7 +452,7 @@ notification.close();
 ### 轻量消息
 
 ```java
-JMessage message = SwingNext.message("This is a success message")
+JMessage message = Swinglet.message("This is a success message")
         .success()
         .duration(Duration.ofSeconds(3))
         .show(frame);
@@ -471,7 +471,7 @@ message.close();
 ### 抽屉
 
 ```java
-JDrawer drawer = SwingNext.drawer(content)
+JDrawer drawer = Swinglet.drawer(content)
         .title("订单详情")
         .description("右侧抽屉")
         .placement(DrawerPlacement.RIGHT)
@@ -496,7 +496,7 @@ drawer.close();
 ### 步骤条
 
 ```java
-JSteps steps = SwingNext.steps()
+JSteps steps = Swinglet.steps()
         .current(1)
         .item("填写信息", "填写用户基础资料")
         .item("确认订单", "核对商品、地址和金额")
@@ -515,7 +515,7 @@ JSteps steps = SwingNext.steps()
 ### 穿梭框
 
 ```java
-JTransfer<String> transfer = SwingNext.transfer(List.of(
+JTransfer<String> transfer = Swinglet.transfer(List.of(
                 TransferItem.of("alice", "Alice").description("产品设计师"),
                 TransferItem.of("bob", "Bob").description("前端工程师"),
                 TransferItem.of("carol", "Carol").description("后端工程师")))
@@ -540,7 +540,7 @@ JTransfer<String> transfer = SwingNext.transfer(List.of(
 PagedTableModel paged = new PagedTableModel(sourceModel, 8);
 JTable table = new JTable(paged);
 
-JPagination pagination = SwingNext.pagination(paged)
+JPagination pagination = Swinglet.pagination(paged)
         .pageSizeOptions(8, 16, 24)
         .showSizeChanger(true)
         .showQuickJumper(true)
@@ -560,7 +560,7 @@ JPagination pagination = SwingNext.pagination(paged)
 ### 树选择器
 
 ```java
-JTreeSelect<String> treeSelect = SwingNext.treeSelect(List.of(
+JTreeSelect<String> treeSelect = Swinglet.treeSelect(List.of(
                 TreeSelectNode.of("design", "设计")
                         .child(TreeSelectNode.of("ui", "UI 设计"))
                         .child(TreeSelectNode.of("ux", "UX 设计")),
@@ -586,7 +586,7 @@ JTreeSelect<String> treeSelect = SwingNext.treeSelect(List.of(
 ### Bean 表单
 
 ```java
-JForm<User> form = SwingNext.form(user)
+JForm<User> form = Swinglet.form(user)
         .field("name", "姓名", nameField)
         .field("age", "年龄", ageField)
         .field("role", "角色", roleCombo)
@@ -625,7 +625,7 @@ if (form.submit()) {
 ### 编辑模态框
 
 ```java
-JModal modal = SwingNext.modal(form)
+JModal modal = Swinglet.modal(form)
         .owner(frame)
         .title("编辑用户")
         .description("修改用户资料")
@@ -653,14 +653,14 @@ if (modal.showAndWait()) {
 `JEventPanel` 将 EventBus 生命周期收口到面板挂载/卸载：
 
 ```java
-import buddha.swingnext.component.JEventPanel;
-import buddha.swingnext.SwingNext;
+import buddha.swinglet.component.JEventPanel;
+import buddha.swinglet.Swinglet;
 
 public record UserSelected(long userId) {
 }
 
-JEventPanel panel = SwingNext.panel("fill, insets 16")
-        .add(SwingNext.label("用户详情"))
+JEventPanel panel = Swinglet.panel("fill, insets 16")
+        .add(Swinglet.label("用户详情"))
         .build();
 
 panel.on(UserSelected.class, event ->
@@ -678,10 +678,10 @@ panel.post(new UserSelected(42));
 ### 多选 ComboBox
 
 ```java
-import buddha.swingnext.SwingNext;
-import buddha.swingnext.component.JMultiSelectComboBox;
+import buddha.swinglet.Swinglet;
+import buddha.swinglet.component.JMultiSelectComboBox;
 
-JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
+JMultiSelectComboBox<User> combo = Swinglet.multiSelectComboBox(users)
         .itemText(User::name)
         .placeholder("选择用户")
         .searchable(true)
@@ -702,130 +702,130 @@ JMultiSelectComboBox<User> combo = SwingNext.multiSelectComboBox(users)
 
 ```bash
 # M0 基础 demo
-./gradlew :swingnext-demo:run
+./gradlew :swinglet-demo:run
 
 # JImageViewer
-./gradlew :swingnext-demo:imageViewer
+./gradlew :swinglet-demo:imageViewer
 
 # SwingX 组件画廊
-./gradlew :swingnext-demo:swingxGallery
+./gradlew :swinglet-demo:swingxGallery
 
 # EventBus / JEventPanel 通信
-./gradlew :swingnext-demo:eventBus
+./gradlew :swinglet-demo:eventBus
 
 # 文本框增强
-./gradlew :swingnext-demo:textField
+./gradlew :swinglet-demo:textField
 
 # 密码框增强
-./gradlew :swingnext-demo:passwordField
+./gradlew :swinglet-demo:passwordField
 
 # 开关
-./gradlew :swingnext-demo:switchDemo
+./gradlew :swinglet-demo:switchDemo
 
 # 描述列表
-./gradlew :swingnext-demo:descriptionDemo
+./gradlew :swinglet-demo:descriptionDemo
 
 # 日期时间选择器
-./gradlew :swingnext-demo:dateTimePicker
+./gradlew :swinglet-demo:dateTimePicker
 
 # 音频播放器
-./gradlew :swingnext-demo:audioPlayer
+./gradlew :swinglet-demo:audioPlayer
 
 # 确认 Popover
-./gradlew :swingnext-demo:confirmPopover
+./gradlew :swinglet-demo:confirmPopover
 
 # 全局 Loading
-./gradlew :swingnext-demo:loadingDemo
+./gradlew :swinglet-demo:loadingDemo
 
 # 通知
-./gradlew :swingnext-demo:notificationDemo
+./gradlew :swinglet-demo:notificationDemo
 
 # 轻量消息
-./gradlew :swingnext-demo:messageDemo
+./gradlew :swinglet-demo:messageDemo
 
 # 抽屉
-./gradlew :swingnext-demo:drawerDemo
+./gradlew :swinglet-demo:drawerDemo
 
 # 步骤条
-./gradlew :swingnext-demo:stepsDemo
+./gradlew :swinglet-demo:stepsDemo
 
 # 穿梭框
-./gradlew :swingnext-demo:transferDemo
+./gradlew :swinglet-demo:transferDemo
 
 # 分页器
-./gradlew :swingnext-demo:paginationDemo
+./gradlew :swinglet-demo:paginationDemo
 
 # 树选择器
-./gradlew :swingnext-demo:treeSelectDemo
+./gradlew :swinglet-demo:treeSelectDemo
 
 # Bean 编辑模态框
-./gradlew :swingnext-demo:modalDemo
+./gradlew :swinglet-demo:modalDemo
 
 # 多选 ComboBox
-./gradlew :swingnext-demo:multiSelectComboBox
+./gradlew :swinglet-demo:multiSelectComboBox
 ```
 
 无头生成截图：
 
 ```bash
-./gradlew :swingnext-demo:snapshot
-./gradlew :swingnext-demo:imageViewerSnapshot
-./gradlew :swingnext-demo:swingxGallerySnapshot
-./gradlew :swingnext-demo:eventBusSnapshot
-./gradlew :swingnext-demo:textFieldSnapshot
-./gradlew :swingnext-demo:passwordFieldSnapshot
-./gradlew :swingnext-demo:switchSnapshot
-./gradlew :swingnext-demo:descriptionSnapshot
-./gradlew :swingnext-demo:dateTimePickerSnapshot
+./gradlew :swinglet-demo:snapshot
+./gradlew :swinglet-demo:imageViewerSnapshot
+./gradlew :swinglet-demo:swingxGallerySnapshot
+./gradlew :swinglet-demo:eventBusSnapshot
+./gradlew :swinglet-demo:textFieldSnapshot
+./gradlew :swinglet-demo:passwordFieldSnapshot
+./gradlew :swinglet-demo:switchSnapshot
+./gradlew :swinglet-demo:descriptionSnapshot
+./gradlew :swinglet-demo:dateTimePickerSnapshot
 
 # 日期弹出层截图（测试类路径）
-./gradlew :swingnext-core:dateTimePickerPopupSnapshot
+./gradlew :swinglet-core:dateTimePickerPopupSnapshot
 
-./gradlew :swingnext-demo:audioPlayerSnapshot
-./gradlew :swingnext-core:confirmPopoverSnapshot
+./gradlew :swinglet-demo:audioPlayerSnapshot
+./gradlew :swinglet-core:confirmPopoverSnapshot
 
 # Loading 截图
-./gradlew :swingnext-demo:loadingSnapshot
+./gradlew :swinglet-demo:loadingSnapshot
 
 # 通知截图
-./gradlew :swingnext-demo:notificationSnapshot
+./gradlew :swinglet-demo:notificationSnapshot
 
 # 消息截图
-./gradlew :swingnext-demo:messageSnapshot
+./gradlew :swinglet-demo:messageSnapshot
 
 # 抽屉截图
-./gradlew :swingnext-demo:drawerSnapshot
+./gradlew :swinglet-demo:drawerSnapshot
 
 # 步骤条截图
-./gradlew :swingnext-demo:stepsSnapshot
+./gradlew :swinglet-demo:stepsSnapshot
 
 # 穿梭框截图
-./gradlew :swingnext-demo:transferSnapshot
+./gradlew :swinglet-demo:transferSnapshot
 
 # 分页器截图
-./gradlew :swingnext-demo:paginationSnapshot
+./gradlew :swinglet-demo:paginationSnapshot
 
 # 树选择器截图
-./gradlew :swingnext-demo:treeSelectSnapshot
+./gradlew :swinglet-demo:treeSelectSnapshot
 
 # Modal 截图
-./gradlew :swingnext-demo:modalSnapshot
-./gradlew :swingnext-demo:multiSelectComboBoxSnapshot
+./gradlew :swinglet-demo:modalSnapshot
+./gradlew :swinglet-demo:multiSelectComboBoxSnapshot
 ```
 
-截图输出在 `swingnext-demo/build/`。
+截图输出在 `swinglet-demo/build/`。
 
 ## 模块结构
 
 ```
-swingnext/
-├── swingnext-core/
-│   ├── SwingNext.java              统一工厂
+swinglet/
+├── swinglet-core/
+│   ├── Swinglet.java              统一工厂
 │   ├── builder/                    所有 Builder、构建契约、构建期样式（扁平）
 │   ├── component/                  所有自定义组件及其私有依赖（扁平）
 │   ├── event/                      EventBus 封装
 │   └── util/                       EDT 等工具
-├── swingnext-demo/                 示例应用与截图
+├── swinglet-demo/                 示例应用与截图
 └── docs/
     ├── PLAN.md                     架构与里程碑
     ├── PACKAGE_STRUCTURE.md        包结构约定
@@ -863,20 +863,20 @@ swingnext/
 
 ## 设计要点
 
-- **单一工厂**：`SwingNext` 是唯一组件入口。标准组件用 `button` / `label` / `textField` /
+- **单一工厂**：`Swinglet` 是唯一组件入口。标准组件用 `button` / `label` / `textField` /
   `passwordField` / `switchButton` / `description` / `datePicker` / `dateTimePicker` /
   `timePicker` / `audioPlayer` / `confirmPopover` / `loading` / `notification` /
   `message` / `drawer` / `steps` / `transfer` / `pagination` / `treeSelect` /
   `form` / `modal` / `panel` / `frame`；SwingX 组件用
   `xTable` / `xDatePicker` 等 `x` 前缀方法。
 - **Builder 类型公开**：`ButtonBuilder`、`PanelBuilder`、`JXTableBuilder` 等可用于声明变量或扩展，
-  日常从 `SwingNext` 进入。
+  日常从 `Swinglet` 进入。
 - `Builder<T>` 只有一个方法：`build()`，返回原生对象；Builder 一次性。
 - `customize(Consumer<T>)` 在最后执行，可覆盖任何默认值，是零侵入的逃生舱。
 - 容器同时接受 `Component` 和 `Builder<? extends Component>`。
 - `JImageViewer` 是框架提供的复合组件：`JToolBar` + 自绘 `ImageCanvas` + 状态栏 + 可选缩略图。
 - `JEventPanel` 是面板基类：挂载时注册 EventBus，卸载时反注册；`on(...)` 的 handler 在 EDT 执行。
-- `SwingNext.panel(...)` 默认返回 `JEventPanel`，因为 `JEventPanel extends JPanel`，现有代码仍可按 `JPanel` 使用。
+- `Swinglet.panel(...)` 默认返回 `JEventPanel`，因为 `JEventPanel extends JPanel`，现有代码仍可按 `JPanel` 使用。
 - `JMultiSelectComboBox` 是叶子控件：继承 `JPanel`，不自动接入 EventBus；选择变化用 listener 通知。
 - 主题、间距、字体、按钮语义统一收口；SwingX 的默认样式由 `SwingXStyles` 轻度对齐 FlatLaf。
 

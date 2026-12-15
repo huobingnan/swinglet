@@ -2,7 +2,7 @@
 
 > 状态：**P0 + COMPACT/波形已落地（2026-12-12）**。播放列表、自动折叠、流式引擎见 P1。
 >
-> 目标：为 swingnext 设计一个现代、可访问、可渐进增强的音频播放组件，
+> 目标：为 swinglet 设计一个现代、可访问、可渐进增强的音频播放组件，
 > 保持“Builder 入口 + 原生 Swing 落点 + 零侵入”的框架原则。
 
 ---
@@ -13,7 +13,7 @@
 
 | 目标 | 说明 |
 | :--- | :--- |
-| 原生 Swing | `JAudioPlayer` 是 `JEventPanel` 子类；`SwingNext.audioPlayer()` 返回 Builder，`build()` 返回原生组件 |
+| 原生 Swing | `JAudioPlayer` 是 `JEventPanel` 子类；`Swinglet.audioPlayer()` 返回 Builder，`build()` 返回原生组件 |
 | 现代播放器体验 | 播放/暂停、进度拖动、时间、音量、静音、循环、加载/错误状态；布局参考现代播放器 bar |
 | 渐进增强 | MVP 先做稳定可用的本地播放；播放列表、倍速、流媒体按阶段增加 |
 | 零侵入 | 不改变 Swing 使用方式；通过 Builder/公开方法/监听器接入，不强制 EventBus |
@@ -255,7 +255,7 @@ MVP 提供显式的 `BAR` / `COMPACT` 布局，不做自动折叠；按宽度自
 ### 4.1 类结构
 
 ```text
-buddha.swingnext.component
+buddha.swinglet.component
 ├── JAudioPlayer              // 对外组件：视图 + 控制器 + 状态
 ├── AudioTrack                // 曲目数据（URI、标题、艺术家、封面）
 ├── AudioPlayerLayout         // BAR / COMPACT
@@ -271,7 +271,7 @@ buddha.swingnext.component
 ├── AudioFileFilter           // 音频文件扩展名判断（包内）
 └── EllipsisLabel             // 省略号文本标签（包内）
 
-buddha.swingnext.builder
+buddha.swinglet.builder
 └── AudioPlayerBuilder
 ```
 
@@ -404,7 +404,7 @@ interface AudioEngine extends AutoCloseable {
 | AAC/M4A | 暂不支持 | Java Sound 无原生解码器，避免承诺 |
 
 **推荐策略**：核心只承诺 Java Sound 原生格式；MP3 作为可选 SPI 依赖文档说明，
-不默认打进 `swingnext-core`。如果希望开箱即用 MP3，再评估把 `mp3spi`
+不默认打进 `swinglet-core`。如果希望开箱即用 MP3，再评估把 `mp3spi`
 作为 `runtimeOnly`（LGPL 许可需在 README 标注）。这是需要你确认的决策之一。
 
 ### 4.8 图标与资源
@@ -421,7 +421,7 @@ interface AudioEngine extends AutoCloseable {
 ### 5.1 工厂与 Builder
 
 ```java
-JAudioPlayer player = SwingNext.audioPlayer()
+JAudioPlayer player = Swinglet.audioPlayer()
         .track(AudioTrack.of(file))
         .waveform(true)        // 波形 seek
         .volume(0.8f)          // 0..1
@@ -437,9 +437,9 @@ JAudioPlayer player = SwingNext.audioPlayer()
 也提供：
 
 ```java
-SwingNext.audioPlayer();          // 空播放器
-SwingNext.audioPlayer(file);      // 直接打开文件
-SwingNext.audioPlayer(track);     // 带元数据
+Swinglet.audioPlayer();          // 空播放器
+Swinglet.audioPlayer(file);      // 直接打开文件
+Swinglet.audioPlayer(track);     // 带元数据
 ```
 
 Builder 方法草案：
@@ -544,12 +544,12 @@ public record AudioTrack(
 ### 5.4 使用示例
 
 ```java
-JAudioPlayer player = SwingNext.audioPlayer()
+JAudioPlayer player = Swinglet.audioPlayer()
         .track(AudioTrack.of(new File("music/midnight-city.wav")))
         .autoplay(true)
         .build();
 
-JPanel bottomBar = SwingNext.panel("fillx, insets 0", "[grow,fill]", "[]")
+JPanel bottomBar = Swinglet.panel("fillx, insets 0", "[grow,fill]", "[]")
         .add(player, "growx")
         .build();
 ```
@@ -593,7 +593,7 @@ JPanel bottomBar = SwingNext.panel("fillx, insets 0", "[grow,fill]", "[]")
 
 ### 6.4 验收标准（MVP）
 
-- [ ] `SwingNext.audioPlayer()` 返回可用的 `JAudioPlayer`。
+- [ ] `Swinglet.audioPlayer()` 返回可用的 `JAudioPlayer`。
 - [ ] 本地 WAV/AU/AIFF 可打开、播放、暂停、停止、seek、循环。
 - [ ] 音量/静音可用；无音量控制时明确禁用。
 - [ ] BAR / COMPACT 布局在亮暗主题下正常。
@@ -610,7 +610,7 @@ JPanel bottomBar = SwingNext.panel("fillx, insets 0", "[grow,fill]", "[]")
 | :--- | :--- | :--- |
 | **P0 基础设施 ✅** | `AudioTrack`、`AudioPlayerState`、`AudioEngine`、`ClipAudioEngine`、时间格式化 | WAV 可 open/play/pause/seek；测试通过 |
 | **P0 组件与 UI ✅** | `JAudioPlayer` BAR 布局、传输控件、seek、时间、音量、封面/标题、空/错误状态 | demo 可播放；无头截图 |
-| **P0 Builder/集成 ✅** | `AudioPlayerBuilder`、`SwingNext.audioPlayer()`、拖放、监听器、键盘/可访问性 | 工厂与 Builder 测试；验收清单 |
+| **P0 Builder/集成 ✅** | `AudioPlayerBuilder`、`Swinglet.audioPlayer()`、拖放、监听器、键盘/可访问性 | 工厂与 Builder 测试；验收清单 |
 | **P1 体验增强** | 自动折叠、加载 spinner、时间气泡、溢出菜单、播放列表/下一首 | 视觉与交互验收 |
 | **P1 已完成** | COMPACT 布局、波形 seek | 已落地 |
 | **P1 格式** | 可选 MP3 SPI、OGG/FLAC 评估、元数据/封面读取 | 格式矩阵文档 + demo |
@@ -657,7 +657,7 @@ P0 已按 **单曲 + Clip 引擎 + BAR/COMPACT + 波形 seek + 完整状态机 +
 
 - `JAudioPlayer`：BAR/COMPACT 布局、播放/暂停/停止/循环、seek、时间、音量/静音、拖放、
   波形 seek、空/加载/就绪/播放/暂停/结束/错误状态。
-- `AudioPlayerBuilder` + `SwingNext.audioPlayer()`（空、File、AudioTrack 三种入口）。
+- `AudioPlayerBuilder` + `Swinglet.audioPlayer()`（空、File、AudioTrack 三种入口）。
 - `AudioEngine` / `ClipAudioEngine`：异步打开、时长/位置、seek、循环、音量控制。
 - 键盘：Space 播放/暂停、M 静音；seek 支持方向键/Page/Home/End。
 - 可访问性：按钮名称、seek 的 accessible description、44/32px 目标尺寸。
@@ -673,14 +673,14 @@ P0 已按 **单曲 + Clip 引擎 + BAR/COMPACT + 波形 seek + 完整状态机 +
   `AudioIcons.java`、`AudioTime.java`、`AudioFileFilter.java`、`EllipsisLabel.java`
 - `component/JAudioPlayer.java`
 - `builder/AudioPlayerBuilder.java`
-- `swingnext-demo/.../AudioPlayerDemo.java`、`AudioPlayerSnapshot.java`、`AudioDemoAudio.java`
+- `swinglet-demo/.../AudioPlayerDemo.java`、`AudioPlayerSnapshot.java`、`AudioDemoAudio.java`
 
 ### 验证
 
 - 新增 16 个音频相关用例（Builder、时间、状态机、假引擎、Clip 引擎、波形、紧凑布局）。
 - 当前总计 **117 个测试全部通过**；`clean build` 通过。
-- demo：`./gradlew :swingnext-demo:audioPlayer`
-- 截图：`./gradlew :swingnext-demo:audioPlayerSnapshot` → `build/audioplayer.png`
+- demo：`./gradlew :swinglet-demo:audioPlayer`
+- 截图：`./gradlew :swinglet-demo:audioPlayerSnapshot` → `build/audioplayer.png`
 
 ### P0 已知限制
 

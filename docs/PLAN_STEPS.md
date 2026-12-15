@@ -10,7 +10,7 @@
 ## 1. API
 
 ```java
-JSteps steps = SwingNext.steps()
+JSteps steps = Swinglet.steps()
         .current(1)
         .item("填写信息", "填写用户基础资料")
         .item("确认订单", "核对商品、地址和金额")
@@ -21,7 +21,7 @@ JSteps steps = SwingNext.steps()
 垂直和点击：
 
 ```java
-JSteps steps = SwingNext.steps()
+JSteps steps = Swinglet.steps()
         .current(0)
         .vertical()
         .clickable(true)
@@ -110,7 +110,7 @@ steps.setOrientation(StepsOrientation.VERTICAL);
 ## 4. 自定义图标与点击
 
 ```java
-JSteps steps = SwingNext.steps()
+JSteps steps = Swinglet.steps()
         .item(StepItem.of("上传")
                 .description("选择文件")
                 .icon(myIcon))
@@ -133,13 +133,13 @@ JSteps steps = SwingNext.steps()
 - 截图：
 
 ```bash
-./gradlew :swingnext-demo:stepsSnapshot
+./gradlew :swinglet-demo:stepsSnapshot
 ```
 
 - demo：
 
 ```bash
-./gradlew :swingnext-demo:stepsDemo
+./gradlew :swinglet-demo:stepsDemo
 ```
 
 当前全量测试 **227 个全部通过**；`clean build` 通过。

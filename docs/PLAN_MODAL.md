@@ -28,7 +28,7 @@ JForm<T>                      JModal
 ## 2. JForm
 
 ```java
-JForm<User> form = SwingNext.form(user)
+JForm<User> form = Swinglet.form(user)
         .field("name", "姓名", nameField)
         .field("age", "年龄", ageField)
         .field("role", "角色", roleCombo)
@@ -143,7 +143,7 @@ LocalDate/LocalDateTime/LocalTime。
 ## 5. JModal
 
 ```java
-JModal modal = SwingNext.modal(form)
+JModal modal = Swinglet.modal(form)
         .owner(frame)
         .title("编辑用户")
         .description("修改用户资料")
@@ -188,13 +188,13 @@ if (modal.showAndWait()) {
 - 截图：
 
 ```bash
-./gradlew :swingnext-demo:modalSnapshot
+./gradlew :swinglet-demo:modalSnapshot
 ```
 
 - demo：
 
 ```bash
-./gradlew :swingnext-demo:modalDemo
+./gradlew :swinglet-demo:modalDemo
 ```
 
 当前全量测试 **227 个全部通过**；`clean build` 通过。

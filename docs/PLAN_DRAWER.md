@@ -9,7 +9,7 @@
 ## 1. API
 
 ```java
-JDrawer drawer = SwingNext.drawer(content)
+JDrawer drawer = Swinglet.drawer(content)
         .title("订单详情")
         .description("右侧抽屉")
         .placement(DrawerPlacement.RIGHT)
@@ -99,13 +99,13 @@ JDrawer (JPanel, BorderLayout)
 - 截图：
 
 ```bash
-./gradlew :swingnext-demo:drawerSnapshot
+./gradlew :swinglet-demo:drawerSnapshot
 ```
 
 - demo：
 
 ```bash
-./gradlew :swingnext-demo:drawerDemo
+./gradlew :swinglet-demo:drawerDemo
 ```
 
 当前全量测试 **227 个全部通过**；`clean build` 通过。

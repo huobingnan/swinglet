@@ -8,10 +8,10 @@
 
 ## 1. 本次目标
 
-1. 把 SwingX 的增强组件接入 `SwingNext` 单一工厂，不新增分散的工厂类。
+1. 把 SwingX 的增强组件接入 `Swinglet` 单一工厂，不新增分散的工厂类。
 2. 实现一个可嵌入的图片查看器组件，工业级基础能力（打开、缩放、适应窗口、拖动、旋转、状态栏、拖放）。
 3. 保持 M0 的约定：`build()` 返回 Swing 组件、Builder 一次性、`customize(...)` 逃生舱。
-4. 不破坏现有 `SwingNext.button / label / textField / panel / frame` API。
+4. 不破坏现有 `Swinglet.button / label / textField / panel / frame` API。
 
 ---
 
@@ -106,24 +106,24 @@ SwingX **其实带了一个 `JXImageView`**，但它比较基础：
 
 ### 3.1 工厂与命名（推荐：显式 opt-in）
 
-所有 SwingX 组件仍然从 `SwingNext` 进入，统一加 `x` 前缀，和标准 Swing 组件区分：
+所有 SwingX 组件仍然从 `Swinglet` 进入，统一加 `x` 前缀，和标准 Swing 组件区分：
 
 ```java
-JXTable table = SwingNext.xTable(model)
+JXTable table = Swinglet.xTable(model)
         .columnControl(true)
         .packAll()
         .build();
 
-JXDatePicker picker = SwingNext.xDatePicker(new Date())
+JXDatePicker picker = Swinglet.xDatePicker(new Date())
         .formats("yyyy-MM-dd")
         .build();
 
-JXTaskPane pane = SwingNext.xTaskPane("高级设置")
+JXTaskPane pane = Swinglet.xTaskPane("高级设置")
         .collapsed(true)
         .content(content)
         .build();
 
-JXSearchField search = SwingNext.xSearchField()
+JXSearchField search = Swinglet.xSearchField()
         .instantSearch(true)
         .onSearch(text -> ...)
         .build();
@@ -140,7 +140,7 @@ xTreeTable / xMultiSplitPane        （第二批）
 xImageView                          （可选，若需要保留 SwingX 原始查看器）
 ```
 
-不推荐把 `SwingNext.table()` 直接改成 `JXTable`：
+不推荐把 `Swinglet.table()` 直接改成 `JXTable`：
 
 - 标准 `JTable` 仍然有用，强迫所有用户接受 SwingX 会增加不可控项。
 - “渐进式”要求用户能选择增强程度。
@@ -178,7 +178,7 @@ public final class JXTableBuilder extends ComponentBuilder<JXTable, JXTableBuild
 
 ### 3.3 样式方案
 
-新增 `buddha.swingnext.builder.SwingXStyles`，在 `SwingNext.install()` 中调用：
+新增 `buddha.swinglet.builder.SwingXStyles`，在 `Swinglet.install()` 中调用：
 
 - 字体统一取 `UIManager.getFont("Label.font")`。
 - 颜色统一取 FlatLaf 的 `Panel.background`、`Label.foreground`、`Component.borderColor`。
@@ -196,7 +196,7 @@ public final class JXTableBuilder extends ComponentBuilder<JXTable, JXTableBuild
 | 方案 | 优点 | 代价 |
 | :--- | :--- | :--- |
 | A. 保留在 core，`api` 依赖（推荐） | 单一工厂最自然；类型可直接使用 | 所有使用者继承 LGPL 2.1 依赖；体积 +1.4MB |
-| B. 拆 `swingnext-swingx` 可选模块 | core 保持轻/纯许可 | 工厂被拆成两个入口，违背“一个工厂”；需要额外模块 |
+| B. 拆 `swinglet-swingx` 可选模块 | core 保持轻/纯许可 | 工厂被拆成两个入口，违背“一个工厂”；需要额外模块 |
 
 如果未来要发布纯 Apache 2.0 的 core，建议走 B；当前为了“一个工厂”和开发速度，建议 A，并在 README/许可证说明中写明 SwingX LGPL 2.1。
 
@@ -242,7 +242,7 @@ public final class JXTableBuilder extends ComponentBuilder<JXTable, JXTableBuild
 ### 4.3 架构
 
 ```
-buddha.swingnext.component
+buddha.swinglet.component
 ├── JImageViewer.java          // 公开组件，extends JEventPanel
 ├── ImageCanvas.java           // 包内可见，自绘 canvas
 ├── ImageTransform.java        // 纯计算：fit/zoom/pan/rotate（可单测）
@@ -250,7 +250,7 @@ buddha.swingnext.component
 ├── ImageFileFilter.java       // 文件选择器过滤器
 └── ThumbnailStrip.java        // 缩略图条
 
-buddha.swingnext.builder
+buddha.swinglet.builder
 └── JImageViewerBuilder.java   // Builder
 ```
 
@@ -260,7 +260,7 @@ buddha.swingnext.builder
 ### 4.4 API 草案
 
 ```java
-JImageViewer viewer = SwingNext.imageViewer()
+JImageViewer viewer = Swinglet.imageViewer()
         .toolbar(true)
         .statusBar(true)
         .dragAndDrop(true)
@@ -346,7 +346,7 @@ File getFile();
 
 | 阶段 | 内容 | 验收 |
 | :--- | :--- | :--- |
-| **S0 集成骨架** | 修复/确认 EventBus 行；`SwingXStyles`；`SwingNext.x*` 工厂；先做 `xTable` + `xDatePicker` 两个样板 | 构建通过；两个组件可显示；样式可接受 |
+| **S0 集成骨架** | 修复/确认 EventBus 行；`SwingXStyles`；`Swinglet.x*` 工厂；先做 `xTable` + `xDatePicker` 两个样板 | 构建通过；两个组件可显示；样式可接受 |
 | **S1 SwingX 核心集** | 3.1 第一批组件 + builders + 测试 + `SwingXGallery` | 画廊可运行；11+ 新测试通过 |
 | **S2 SwingX 进阶** | TreeTable、MultiSplitPane、ErrorPane、LoginPane 等按需 | 按反馈 |
 | **I1 图片查看器 MVP** | 4.2 MVP + `JImageViewerDemo` + 测试 | 可打开/缩放/拖动/旋转/拖放；截图 |
@@ -367,7 +367,7 @@ SwingX 核心集随后补齐。若更想先要增强组件，也可以 S0 → S1
 | 无头 rollover 异常 | 测试失败 | 测试关闭 rollover；避免 resize |
 | 查看器 transform 数学复杂 | 缩放/旋转错位 | 抽出 `ImageTransform` 纯函数 + 单测 |
 | 大图/动图/OOM | 打开大图卡顿或崩溃 | 异步加载；首版限制；后续 subsampling |
-| 工厂方法膨胀 | `SwingNext` 过大 | 分区注释；SwingX 统一 `x` 前缀；必要时再评估命名空间 |
+| 工厂方法膨胀 | `Swinglet` 过大 | 分区注释；SwingX 统一 `x` 前缀；必要时再评估命名空间 |
 
 ---
 
@@ -389,7 +389,7 @@ SwingX 核心集随后补齐。若更想先要增强组件，也可以 S0 → S1
 
 - 构建恢复：SwingX `api` 依赖 + EventBus Java 依赖。
 - `SwingXStyles`：TaskPane 平色、DatePicker 字体/边框、TaskPane 字体颜色。
-- 15 个 SwingX Builder + `SwingNext.x*` 工厂方法：
+- 15 个 SwingX Builder + `Swinglet.x*` 工厂方法：
   `xTable` / `xTree` / `xList` / `xComboBox` / `xDatePicker` / `xMonthView` /
   `xBusyLabel` / `xHyperlink` / `xSearchField` / `xStatusBar` / `xTaskPane` /
   `xTaskPaneContainer` / `xCollapsiblePane` / `xTitledPanel` / `xHeader`。
@@ -405,12 +405,12 @@ SwingX 核心集随后补齐。若更想先要增强组件，也可以 S0 → S1
 
 - `./gradlew clean build` 通过。
 - 本专项相关 30 个用例通过（SwingX 17 + 查看器 13）；叠加原有 11 个、事件总线 8 个、多选 ComboBox 24 个，当前总计 73 个。
-- `./gradlew :swingnext-demo:imageViewerSnapshot` 与
-  `./gradlew :swingnext-demo:swingxGallerySnapshot` 可生成无头截图。
+- `./gradlew :swinglet-demo:imageViewerSnapshot` 与
+  `./gradlew :swinglet-demo:swingxGallerySnapshot` 可生成无头截图。
 
 ### 后续
 
 - M1/M2 原有组件与弹框/主题。
 - SwingX 进阶组件（TreeTable、MultiSplitPane、ErrorPane 等）。
 - JImageViewer 进阶：EXIF、动图 GIF、SVG、胶片条增强、编辑/保存。
-- EventBus 目前提供 `buddha.swingnext.event.Events` 基础封装，暂未用于查看器内部（查看器使用 Swing 原生监听/属性变更）。
+- EventBus 目前提供 `buddha.swinglet.event.Events` 基础封装，暂未用于查看器内部（查看器使用 Swing 原生监听/属性变更）。
