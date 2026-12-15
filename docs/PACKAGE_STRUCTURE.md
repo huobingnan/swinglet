@@ -9,15 +9,30 @@
 - **`component`**：自定义运行时组件，以及它们私有的运行时依赖。
 - **`builder`**：`Builder` 契约、构建基础设施、所有 Builder，以及构建期支撑（变体、样式）。
 - **`event` / `util`**：事件总线与 EDT 等基础设施，不属于组件或构建器。
-- **`Swinglet`**：根包里的统一门面，只做工厂、安装和转发。
+- **`Swinglet`**：位于 `swinglet-all` 的根包，统一门面，只做工厂、图标转发、安装和调度。
+- **`swinglet-core`**：只包含 `builder` / `component` / `event` / `util`，不包含也不依赖应用门面。
 
 类多了以后用**类名前缀**区分职责，而不是继续拆子包。
 
 ## 目录树
 
 ```text
+swinglet-all/src/main/java/buddha/swinglet/
+└── Swinglet.java                 统一工厂 + 图标使用 API + 外观安装
+
+swinglet-icon/src/main/java/buddha/swinglet/icon/
+├── SvgIcons.java                  SVG 到标准 Icon 的渲染工厂
+├── IconLibrary.java               图标库提供者 SPI
+├── IconLibraries.java             SPI 发现与图标查询门面
+├── IconLibraryRegistry.java       包内发现、校验和查询
+└── ...
+
+swinglet-icon-antd/src/main/java/buddha/swinglet/icon/antd/
+├── AntdIcons.java                 生成的两个风格枚举
+├── AntdIconLibrary.java           SPI 提供者
+└── ...
+
 swinglet-core/src/main/java/buddha/swinglet/
-├── Swinglet.java                 统一工厂 + 外观安装
 ├── builder/
 │   ├── Builder.java
 │   ├── AbstractBuilder.java
@@ -155,12 +170,14 @@ swinglet-core/src/main/java/buddha/swinglet/
 ## 依赖方向
 
 ```text
-Swinglet (root)
-   ├──────────────► util
-   └──► builder
-          ├──► component ──► event / JDK / FlatLaf
-          ├──► util
-          └──► JDK / FlatLaf / SwingX
+Swinglet (swinglet-all, root)
+   ├──► builder / util (swinglet-core)
+   ├──► SvgIcons / IconLibraries (swinglet-icon)
+   └──► 图标库提供者（swinglet-icon-antd，经 SPI 在运行时发现）
+
+swinglet-core: builder ──► component ──► event / JDK / FlatLaf
+                     └──► util
+                     └──► JDK / FlatLaf / SwingX
 ```
 
 规则：
@@ -168,9 +185,13 @@ Swinglet (root)
 1. `component` **不能** import `builder`，也不能 import 根包 `Swinglet`。
 2. `builder` 可以 import `component`；不能反向依赖 `Swinglet`。
 3. `component` 可以依赖 `event`、`util`、Swing/FlatLaf 等运行时库。
-4. `Swinglet` 作为门面，可以 import `builder`，但不承载组件实现。
+4. `Swinglet`（`swinglet-all`）作为门面，可以 import `builder` 和图标门面，但不承载组件或图标实现。
 5. `FrameBuilder` 使用 `util.Edt`，不 import `Swinglet`，避免根包与 builder 的循环依赖。
-6. `demo` 只依赖 `swinglet-core` 的公开 API。
+6. `swinglet-core` 不依赖 `swinglet-all`、`swinglet-icon` 或图标库模块；core 测试不得引入
+   `swinglet-all`，只能直接使用 Builder / 组件 / `Edt`。
+7. 图标库提供者实现 `swinglet-icon` 的 `IconLibrary` 并注册 SPI，不依赖 `swinglet-all`；
+   新图标库只需加入 classpath，无需修改 `Swinglet`。
+8. `swinglet-all` 用 `api` 聚合 core、icon、icon-antd；`demo` 只依赖 `swinglet-all`。
 
 ## 命名与归属
 
@@ -180,7 +201,9 @@ Swinglet (root)
 | 组件私有辅助类 | `component` | `ImageCanvas`、`MultiSelectPopup`、`MultiSelectModel`、`CheckListRenderer` |
 | Builder（`XxxBuilder`） | `builder` | `ButtonBuilder`、`JXTableBuilder`、`JImageViewerBuilder` |
 | 构建期枚举/样式 | `builder` | `ButtonVariant`、`ButtonStyles`、`SwingXStyles` |
-| 统一工厂方法 | 根包 `Swinglet` | `Swinglet.multiSelectComboBox(...)`、`Swinglet.dropdown(...)` |
+| 统一工厂方法 / 图标使用 | `swinglet-all` 根包 `Swinglet` | `Swinglet.multiSelectComboBox(...)`、`Swinglet.icon(...)` |
+| SVG 渲染、SPI 与发现门面 | `swinglet-icon` | `SvgIcons`、`IconLibrary`、`IconLibraries` |
+| 图标库提供者 | 独立 `swinglet-icon-*` 模块 | `AntdIconLibrary` |
 | 事件/EDT 基础设施 | `event` / `util` | `Events`、`Edt` |
 
 > 判断规则：运行时组件及其私有依赖放 `component`；只在构建阶段使用的 Builder、变体、样式放 `builder`。
@@ -251,5 +274,8 @@ swinglet-core/src/test/java/buddha/swinglet/
 - 新增 Builder → 直接放 `builder/<Name>Builder.java`。
 - 新增组件变体/样式 → 放 `builder`。
 - 新增工厂方法 → 只加到 `Swinglet`。
+- 新增外部图标库 → 新建 `swinglet-icon-*` 模块，实现 `IconLibrary` 并注册 SPI，
+  通常通过 `SvgIcons` 渲染资源；不要修改 `Swinglet` 或让提供者依赖 `swinglet-all`。
+- 新增图标使用入口 → 只加到 `swinglet-all` 的 `Swinglet`，底层仍委托 `swinglet-icon`。
 - 检查依赖方向：`component` 不能反向依赖 `builder`，`builder` 不能依赖 `Swinglet`。
 - 类数量继续增长时，优先考虑拆模块，而不是重新引入子包。

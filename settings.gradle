@@ -1,3 +1,6 @@
 rootProject.name = 'swinglet'
+include 'swinglet-icon'
+include 'swinglet-icon-antd'
+include 'swinglet-all'
 include 'swinglet-core'
 include 'swinglet-demo'

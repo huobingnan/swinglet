@@ -42,24 +42,31 @@ import buddha.swinglet.builder.JXTitledPanelBuilder;
 import buddha.swinglet.builder.JXTreeBuilder;
 import buddha.swinglet.builder.SwingXStyles;
 import buddha.swinglet.builder.FrameBuilder;
+import buddha.swinglet.icon.IconLibraries;
+import buddha.swinglet.icon.SvgIcons;
 import buddha.swinglet.util.Edt;
 import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.themes.FlatMacDarkLaf;
 
 import javax.swing.ComboBoxModel;
+import javax.swing.Icon;
 import javax.swing.ListModel;
 import javax.swing.UIManager;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
 import javax.swing.tree.TreeModel;
 import java.io.File;
+import java.net.URL;
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Date;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.Callable;
 
 /**
- * 框架统一入口：组件工厂、外观安装、EDT 调度。
+ * 框架统一入口：组件工厂、图标使用、外观安装、EDT 调度。
  */
 public final class Swinglet {
 
@@ -689,6 +696,125 @@ public final class Swinglet {
      */
     public static <E> MultiSelectComboBoxBuilder<E> multiSelectComboBox(Collection<E> items) {
         return new MultiSelectComboBoxBuilder<>(items);
+    }
+
+    // ---------------------------------------------------------------------
+    // 图标
+    // ---------------------------------------------------------------------
+
+    /**
+     * 使用默认尺寸 24 创建已发现图标库中的图标。
+     *
+     * <p>图标库通过 {@link java.util.ServiceLoader} 发现；例如 Ant Design 图标库的标识为
+     * {@code "antd"}，图标名形如 {@code "home-outlined"}、{@code "star-filled"}。</p>
+     *
+     * @param library 图标库标识
+     * @param name    图标名
+     * @return 标准图标
+     * @throws IllegalArgumentException 图标库或图标不存在
+     */
+    public static Icon icon(String library, String name) {
+        return IconLibraries.icon(library, name);
+    }
+
+    /**
+     * 创建已发现图标库中指定尺寸的图标。
+     *
+     * @param library 图标库标识
+     * @param name    图标名
+     * @param size    逻辑像素边长，必须大于 0
+     * @return 标准图标
+     * @throws IllegalArgumentException 图标库或图标不存在，或尺寸非法
+     */
+    public static Icon icon(String library, String name, int size) {
+        return IconLibraries.icon(library, name, size);
+    }
+
+    /**
+     * 返回已发现的图标库标识，按标识排序。
+     *
+     * @return 图标库标识列表
+     */
+    public static List<String> iconLibraries() {
+        return IconLibraries.libraries();
+    }
+
+    /**
+     * 返回指定图标库的全部图标名，按名称排序。
+     *
+     * @param library 图标库标识
+     * @return 图标名集合
+     * @throws IllegalArgumentException 图标库不存在
+     */
+    public static Set<String> iconNames(String library) {
+        return IconLibraries.iconNames(library);
+    }
+
+    /**
+     * 从 classpath 资源创建使用固有尺寸的 SVG 图标。
+     *
+     * @param resource classpath 资源路径，可带或不带前导 {@code /}
+     * @return 标准图标
+     * @throws IllegalArgumentException 资源不存在或不是有效 SVG
+     */
+    public static Icon svg(String resource) {
+        return SvgIcons.resource(resource);
+    }
+
+    /**
+     * 从 classpath 资源创建指定尺寸的 SVG 图标。
+     *
+     * @param resource classpath 资源路径，可带或不带前导 {@code /}
+     * @param width    逻辑宽度，必须大于 0
+     * @param height   逻辑高度，必须大于 0
+     * @return 标准图标
+     */
+    public static Icon svg(String resource, int width, int height) {
+        return SvgIcons.resource(resource, width, height);
+    }
+
+    /**
+     * 从 URL 创建使用固有尺寸的 SVG 图标。
+     *
+     * @param url SVG 地址
+     * @return 标准图标
+     */
+    public static Icon svg(URL url) {
+        return SvgIcons.of(url);
+    }
+
+    /**
+     * 从 URL 创建指定尺寸的 SVG 图标。
+     *
+     * @param url    SVG 地址
+     * @param width  逻辑宽度，必须大于 0
+     * @param height 逻辑高度，必须大于 0
+     * @return 标准图标
+     */
+    public static Icon svg(URL url, int width, int height) {
+        return SvgIcons.of(url, width, height);
+    }
+
+    /**
+     * 从本地文件创建使用固有尺寸的 SVG 图标。
+     *
+     * @param file SVG 文件
+     * @return 标准图标
+     */
+    public static Icon svg(Path file) {
+        return SvgIcons.of(file);
+    }
+
+    /**
+     * 从本地文件创建指定尺寸的 SVG 图标。
+     *
+     * @param file   SVG 文件
+     * @param width  逻辑宽度，必须大于 0
+     * @param height 逻辑高度，必须大于 0
+     * @return 标准图标
+     */
+    public static Icon svg(Path file, int width, int height) {
+        return SvgIcons.of(file, width, height);
     }
 
     private static int nonNegativeGap(int gap) {

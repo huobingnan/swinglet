@@ -27,6 +27,74 @@ subprojects {
     }
 }
 
+project(':swinglet-icon') {
+    version = rootProject.properties['swinglet-icon.version']
+
+    def flatlafVersion = rootProject.properties['swinglet-icon.flatlaf.version']
+    def jsvgVersion = rootProject.properties['swinglet-icon.jsvg.version']
+    dependencies {
+        implementation "com.formdev:flatlaf:$flatlafVersion"
+        implementation "com.formdev:flatlaf-extras:$flatlafVersion"
+        runtimeOnly "com.github.weisj:jsvg:$jsvgVersion"
+
+        testImplementation platform('org.junit:junit-bom:5.11.4')
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+}
+
+project(':swinglet-icon-antd') {
+    version = rootProject.properties['swinglet-icon-antd.version']
+
+    sourceSets {
+        tools {
+            java.srcDir 'src/tools/java'
+        }
+    }
+
+    dependencies {
+        api project(':swinglet-icon')
+
+        testImplementation platform('org.junit:junit-bom:5.11.4')
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+
+    tasks.register('generateAntdIcons', JavaExec) {
+        group = 'generation'
+        description = 'Regenerate Ant Design icon resources from an unpacked @ant-design/icons-svg package.'
+        dependsOn sourceSets.tools.classesTaskName
+        classpath = sourceSets.tools.runtimeClasspath
+        mainClass = 'buddha.swinglet.icon.antd.tools.AntdIconGenerator'
+
+        def upstream = project.findProperty('upstreamDir')
+        def moduleDir = projectDir.absolutePath
+        if (upstream != null) {
+            args upstream.toString(), moduleDir
+        }
+        doFirst {
+            if (upstream == null) {
+                throw new GradleException(
+                        'Pass -PupstreamDir=<unpacked @ant-design/icons-svg package directory>')
+            }
+        }
+    }
+}
+
+project(':swinglet-all') {
+    version = rootProject.properties['swinglet-all.version']
+
+    dependencies {
+        api project(':swinglet-core')
+        api project(':swinglet-icon')
+        api project(':swinglet-icon-antd')
+
+        testImplementation platform('org.junit:junit-bom:5.11.4')
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+        testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    }
+}
+
 project(':swinglet-core') {
     version = rootProject.properties['swinglet-core.version']
 
@@ -70,7 +138,7 @@ project(':swinglet-demo') {
     apply plugin: 'application'
 
     dependencies {
-        implementation project(':swinglet-core')
+        implementation project(':swinglet-all')
     }
 
     application {

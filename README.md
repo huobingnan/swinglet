@@ -5,12 +5,15 @@
 - **渐进式**：所有 Builder 的 `build()` 都返回 Swing 原生组件，学习成本低。
 - **零侵入**：不改变既有 Swing 开发方式，原生组件、原生监听器随时可用。
 - **融合**：整合 FlatLaf、MigLayout、modal-dialog、SwingX 的能力。
-- **单一工厂**：所有组件从 `Swinglet.*` 一个入口进入，不维护多个分散工厂。
+- **单一工厂**：所有组件和图标从 `Swinglet.*` 一个入口进入，不维护多个分散工厂。
+- **聚合入口**：`swinglet-all` 聚合核心组件、图标引擎和图标库，通常只需依赖这一个模块。
 - **图片查看器**：内置 `JImageViewer`，支持缩放、拖动、旋转、目录导航、缩略图、全屏、幻灯片。
 - **事件总线**：`JEventPanel` 在挂载/卸载时自动注册/反注册 EventBus，跨组件通信不再手工管理订阅。
 - **多选组件**：`JMultiSelectComboBox` 支持搜索、复选框、全选/反选/清空、禁用项和摘要展示。
 - **下拉菜单**：`JDropdown` 支持点击/悬停/右键触发、12 种位置、子菜单、禁用项和自定义弹层。
 - **日志视图**：`JLogView` 只读展示流式日志，支持 ANSI 颜色、等级着色、自动跟随和有界缓冲。
+- **SVG 图标**：独立 `swinglet-icon` 模块把 SVG 渲染为标准 `Icon`，使用 FlatLaf SVG 能力但不暴露其类型。
+- **Ant Design 图标库**：`swinglet-icon-antd` 内置 Ant Design Icons 4.6.0 的 Outlined / Filled 图标。
 
 ![JImageViewer](docs/images/jimageviewer.png)
 
@@ -49,6 +52,13 @@
   `JPopupMenu` 内含搜索框和操作栏。
 - `JAudioPlayer`：BAR / COMPACT 布局、波形 seek、异步打开、播放/暂停/停止/循环、
   音量/静音、拖放、状态/进度监听；WAV/AU/AIFF 开箱即用。
+- `swinglet-icon`：独立 SVG 图标模块，支持 classpath 资源、URL、文件与固有/指定尺寸，
+  返回标准 `javax.swing.Icon`；支持亮暗变体和 `currentColor`；通过 `IconLibrary` SPI 和
+  `IconLibraries` 门面发现第三方图标库，不向外暴露 FlatLaf/JSVG 类型。
+- `swinglet-icon-antd`：封装 Ant Design Icons 4.6.0 的 Outlined 447 个、Filled 251 个图标，
+  通过枚举目录和 SPI 提供者 `antd` 返回标准 `Icon`；资源归一化为 `currentColor` 和 24px 固有尺寸。
+- `swinglet-all`：迁入统一入口 `Swinglet` 并提供应用侧图标 API，包含图标库查询、图标库图标
+  和直接 SVG 图标的创建。
 
 下一步：音频播放列表/自动折叠/加载动画/流式引擎、M1/M2 常用组件与弹框/主题、
 SwingX 进阶组件、查看器进阶（EXIF/动图等）。
@@ -69,6 +79,9 @@ SwingX 进阶组件、查看器进阶（EXIF/动图等）。
 > 因此本项目固定使用 11.4.3。
 
 ## 快速开始
+
+应用侧依赖 `swinglet-all`。`Swinglet` 位于该模块，包名仍为 `buddha.swinglet`；只依赖
+`swinglet-core` 时可直接使用各个 Builder。
 
 ```java
 import buddha.swinglet.Swinglet;
@@ -95,6 +108,83 @@ public final class QuickStart {
     }
 }
 ```
+
+### 图标
+
+应用侧依赖 `swinglet-all` 后，统一通过 `Swinglet` 使用由 SPI 发现的图标库或直接加载 SVG：
+
+```java
+import buddha.swinglet.Swinglet;
+
+import javax.swing.Icon;
+import javax.swing.JButton;
+
+Icon home = Swinglet.icon("antd", "home-outlined", 16);
+Icon star = Swinglet.icon("antd", "star-filled"); // 默认 24 逻辑像素
+Icon save = Swinglet.svg("icons/save.svg", 16, 16);
+
+JButton button = Swinglet.button("保存")
+        .icon(save)
+        .build();
+```
+
+- `icon(library, name[, size])` 按图标库标识和图标名创建图标；`iconLibraries()` 返回已发现的
+  库标识，`iconNames(library)` 返回该库支持的图标名。实现由第三方模块通过 SPI 注册。
+- `svg(...)` 支持 classpath 资源、URL 和本地文件；不传宽高时使用 SVG 固有尺寸，显式宽高按
+  逻辑像素由 FlatLaf 缩放。需要自定义 `ClassLoader` 等高级能力时继续使用 `SvgIcons`。
+- 颜色、尺寸、错误语义和底层 `SvgIcons` / `IconLibraries` 能力见下文及
+  [swinglet-icon/README.md](swinglet-icon/README.md)。
+
+#### 图标库 SPI
+
+`swinglet-icon` 定义图标库提供者接口，并用 `ServiceLoader` 发现第三方提供者：
+
+```java
+public interface IconLibrary {
+    String id();                        // 例如 "antd"
+    Set<String> iconNames();            // 例如 "home-outlined"
+    Icon icon(String name, int size);   // 标准 Icon，逻辑像素边长
+}
+```
+
+提供者放入 classpath 后由 `IconLibraries` 自动发现，应用无需改动：
+
+```java
+List<String> libraries = IconLibraries.libraries();
+Set<String> names = IconLibraries.iconNames("antd");
+Icon icon = IconLibraries.icon("antd", "home-outlined", 16);
+```
+
+- 提供者实现 `IconLibrary`，以 public 无参构造实例化，并在
+  `META-INF/services/buddha.swinglet.icon.IconLibrary` 中声明实现类；通常调用
+  `SvgIcons.resource(...)` 渲染自带的 SVG 资源。
+- 库标识全局唯一且不能为空白；图标名不能为空白。默认尺寸为 24 逻辑像素；未知库、未知图标、
+  非正尺寸抛 `IllegalArgumentException`；提供者加载失败或元数据冲突抛 `IllegalStateException`。
+- `IconLibraries` 只返回库标识、图标名和标准 `Icon`，不暴露提供者对象、FlatLaf 或 JSVG 类型。
+  发现使用当前线程上下文类加载器，提供者模块需对其可见；发现结果仅在成功后缓存。
+- `SvgIcons` 继续提供独立 SVG 来源加载：`resource(...)` 读取 classpath 资源，`of(URL)` /
+  `of(Path)` 读取 URL 或本地文件；classpath 资源支持 `_dark` 亮暗变体，图标中的
+  `currentColor` 跟随组件前景色，非正尺寸或损坏 SVG 在创建时即报 `IllegalArgumentException`。
+
+#### Ant Design 图标库
+
+`swinglet-icon-antd` 在 `swinglet-icon` 之上内置 Ant Design Icons 4.6.0，并注册提供者
+`antd`；`swinglet-all` 默认包含它：
+
+```java
+import buddha.swinglet.icon.antd.AntdIcons;
+
+Icon viaSpi = Swinglet.icon("antd", "search-outlined", 16);
+Icon typed = AntdIcons.Outlined.SEARCH.icon(16);
+Icon star = AntdIcons.Filled.STAR.icon(24);
+```
+
+- SPI 图标名为 `<源名>-outlined` 或 `<源名>-filled`，共 698 个；`AntdIcons.Outlined`（447 个）
+  和 `AntdIcons.Filled`（251 个）类型化枚举继续可用，常量名由上游文件名转为 `UPPER_SNAKE`。
+- 图标使用 `currentColor`，颜色跟随组件前景色和 FlatLaf 主题；TwoTone 图标使用固定
+  颜色，本模块暂不包含。
+- 只使用图标库时可依赖 `swinglet-icon-antd`（它会导出 `swinglet-icon` API）；上游版本、
+  资源归一化、重新生成和 MIT 许可说明见 [swinglet-icon-antd/README.md](swinglet-icon-antd/README.md)。
 
 ### SwingX 增强组件
 
@@ -892,8 +982,14 @@ JMultiSelectComboBox<User> combo = Swinglet.multiSelectComboBox(users)
 
 ```
 swinglet/
+├── swinglet-all/
+│   └── Swinglet.java              统一工厂 + 图标使用 API + 外观安装
+├── swinglet-icon/
+│   ├── SvgIcons.java              SVG 到标准 Icon 的渲染工厂
+│   ├── IconLibrary.java           图标库提供者 SPI
+│   └── IconLibraries.java         SPI 发现与图标查询门面
+├── swinglet-icon-antd/             Ant Design Icons 4.6.0 图标目录 + SPI 提供者
 ├── swinglet-core/
-│   ├── Swinglet.java              统一工厂
 │   ├── builder/                    所有 Builder、构建契约、构建期样式（扁平）
 │   ├── component/                  所有自定义组件及其私有依赖（扁平）
 │   ├── event/                      EventBus 封装
@@ -927,7 +1023,9 @@ swinglet/
 | 依赖 | 版本 | 协议 | 用途 |
 | :--- | :--- | :--- | :--- |
 | FlatLaf | 3.8 | Apache 2.0 | 现代 Look & Feel、客户端属性、主题 |
-| FlatLaf Extras | 3.8 | Apache 2.0 | SVG 图标（后续使用） |
+| FlatLaf Extras | 3.8 | Apache 2.0 | 组件增强、SVG 图标渲染（`swinglet-icon` 内部使用） |
+| JSVG | 2.2.0 | MIT | SVG 渲染（`swinglet-icon` 运行时依赖） |
+| Ant Design Icons | 4.6.0 | MIT | Outlined / Filled SVG 资源（`swinglet-icon-antd` 内置） |
 | MigLayout | 11.4.3 | BSD | 布局增强 |
 | modal-dialog | 2.6.2 | MIT | 现代弹框、Toast、抽屉（M2 使用） |
 | SwingX | 1.6.5-1 | **LGPL 2.1** | 增强组件（JXTable/Tree/DatePicker 等） |
@@ -942,6 +1040,11 @@ swinglet/
   `message` / `drawer` / `steps` / `transfer` / `pagination` / `treeSelect` /
   `form` / `modal` / `panel` / `frame`；SwingX 组件用
   `xTable` / `xDatePicker` 等 `x` 前缀方法。
+- **聚合模块**：`Swinglet` 位于 `swinglet-all`，该模块通过 `api` 聚合 `swinglet-core`、
+  `swinglet-icon` 和 `swinglet-icon-antd`；`swinglet-core` 不反向依赖聚合模块。
+- **图标隔离**：`swinglet-icon` 只向调用方提供标准 `Icon`，FlatLaf 的 SVG 实现和 JSVG
+  留在模块内部；第三方图标库通过 `IconLibrary` SPI 注册，由 `IconLibraries` 发现；
+  组件模块不反向依赖图标模块。
 - **Builder 类型公开**：`ButtonBuilder`、`PanelBuilder`、`JXTableBuilder` 等可用于声明变量或扩展，
   日常从 `Swinglet` 进入。
 - `Builder<T>` 只有一个方法：`build()`，返回原生对象；Builder 一次性。
@@ -955,14 +1058,16 @@ swinglet/
 
 ## 测试
 
-当前 227 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+当前 294 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
 JSwitch 状态/可访问性/Builder、JDescription 多列/跨列/分组、JLoading 配置与状态、
 JNotification 配置/关闭回调、JMessage 配置/关闭回调、JDrawer 方向/尺寸/关闭配置、
 JSteps 状态推导/边界/Builder、JTransfer 分发/移动/禁用项/按钮布局、
 JPagination 页码/每页条数/JTable 行映射、JTreeSelect 值/标签/多选校验、
 JForm Bean 绑定/类型转换/校验回滚、JModal 通用外壳/关闭前阻断、日期时间选择器、
 音频播放器状态引擎/波形/紧凑布局、确认 Popover 同步/异步流程、SwingX 组件工厂、
-查看器变换与文件加载、事件面板生命周期、多选 ComboBox。
+查看器变换与文件加载、事件面板生命周期、多选 ComboBox，以及 `swinglet-icon` 的
+SVG 渲染、图标库 SPI 发现、主题变体和 API 隔离、`swinglet-icon-antd` 的 698 个图标
+加载/绘制与资源归一化，和 `swinglet-all` 的统一图标入口。
 
 ## 许可证
 
