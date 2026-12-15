@@ -23,29 +23,24 @@ Icon local = SvgIcons.of(java.nio.file.Path.of("assets/logo.svg"));
 - classpath 资源支持 `_dark` 亮暗变体；SVG 的 `currentColor` 跟随绘制组件前景色。
 - 公共 API 不暴露 FlatLaf/JSVG 类型。
 
-### IconLibrary SPI
+### IconLibrary 与 IconLibraryProvider
 
-第三方图标库实现以下接口：
+`IconLibrary` 既是图标库实现契约，也是应用侧使用的类型化库句柄：
 
 ```java
 public interface IconLibrary {
-    String id();                        // 稳定的全局唯一标识，如 "antd"
+    String id();                        // 内部唯一性校验与展示，如 "antd"
     Set<String> iconNames();            // 该库的全部图标名
     Icon icon(String name, int size);   // 标准 Icon，size 为逻辑像素
 }
 ```
 
-实现类及注册步骤：
-
-1. 实现为 public、具有 public 无参构造的类；实例应无状态或线程安全。
-2. 用 `SvgIcons` 或自有 SVG 目录生成标准 `Icon`。
-3. 在 `META-INF/services/buddha.swinglet.icon.IconLibrary` 中写入实现类全限定名，每行一个。
-4. 保证实现类和资源对应用线程上下文类加载器可见。`ServiceLoader` 会使用上下文类加载器。
-
-示例：
+图标库模块应导出一个枚举常量作为库句柄（也可以提供普通类常量，但枚举最直观）：
 
 ```java
-public final class MyIconLibrary implements IconLibrary {
+public enum MyIconLibrary implements IconLibrary {
+    MY;
+
     @Override
     public String id() {
         return "my";
@@ -67,13 +62,39 @@ public final class MyIconLibrary implements IconLibrary {
 }
 ```
 
-```text
-META-INF/services/buddha.swinglet.icon.IconLibrary
-└── com.example.MyIconLibrary
+ServiceLoader 不能直接实例化枚举，因此 SPI 服务类型是 `IconLibraryProvider`：
+
+```java
+public interface IconLibraryProvider {
+    IconLibrary library();   // 返回 MyIconLibrary.MY 这样的库句柄
+}
 ```
 
-库标识和图标名不能为空白；库标识全局唯一。提供者的 `icon` 必须支持正数尺寸，对未知名称或
-非法尺寸抛出 `IllegalArgumentException`。默认尺寸由门面统一为 24 逻辑像素。
+一个注册示例：
+
+```java
+public final class MyIconLibraryProvider implements IconLibraryProvider {
+    public MyIconLibraryProvider() {
+    }
+
+    @Override
+    public IconLibrary library() {
+        return MyIconLibrary.MY;
+    }
+}
+```
+
+```text
+META-INF/services/buddha.swinglet.icon.IconLibraryProvider
+└── com.example.MyIconLibraryProvider
+```
+
+- Provider 类必须 public、具有 public 无参构造；`library()` 返回的句柄和图标名元数据不能为空。
+- 库标识全局唯一，仅用于发现时校验和展示，不作为门面查询参数；应用通过 `MyIconLibrary.MY`
+  这类句柄定位库，库写错时编译期即报错。
+- 图标实现应支持任意正数尺寸，对未知名称或非法尺寸抛出 `IllegalArgumentException`。
+- 实现应无状态或线程安全，保证 Provider 类、库句柄及资源对应用线程上下文类加载器可见。
+- 默认尺寸由门面统一为 24 逻辑像素。
 
 ### IconLibraries
 
@@ -81,11 +102,11 @@ META-INF/services/buddha.swinglet.icon.IconLibrary
 
 ```java
 import buddha.swinglet.icon.IconLibraries;
+import com.example.MyIconLibrary;
 
-List<String> libraries = IconLibraries.libraries();       // 按库标识排序
-Set<String> names = IconLibraries.iconNames("antd");      // 按图标名排序
-Icon home = IconLibraries.icon("antd", "home-outlined");  // 默认 24 逻辑像素
-Icon star = IconLibraries.icon("antd", "star-filled", 16);
+List<IconLibrary> libraries = IconLibraries.libraries();       // 已发现的库句柄，按 id 排序
+Set<String> names = IconLibraries.iconNames(MyIconLibrary.MY); // 按图标名排序
+Icon home = IconLibraries.icon(MyIconLibrary.MY, "home");      // 默认 24 逻辑像素
 ```
 
 行为约定：
@@ -93,9 +114,9 @@ Icon star = IconLibraries.icon("antd", "star-filled", 16);
 - 发现结果只在成功时缓存，门面线程安全；元数据会被复制为不可变集合。
 - 重复库标识、空白标识/图标名、提供者返回 null 元数据或图标、`ServiceLoader` 实例化失败都会
   抛 `IllegalStateException`，不会静默跳过。
-- 未知库、未知图标抛 `IllegalArgumentException`；空参数抛 `NullPointerException`；
-  `size <= 0` 抛 `IllegalArgumentException`。
-- 门面只返回库标识、图标名和标准 `Icon`，不暴露提供者实例。
+- 传入的库句柄未通过 SPI 注册、未知图标抛 `IllegalArgumentException`；空参数抛
+  `NullPointerException`；`size <= 0` 抛 `IllegalArgumentException`。
+- `libraries()` 返回不可变的 `IconLibrary` 句柄列表；不暴露 `IconLibraryProvider` 实例。
 
 ## 与 swinglet-all 的关系
 

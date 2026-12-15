@@ -37,22 +37,26 @@ Icon home = AntdIcons.Outlined.HOME.icon(); // 默认 24 逻辑像素
 
 ## SPI 提供者
 
-模块通过 `META-INF/services/buddha.swinglet.icon.IconLibrary` 注册
-`buddha.swinglet.icon.antd.AntdIconLibrary`：
+模块导出类型化库句柄 `AntdIconLibrary.ANTD`，并让
+`buddha.swinglet.icon.antd.AntdIconLibraryProvider` 在
+`META-INF/services/buddha.swinglet.icon.IconLibraryProvider` 中注册：
 
 - 库标识：`antd`
 - 图标名：`<源名>-outlined`、`<源名>-filled`，共 698 个（如 `home-outlined`、`star-filled`）
-- 提供者实现了 `swinglet-icon` 的 `IconLibrary` SPI；两个模块之间的依赖是 `api`，使用方
-  编译时可以直接访问 SPI 类型
+- `AntdIconLibrary` 是实现了 `IconLibrary` 的单常量枚举；`AntdIconLibraryProvider` 实现了
+  `IconLibraryProvider` 并返回 `AntdIconLibrary.ANTD`
+- 两个模块之间的依赖是 `api`，使用方编译时可以直接访问句柄和 SPI 类型
 
 ```java
 import buddha.swinglet.icon.IconLibraries;
+import buddha.swinglet.icon.antd.AntdIconLibrary;
 
-Icon icon = IconLibraries.icon("antd", "home-outlined", 16);
+Icon icon = IconLibraries.icon(AntdIconLibrary.ANTD, "home-outlined", 16);
 ```
 
-依赖 `swinglet-all` 时，`Swinglet.icon("antd", ...)`、`Swinglet.iconNames("antd")` 等应用入口
-会自动发现该提供者；`AntdIcons` 类型化枚举无需经过 SPI，继续可独立使用。
+依赖 `swinglet-all` 时，`Swinglet.icon(AntdIconLibrary.ANTD, ...)`、
+`Swinglet.iconNames(AntdIconLibrary.ANTD)` 等应用入口会自动发现该提供者；`AntdIcons`
+类型化枚举无需经过 SPI，继续可独立使用。
 
 ## 资源归一化
 

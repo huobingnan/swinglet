@@ -15,14 +15,14 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * 图标库提供者的校验、索引和查询实现。
+ * 图标库句柄的校验、索引和查询实现。
  */
 final class IconLibraryRegistry {
 
     static final int DEFAULT_ICON_SIZE = 24;
 
-    private final Map<String, IconLibrary> libraries;
-    private final Map<String, Set<String>> iconNames;
+    private final Map<String, RegisteredLibrary> byId;
+    private final List<IconLibrary> libraries;
 
     IconLibraryRegistry(Iterable<IconLibrary> providers) {
         Map<String, RegisteredLibrary> byId = new HashMap<>();
@@ -41,75 +41,88 @@ final class IconLibraryRegistry {
 
         List<RegisteredLibrary> sorted = new ArrayList<>(byId.values());
         sorted.sort(Comparator.comparing(RegisteredLibrary::id));
-        Map<String, IconLibrary> ordered = new LinkedHashMap<>();
-        Map<String, Set<String>> orderedNames = new LinkedHashMap<>();
+        Map<String, RegisteredLibrary> ordered = new LinkedHashMap<>();
+        List<IconLibrary> handles = new ArrayList<>(sorted.size());
         for (RegisteredLibrary library : sorted) {
-            ordered.put(library.id(), library.provider());
-            orderedNames.put(library.id(), library.names());
+            ordered.put(library.id(), library);
+            handles.add(library.provider());
         }
-        libraries = Collections.unmodifiableMap(ordered);
-        iconNames = Collections.unmodifiableMap(orderedNames);
+        this.byId = Collections.unmodifiableMap(ordered);
+        libraries = List.copyOf(handles);
     }
 
     static IconLibraryRegistry discover() {
-        List<IconLibrary> providers = new ArrayList<>();
+        List<IconLibraryProvider> providers = new ArrayList<>();
         try {
-            for (IconLibrary provider : ServiceLoader.load(IconLibrary.class)) {
+            for (IconLibraryProvider provider : ServiceLoader.load(IconLibraryProvider.class)) {
                 providers.add(provider);
             }
         } catch (ServiceConfigurationError ex) {
             throw new IllegalStateException("Failed to load icon library providers", ex);
         }
-        return new IconLibraryRegistry(providers);
+        return fromProviders(providers);
     }
 
-    List<String> libraryIds() {
-        return List.copyOf(libraries.keySet());
+    static IconLibraryRegistry fromProviders(Iterable<IconLibraryProvider> providers) {
+        List<IconLibrary> libraries = new ArrayList<>();
+        for (IconLibraryProvider provider : providers) {
+            Objects.requireNonNull(provider, "provider");
+            IconLibrary library;
+            try {
+                library = provider.library();
+            } catch (RuntimeException ex) {
+                throw new IllegalStateException("Icon library provider "
+                        + provider.getClass().getName() + " failed to return a library", ex);
+            }
+            if (library == null) {
+                throw new IllegalStateException("Icon library provider "
+                        + provider.getClass().getName() + " returned null library");
+            }
+            libraries.add(library);
+        }
+        return new IconLibraryRegistry(libraries);
     }
 
-    Set<String> iconNames(String library) {
-        Objects.requireNonNull(library, "library");
-        return requireLibrary(library).names;
+    List<IconLibrary> libraries() {
+        return libraries;
     }
 
-    Icon icon(String library, String name) {
+    Set<String> iconNames(IconLibrary library) {
+        return requireLibrary(library).names();
+    }
+
+    Icon icon(IconLibrary library, String name) {
         return icon(library, name, DEFAULT_ICON_SIZE);
     }
 
-    Icon icon(String library, String name, int size) {
+    Icon icon(IconLibrary library, String name, int size) {
         Objects.requireNonNull(library, "library");
         Objects.requireNonNull(name, "name");
         if (size <= 0) {
             throw new IllegalArgumentException("Icon size must be positive: " + size);
         }
-        LibraryEntry entry = requireLibrary(library);
+        RegisteredLibrary entry = requireLibrary(library);
         if (!entry.names().contains(name)) {
             throw new IllegalArgumentException(
-                    "Unknown icon '" + name + "' in library '" + library + "'");
+                    "Unknown icon '" + name + "' in library '" + entry.id() + "'");
         }
         Icon icon = entry.provider().icon(name, size);
         if (icon == null) {
-            throw new IllegalStateException("Icon library '" + library + "' returned null for '"
+            throw new IllegalStateException("Icon library '" + entry.id() + "' returned null for '"
                     + name + "'");
         }
         return icon;
     }
 
-    private LibraryEntry requireLibrary(String library) {
-        LibraryEntry entry = entry(library);
-        if (entry == null) {
-            throw new IllegalArgumentException("Unknown icon library '" + library
-                    + "' (available: " + libraryIds() + ")");
+    private RegisteredLibrary requireLibrary(IconLibrary library) {
+        Objects.requireNonNull(library, "library");
+        String id = library.id();
+        RegisteredLibrary registered = id == null ? null : byId.get(id);
+        if (registered == null) {
+            throw new IllegalArgumentException("Icon library '" + id
+                    + "' is not registered (available: " + List.copyOf(byId.keySet()) + ")");
         }
-        return entry;
-    }
-
-    private LibraryEntry entry(String library) {
-        IconLibrary provider = libraries.get(library);
-        if (provider == null) {
-            return null;
-        }
-        return new LibraryEntry(provider, iconNames.get(library));
+        return registered;
     }
 
     private static String requireId(IconLibrary provider, String providerClass) {
@@ -148,9 +161,6 @@ final class IconLibraryRegistry {
             copy.add(name);
         }
         return Collections.unmodifiableSet(copy);
-    }
-
-    private record LibraryEntry(IconLibrary provider, Set<String> names) {
     }
 
     private record RegisteredLibrary(String id, IconLibrary provider, Set<String> names) {

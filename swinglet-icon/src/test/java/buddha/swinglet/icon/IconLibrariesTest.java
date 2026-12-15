@@ -34,14 +34,14 @@ class IconLibrariesTest {
     };
 
     @Test
-    void discoversServiceProviderAndCreatesIcons() {
-        List<String> libraries = IconLibraries.libraries();
-        assertTrue(libraries.contains("test"));
-        assertEquals(Set.of("solid"), IconLibraries.iconNames("test"));
+    void discoversServiceProviderAndCreatesIconsWithTypedHandle() {
+        List<IconLibrary> libraries = IconLibraries.libraries();
+        assertTrue(libraries.contains(TestIconLibrary.TEST));
+        assertEquals(Set.of("solid"), IconLibraries.iconNames(TestIconLibrary.TEST));
 
-        Icon defaultSize = IconLibraries.icon("test", "solid");
-        Icon size24 = IconLibraries.icon("test", "solid", 24);
-        Icon size16 = IconLibraries.icon("test", "solid", 16);
+        Icon defaultSize = IconLibraries.icon(TestIconLibrary.TEST, "solid");
+        Icon size24 = IconLibraries.icon(TestIconLibrary.TEST, "solid", 24);
+        Icon size16 = IconLibraries.icon(TestIconLibrary.TEST, "solid", 16);
 
         assertEquals(size24.getIconWidth(), defaultSize.getIconWidth());
         assertTrue(size16.getIconWidth() < defaultSize.getIconWidth());
@@ -49,43 +49,48 @@ class IconLibrariesTest {
     }
 
     @Test
-    void facadeRejectsUnknownLibrariesIconsAndInvalidSize() {
+    void facadeRejectsUnregisteredAndUnknownHandlesAndInvalidSize() {
+        IconLibrary unregistered = fake("unregistered", Set.of("solid"), (name, size) -> DUMMY_ICON);
+
         assertThrows(NullPointerException.class, () -> IconLibraries.icon(null, "solid"));
-        assertThrows(NullPointerException.class, () -> IconLibraries.icon("test", null));
+        assertThrows(NullPointerException.class, () -> IconLibraries.icon(TestIconLibrary.TEST, null));
         assertThrows(NullPointerException.class, () -> IconLibraries.iconNames(null));
-        assertThrows(IllegalArgumentException.class, () -> IconLibraries.icon("missing", "solid"));
-        assertThrows(IllegalArgumentException.class, () -> IconLibraries.icon("test", "missing"));
+        assertThrows(IllegalArgumentException.class, () -> IconLibraries.icon(unregistered, "solid"));
+        assertThrows(IllegalArgumentException.class, () -> IconLibraries.iconNames(unregistered));
         assertThrows(IllegalArgumentException.class,
-                () -> IconLibraries.iconNames("missing"));
-        assertThrows(IllegalArgumentException.class, () -> IconLibraries.icon("test", "solid", 0));
+                () -> IconLibraries.icon(TestIconLibrary.TEST, "missing"));
+        assertThrows(IllegalArgumentException.class,
+                () -> IconLibraries.icon(TestIconLibrary.TEST, "solid", 0));
     }
 
     @Test
     void registrySortsLibrariesAndIconNames() {
-        IconLibraryRegistry registry = new IconLibraryRegistry(List.of(
-                fake("zeta", Set.of("two", "one"), (name, size) -> DUMMY_ICON),
-                fake("alpha", Set.of("single"), (name, size) -> DUMMY_ICON)));
+        IconLibrary zeta = fake("zeta", Set.of("two", "one"), (name, size) -> DUMMY_ICON);
+        IconLibrary alpha = fake("alpha", Set.of("single"), (name, size) -> DUMMY_ICON);
+        IconLibraryRegistry registry = new IconLibraryRegistry(List.of(zeta, alpha));
 
-        assertEquals(List.of("alpha", "zeta"), registry.libraryIds());
-        assertEquals(List.of("one", "two"), List.copyOf(registry.iconNames("zeta")));
+        assertEquals(List.of(alpha, zeta), registry.libraries());
+        assertEquals(List.of("one", "two"), List.copyOf(registry.iconNames(zeta)));
     }
 
     @Test
     void registryUsesDefaultSizeAndDelegatesLookup() {
         int[] requestedSize = {-1};
-        IconLibraryRegistry registry = new IconLibraryRegistry(List.of(
-                fake("alpha", Set.of("single"), (name, size) -> {
-                    requestedSize[0] = size;
-                    return DUMMY_ICON;
-                })));
+        IconLibrary alpha = fake("alpha", Set.of("single"), (name, size) -> {
+            requestedSize[0] = size;
+            return DUMMY_ICON;
+        });
+        IconLibrary unregistered = fake("missing", Set.of("single"), (name, size) -> DUMMY_ICON);
+        IconLibraryRegistry registry = new IconLibraryRegistry(List.of(alpha));
 
-        registry.icon("alpha", "single");
+        registry.icon(alpha, "single");
 
         assertEquals(24, requestedSize[0]);
+        assertThrows(IllegalArgumentException.class, () -> registry.icon(alpha, "missing", 16));
+        assertThrows(IllegalArgumentException.class, () -> registry.icon(alpha, "single", -1));
         assertThrows(IllegalArgumentException.class,
-                () -> registry.icon("alpha", "missing", 16));
-        assertThrows(IllegalArgumentException.class,
-                () -> registry.icon("alpha", "single", -1));
+                () -> registry.icon(unregistered, "single", 16));
+        assertThrows(IllegalArgumentException.class, () -> registry.iconNames(unregistered));
     }
 
     @Test
@@ -121,17 +126,40 @@ class IconLibrariesTest {
     }
 
     @Test
+    void providerFactoryRejectsInvalidProviders() {
+        IconLibraryProvider nullLibrary = () -> null;
+        IconLibraryProvider throwingProvider = () -> {
+            throw new IllegalStateException("boom");
+        };
+        IconLibraryProvider valid = () -> TestIconLibrary.TEST;
+
+        assertThrows(IllegalStateException.class,
+                () -> IconLibraryRegistry.fromProviders(List.of(nullLibrary)));
+        assertThrows(IllegalStateException.class,
+                () -> IconLibraryRegistry.fromProviders(List.of(throwingProvider)));
+        assertEquals(List.of(TestIconLibrary.TEST),
+                IconLibraryRegistry.fromProviders(List.of(valid)).libraries());
+    }
+
+    @Test
     void registrySnapshotsNamesAndRejectsNullIconResults() {
         Set<String> mutable = new TreeSet<>(Set.of("a"));
-        IconLibraryRegistry registry = new IconLibraryRegistry(List.of(
-                fake("lib", mutable, (name, size) -> DUMMY_ICON)));
+        IconLibrary library = fake("lib", mutable, (name, size) -> DUMMY_ICON);
+        IconLibraryRegistry registry = new IconLibraryRegistry(List.of(library));
         mutable.add("later");
 
-        assertEquals(Set.of("a"), registry.iconNames("lib"));
+        assertEquals(Set.of("a"), registry.iconNames(library));
 
-        IconLibraryRegistry nullResult = new IconLibraryRegistry(List.of(
-                fake("null", Set.of("a"), (name, size) -> null)));
-        assertThrows(IllegalStateException.class, () -> nullResult.icon("null", "a"));
+        IconLibrary nullResult = fake("null", Set.of("a"), (name, size) -> null);
+        IconLibraryRegistry nullRegistry = new IconLibraryRegistry(List.of(nullResult));
+        assertThrows(IllegalStateException.class, () -> nullRegistry.icon(nullResult, "a"));
+    }
+
+    @Test
+    void librariesListIsUnmodifiable() {
+        assertTrue(IconLibraries.libraries().contains(TestIconLibrary.TEST));
+        assertThrows(UnsupportedOperationException.class,
+                () -> IconLibraries.libraries().add(null));
     }
 
     private static IconLibrary fake(

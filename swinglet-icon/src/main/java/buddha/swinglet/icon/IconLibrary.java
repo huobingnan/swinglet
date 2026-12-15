@@ -4,20 +4,24 @@ import javax.swing.Icon;
 import java.util.Set;
 
 /**
- * 图标库提供者 SPI。
+ * 图标库句柄与实现契约。
  *
- * <p>第三方图标库实现本接口，并在
- * {@code META-INF/services/buddha.swinglet.icon.IconLibrary} 中声明实现类。
- * {@link IconLibraries} 会通过 {@link java.util.ServiceLoader} 发现这些提供者。</p>
+ * <p>一个图标库提供一个实现，通常是由图标库模块导出的枚举常量，例如
+ * {@code AntdIconLibrary.ANTD}。应用把这个实现作为类型安全的库句柄传给
+ * {@link IconLibraries}；这样无需用字符串指定图标库，拼写错误会在编译期暴露。</p>
  *
- * <p>实现类必须是 public 的、具有 public 无参构造方法的可实例化类。库标识和图标名在发现时
- * 校验；同一库标识只能由一个提供者声明。实现应为无状态或线程安全，因为实例会被缓存并由
- * 应用共享。</p>
+ * <p>图标库通过 {@link IconLibraryProvider} 注册到 SPI：
+ * {@code META-INF/services/buddha.swinglet.icon.IconLibraryProvider}。
+ * 库标识和图标名在发现时校验，同一库标识只能注册一次。实现应为无状态或线程安全，
+ * 因为实例会被缓存并由应用共享。</p>
  */
 public interface IconLibrary {
 
     /**
      * 返回稳定的图标库标识，例如 {@code "antd"}。
+     *
+     * <p>该标识用于 SPI 发现时的唯一性校验和展示，不作为门面的查询参数；应用应直接使用
+     * 图标库导出的实现常量定位库。</p>
      *
      * @return 非空、全局唯一的库标识
      */

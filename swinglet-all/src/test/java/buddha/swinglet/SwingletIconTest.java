@@ -1,6 +1,8 @@
 package buddha.swinglet;
 
+import buddha.swinglet.icon.IconLibrary;
 import buddha.swinglet.icon.antd.AntdIcons;
+import buddha.swinglet.icon.antd.AntdIconLibrary;
 import com.formdev.flatlaf.util.UIScale;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -23,31 +25,63 @@ class SwingletIconTest {
 
     @Test
     void discoversIconLibrariesAndCreatesIcons() {
-        List<String> libraries = Swinglet.iconLibraries();
-        Set<String> names = Swinglet.iconNames("antd");
+        List<IconLibrary> libraries = Swinglet.iconLibraries();
+        Set<String> names = Swinglet.iconNames(AntdIconLibrary.ANTD);
 
-        assertTrue(libraries.contains("antd"));
+        assertTrue(libraries.contains(AntdIconLibrary.ANTD));
         assertEquals(698, names.size());
         assertTrue(names.contains("home-outlined"));
         assertTrue(names.contains("star-filled"));
 
-        Icon icon = Swinglet.icon("antd", "home-outlined", 16);
+        Icon icon = Swinglet.icon(AntdIconLibrary.ANTD, "home-outlined", 16);
         Icon typed = AntdIcons.Outlined.HOME.icon(16);
         assertEquals(typed.getIconWidth(), icon.getIconWidth());
         assertEquals(typed.getIconHeight(), icon.getIconHeight());
-        assertEquals(Swinglet.icon("antd", "home-outlined", 24).getIconWidth(),
-                Swinglet.icon("antd", "home-outlined").getIconWidth());
+        assertEquals(Swinglet.icon(AntdIconLibrary.ANTD, "home-outlined", 24).getIconWidth(),
+                Swinglet.icon(AntdIconLibrary.ANTD, "home-outlined").getIconWidth());
     }
 
     @Test
-    void iconLookupReportsMissingLibraryIconAndInvalidSize() {
-        assertThrows(IllegalArgumentException.class, () -> Swinglet.icon("missing", "home-outlined"));
-        assertThrows(IllegalArgumentException.class, () -> Swinglet.icon("antd", "missing"));
-        assertThrows(IllegalArgumentException.class, () -> Swinglet.icon("antd", "home-outlined", 0));
-        assertThrows(IllegalArgumentException.class, () -> Swinglet.icon("antd", "home-outlined", -2));
+    void iconLookupRequiresTypedRegisteredHandle() {
+        IconLibrary unregistered = new IconLibrary() {
+            @Override
+            public String id() {
+                return "missing";
+            }
+
+            @Override
+            public Set<String> iconNames() {
+                return Set.of("home-outlined");
+            }
+
+            @Override
+            public Icon icon(String name, int size) {
+                throw new UnsupportedOperationException();
+            }
+        };
+
+        assertThrows(IllegalArgumentException.class, () -> Swinglet.icon(unregistered, "home-outlined"));
+        assertThrows(IllegalArgumentException.class, () -> Swinglet.iconNames(unregistered));
+        assertThrows(IllegalArgumentException.class, () -> Swinglet.icon(AntdIconLibrary.ANTD, "missing"));
+        assertThrows(IllegalArgumentException.class,
+                () -> Swinglet.icon(AntdIconLibrary.ANTD, "home-outlined", 0));
+        assertThrows(IllegalArgumentException.class,
+                () -> Swinglet.icon(AntdIconLibrary.ANTD, "home-outlined", -2));
         assertThrows(NullPointerException.class, () -> Swinglet.icon(null, "home-outlined"));
-        assertThrows(NullPointerException.class, () -> Swinglet.icon("antd", null));
-        assertThrows(IllegalArgumentException.class, () -> Swinglet.iconNames("missing"));
+        assertThrows(NullPointerException.class, () -> Swinglet.icon(AntdIconLibrary.ANTD, null));
+    }
+
+    @Test
+    void iconLookupsNoLongerAcceptStringLibraryIds() throws Exception {
+        assertThrows(NoSuchMethodException.class,
+                () -> Swinglet.class.getMethod("icon", String.class, String.class));
+        assertThrows(NoSuchMethodException.class,
+                () -> Swinglet.class.getMethod("icon", String.class, String.class, int.class));
+        assertThrows(NoSuchMethodException.class,
+                () -> Swinglet.class.getMethod("iconNames", String.class));
+        assertEquals(IconLibrary.class,
+                Swinglet.class.getMethod("icon", IconLibrary.class, String.class)
+                        .getParameterTypes()[0]);
     }
 
     @Test
@@ -98,7 +132,8 @@ class SwingletIconTest {
             return;
         }
         String name = type.getName();
-        assertTrue(name.startsWith("java.") || name.startsWith("javax."),
+        assertTrue(name.startsWith("java.") || name.startsWith("javax.")
+                        || name.equals("buddha.swinglet.icon.IconLibrary"),
                 () -> method + " exposes non-JDK type " + name);
     }
 

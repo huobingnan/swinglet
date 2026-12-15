@@ -12,9 +12,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class IconLibrariesApiTest {
 
+    private static final Set<String> ALLOWED_OWN_TYPES = Set.of(
+            "buddha.swinglet.icon.IconLibrary",
+            "buddha.swinglet.icon.IconLibraryProvider",
+            "buddha.swinglet.icon.IconLibraries");
+
     @Test
-    void publicApiExposesOnlyJdkAndIconTypes() throws Exception {
-        for (Class<?> type : new Class<?>[] {IconLibraries.class, IconLibrary.class}) {
+    void publicApiExposesOnlyJdkAndIconContractTypes() throws Exception {
+        for (Class<?> type : new Class<?>[] {
+                IconLibraries.class, IconLibrary.class, IconLibraryProvider.class}) {
             for (Method method : type.getDeclaredMethods()) {
                 if (!Modifier.isPublic(method.getModifiers())) {
                     continue;
@@ -27,7 +33,25 @@ class IconLibrariesApiTest {
         }
         assertEquals(Icon.class, IconLibrary.class.getMethod("icon", String.class, int.class)
                 .getReturnType());
+        assertEquals(IconLibrary.class,
+                IconLibraryProvider.class.getMethod("library").getReturnType());
         assertEquals(0, IconLibraries.class.getConstructors().length);
+    }
+
+    @Test
+    void iconLibraryLookupsUseTypedLibraryHandles() throws Exception {
+        for (Method method : IconLibraries.class.getDeclaredMethods()) {
+            if (!Modifier.isPublic(method.getModifiers()) || method.getName().equals("libraries")) {
+                continue;
+            }
+            assertTrue(method.getParameterCount() > 0, method.toString());
+            assertEquals(IconLibrary.class, method.getParameterTypes()[0], method.toString());
+        }
+        Method iconNames = IconLibraries.class.getMethod("iconNames", IconLibrary.class);
+        assertEquals(Set.class, iconNames.getReturnType());
+        assertEquals(String.class, IconLibraries.class
+                .getMethod("icon", IconLibrary.class, String.class, int.class)
+                .getParameterTypes()[1]);
     }
 
     private static void assertAllowedType(Class<?> type, Method method) {
@@ -38,7 +62,8 @@ class IconLibrariesApiTest {
             return;
         }
         String name = type.getName();
-        assertTrue(name.startsWith("java.") || name.startsWith("javax."),
-                () -> method + " exposes non-JDK type " + name);
+        assertTrue(name.startsWith("java.") || name.startsWith("javax.")
+                        || ALLOWED_OWN_TYPES.contains(name),
+                () -> method + " exposes disallowed type " + name);
     }
 }

@@ -42,6 +42,7 @@ import buddha.swinglet.builder.JXTitledPanelBuilder;
 import buddha.swinglet.builder.JXTreeBuilder;
 import buddha.swinglet.builder.SwingXStyles;
 import buddha.swinglet.builder.FrameBuilder;
+import buddha.swinglet.icon.IconLibrary;
 import buddha.swinglet.icon.IconLibraries;
 import buddha.swinglet.icon.SvgIcons;
 import buddha.swinglet.util.Edt;
@@ -705,48 +706,49 @@ public final class Swinglet {
     /**
      * 使用默认尺寸 24 创建已发现图标库中的图标。
      *
-     * <p>图标库通过 {@link java.util.ServiceLoader} 发现；例如 Ant Design 图标库的标识为
-     * {@code "antd"}，图标名形如 {@code "home-outlined"}、{@code "star-filled"}。</p>
+     * <p>图标库通过 {@link java.util.ServiceLoader} 发现，并以图标库导出的类型化句柄定位；
+     * 例如 Ant Design 图标库的句柄为 {@code AntdIconLibrary.ANTD}，图标名形如
+     * {@code "home-outlined"}、{@code "star-filled"}。</p>
      *
-     * @param library 图标库标识
+     * @param library 已注册的图标库句柄
      * @param name    图标名
      * @return 标准图标
      * @throws IllegalArgumentException 图标库或图标不存在
      */
-    public static Icon icon(String library, String name) {
+    public static Icon icon(IconLibrary library, String name) {
         return IconLibraries.icon(library, name);
     }
 
     /**
      * 创建已发现图标库中指定尺寸的图标。
      *
-     * @param library 图标库标识
+     * @param library 已注册的图标库句柄
      * @param name    图标名
      * @param size    逻辑像素边长，必须大于 0
      * @return 标准图标
      * @throws IllegalArgumentException 图标库或图标不存在，或尺寸非法
      */
-    public static Icon icon(String library, String name, int size) {
+    public static Icon icon(IconLibrary library, String name, int size) {
         return IconLibraries.icon(library, name, size);
     }
 
     /**
-     * 返回已发现的图标库标识，按标识排序。
+     * 返回已发现的图标库句柄，按库标识排序。
      *
-     * @return 图标库标识列表
+     * @return 图标库句柄列表
      */
-    public static List<String> iconLibraries() {
+    public static List<IconLibrary> iconLibraries() {
         return IconLibraries.libraries();
     }
 
     /**
      * 返回指定图标库的全部图标名，按名称排序。
      *
-     * @param library 图标库标识
+     * @param library 已注册的图标库句柄
      * @return 图标名集合
      * @throws IllegalArgumentException 图标库不存在
      */
-    public static Set<String> iconNames(String library) {
+    public static Set<String> iconNames(IconLibrary library) {
         return IconLibraries.iconNames(library);
     }
 
