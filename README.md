@@ -84,6 +84,36 @@ SwingX 进阶组件、查看器进阶（EXIF/动图等）。
 应用侧依赖 `swinglet-all`。`Swinglet` 位于该模块，包名仍为 `buddha.swinglet`；只依赖
 `swinglet-core` 时可直接使用各个 Builder。
 
+### 在本地其他工程中使用
+
+先在 swinglet 仓库根目录把库模块发布到 `GRADLE_USER_HOME` 下的本地 Maven 仓库
+（默认 `~/.gradle/maven-repository`，本机环境是 `~/env/maven-local-repo/maven-repository`）：
+
+```bash
+./gradlew publish
+```
+
+这会安装 `swinglet-core`、`swinglet-icon`、`swinglet-icon-antd` 和 `swinglet-all`
+（坐标为 `buddha:<module>:<version>`，当前版本 `0.0.1`）。本机已在
+`$GRADLE_USER_HOME/init.d/` 注册该仓库，因此其他本地 Gradle 工程只需依赖聚合模块：
+
+```groovy
+dependencies {
+    implementation 'buddha:swinglet-all:0.0.1'
+}
+```
+
+注意 `GRADLE_USER_HOME` 本身是 Gradle 的缓存目录，不是 Maven 本地仓库；
+`mavenLocal()` 默认读取的是 `~/.m2/repository`，与本仓库无关。没有该 init 脚本时，
+需要在 `repositories` 中显式加上仓库地址：
+
+```groovy
+repositories {
+    maven { url = uri("${gradle.gradleUserHomeDir}/maven-repository") }
+    mavenCentral()
+}
+```
+
 ```java
 import buddha.swinglet.Swinglet;
 

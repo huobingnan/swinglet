@@ -475,3 +475,30 @@ project(':swinglet-demo') {
         systemProperty 'java.awt.headless', 'true'
     }
 }
+
+// 发布到 GRADLE_USER_HOME/maven-repository 的本地 Maven 仓库，供本机其他 Gradle 工程共享。
+// 使用：./gradlew publish（publishToMavenLocal 仍然可用，写入默认的 ~/.m2/repository）
+['swinglet-core', 'swinglet-icon', 'swinglet-icon-antd', 'swinglet-all'].each { moduleName ->
+    project(":$moduleName") {
+        apply plugin: 'maven-publish'
+
+        java {
+            withSourcesJar()
+        }
+
+        publishing {
+            publications {
+                mavenJava(MavenPublication) {
+                    from components.java
+                }
+            }
+            repositories {
+                maven {
+                    name = 'localProjectRepository'
+                    // 写入 GRADLE_USER_HOME 下的本地 Maven 仓库，供本机其他 Gradle 工程共享。
+                    url = uri(new File(gradle.gradleUserHomeDir, 'maven-repository'))
+                }
+            }
+        }
+    }
+}
