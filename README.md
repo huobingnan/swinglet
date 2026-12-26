@@ -474,6 +474,8 @@ JAudioPlayer compact = Swinglet.audioPlayer(new File("music/midnight-city.wav"))
 - `BAR`：完整横向播放条，适合底部常驻。
 - `COMPACT`：紧凑条（约 380×64），适合侧栏、列表和空间受限区域。
 - 波形：异步提取音频峰值，作为 seek 条显示；未开启或提取失败时自动回落为普通滑轨。
+- 进度指示器是 4px 宽的 accent 竖条，落在已播放/未播放分界线上；滑块每次重绘都会先铺
+  父级底色，拖动不会留下拖影或残影。
 - 打开文件在后台线程执行，不阻塞 EDT；支持拖放本地音频文件。
 - `WAV / AU / AIFF` 开箱即用；MP3 需要安装 Java Sound SPI，例如：
 

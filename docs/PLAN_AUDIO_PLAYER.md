@@ -187,7 +187,11 @@ MVP 提供 **player bar + compact**；now playing card 放到 P1。
 - 时间标签用固定宽度或 tabular 字体，避免数字变化导致布局抖动。
 - P1：悬停/拖动时在 thumb 上方显示时间气泡。
 - 可选波形：异步提取峰值后，用柱状波形替代普通滑轨；已播放部分 accent，未播放部分
-  弱化色，thumb 用白色圆点 + accent 描边；未开启/提取失败时自动回落为普通滑轨。
+  弱化色；进度指示器是 4px 宽的 accent 圆角竖条（与波形带等高，落在已播放/未播放
+  分界线上）；未开启/提取失败时自动回落为普通滑轨。
+- 自绘滑块必须先铺父级背景色再绘制：`BasicSliderUI.paint` 只画轨道与 thumb，不擦背景，
+  非不透明滑块在局部重绘时会残留旧像素（拖动出现拖影、残留圆环）。见
+  `SolidBackgroundSliderUI`，并要求自绘元素不得越出滑块自身区域。
 
 ### 3.6 键盘与焦点
 
@@ -672,12 +676,15 @@ P0 已按 **单曲 + Clip 引擎 + BAR/COMPACT + 波形 seek + 完整状态机 +
 - `component/AudioSeekSlider.java`、`AudioWaveform.java`、`AudioPlayerLayout.java`、
   `AudioIcons.java`、`AudioTime.java`、`AudioFileFilter.java`、`EllipsisLabel.java`
 - `component/JAudioPlayer.java`
+- `component/AudioSeekSlider.java`、`component/SolidBackgroundSliderUI.java`（包内）
 - `builder/AudioPlayerBuilder.java`
 - `swinglet-demo/.../AudioPlayerDemo.java`、`AudioPlayerSnapshot.java`、`AudioDemoAudio.java`
 
 ### 验证
 
 - 新增 16 个音频相关用例（Builder、时间、状态机、假引擎、Clip 引擎、波形、紧凑布局）。
+- 新增 `AudioSeekSliderTest`：逐像素比对拖动后的画面与干净重绘（必须完全一致），
+  并校验指示器宽度 ≤ 6px 且不越出波形带。
 - 当前总计 **117 个测试全部通过**；`clean build` 通过。
 - demo：`./gradlew :swinglet-demo:audioPlayer`
 - 截图：`./gradlew :swinglet-demo:audioPlayerSnapshot` → `build/audioplayer.png`

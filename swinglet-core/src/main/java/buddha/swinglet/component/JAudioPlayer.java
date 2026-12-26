@@ -730,6 +730,7 @@ public final class JAudioPlayer extends JEventPanel {
         JSlider slider = new JSlider(0, 100, Math.round(volume * 100f));
         slider.setOpaque(false);
         slider.setFocusable(true);
+        slider.setUI(new SolidBackgroundSliderUI());
         slider.putClientProperty(FlatClientProperties.STYLE, "trackWidth: 3; trackArc: 999");
         slider.setPreferredSize(new Dimension(UIScale.scale(76), UIScale.scale(24)));
         slider.getAccessibleContext().setAccessibleName("音量");

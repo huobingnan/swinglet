@@ -148,6 +148,7 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── AudioEngine.java            播放引擎抽象（包内）
 │   ├── ClipAudioEngine.java        Clip 实现（包内）
 │   ├── AudioSeekSlider.java        进度条/波形 seek（包内）
+│   ├── SolidBackgroundSliderUI.java 自绘滑块底色（包内）
 │   ├── AudioWaveform.java          波形峰值提取（包内）
 │   ├── AudioIcons.java             矢量图标（包内）
 │   ├── AudioTime.java              时间格式化（包内）
