@@ -894,6 +894,9 @@ JMultiSelectComboBox<User> combo = Swinglet.multiSelectComboBox(users)
 
 ## 运行 demo
 
+> 下列 demo 任务统一注册在根目录的 `demo-configuration.gradle`（由 `build.gradle` 以
+> `apply from` 引入），新增 demo 时在该文件里加一行 `demo(...)` 或 `snapshot(...)` 即可。
+
 ```bash
 # M0 基础 demo
 ./gradlew :swinglet-demo:run

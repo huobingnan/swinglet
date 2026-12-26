@@ -1,0 +1,141 @@
+// swinglet-demo 的 demo 运行任务与无头截图任务。
+//
+// 由根 build.gradle 通过 `apply from` 引入，把 demo 相关的任务集中到一处，
+// 避免主构建脚本过于臃肿。
+//
+// 约定：
+//   demo(...)     -> group 'application'，启动一个 demo 窗口
+//   snapshot(...) -> group 'verification'，无头渲染一张截图到 build/*.png
+
+def demoProject = project(':swinglet-demo')
+
+/**
+ * 注册 demo 运行任务。
+ *
+ * @param name        任务名（./gradlew :swinglet-demo:<name>）
+ * @param mainClass   demo 主类
+ * @param description 任务描述
+ */
+def demo = { String name, String mainClass, String description ->
+    demoProject.tasks.register(name, JavaExec) {
+        it.group = 'application'
+        it.description = description
+        it.classpath = demoProject.sourceSets.main.runtimeClasspath
+        it.mainClass = mainClass
+    }
+}
+
+/**
+ * 注册无头截图任务。
+ *
+ * @param name        任务名（./gradlew :swinglet-demo:<name>）
+ * @param mainClass   截图主类
+ * @param description 任务描述
+ */
+def snapshot = { String name, String mainClass, String description ->
+    demoProject.tasks.register(name, JavaExec) {
+        it.group = 'verification'
+        it.description = description
+        it.classpath = demoProject.sourceSets.main.runtimeClasspath
+        it.mainClass = mainClass
+        it.systemProperty 'java.awt.headless', 'true'
+    }
+}
+
+// ------------------------------------------------------------------
+// demo 运行任务
+// ------------------------------------------------------------------
+
+demo('imageViewer', 'buddha.swinglet.demo.JImageViewerDemo',
+        'Run the JImageViewer demo.')
+demo('textField', 'buddha.swinglet.demo.TextFieldDemo',
+        'Run the enhanced JTextField demo.')
+demo('treeSelectDemo', 'buddha.swinglet.demo.TreeSelectDemo',
+        'Run the JTreeSelect demo.')
+demo('paginationDemo', 'buddha.swinglet.demo.PaginationDemo',
+        'Run the JPagination + JTable demo.')
+demo('transferDemo', 'buddha.swinglet.demo.TransferDemo',
+        'Run the JTransfer demo.')
+demo('stepsDemo', 'buddha.swinglet.demo.StepsDemo',
+        'Run the JSteps demo.')
+demo('messageDemo', 'buddha.swinglet.demo.MessageDemo',
+        'Run the JMessage demo.')
+demo('drawerDemo', 'buddha.swinglet.demo.DrawerDemo',
+        'Run the JDrawer demo.')
+demo('notificationDemo', 'buddha.swinglet.demo.NotificationDemo',
+        'Run the JNotification demo.')
+demo('modalDemo', 'buddha.swinglet.demo.ModalDemo',
+        'Run the JModal demo.')
+demo('loadingDemo', 'buddha.swinglet.demo.LoadingDemo',
+        'Run the JLoading demo.')
+demo('descriptionDemo', 'buddha.swinglet.demo.DescriptionDemo',
+        'Run the JDescription demo.')
+demo('switchDemo', 'buddha.swinglet.demo.SwitchDemo',
+        'Run the JSwitch demo.')
+demo('confirmPopover', 'buddha.swinglet.demo.ConfirmPopoverDemo',
+        'Run the confirm popover demo.')
+demo('dateTimePicker', 'buddha.swinglet.demo.DateTimePickerDemo',
+        'Run the date/time picker demo.')
+demo('audioPlayer', 'buddha.swinglet.demo.AudioPlayerDemo',
+        'Run the JAudioPlayer demo.')
+demo('passwordField', 'buddha.swinglet.demo.PasswordFieldDemo',
+        'Run the enhanced JPasswordField demo.')
+demo('multiSelectComboBox', 'buddha.swinglet.demo.MultiSelectComboBoxDemo',
+        'Run the JMultiSelectComboBox demo.')
+demo('dropdownDemo', 'buddha.swinglet.demo.DropdownDemo',
+        'Run the JDropdown demo.')
+demo('logViewDemo', 'buddha.swinglet.demo.LogViewDemo',
+        'Run the JLogView / ProcessBuilder demo.')
+demo('eventBus', 'buddha.swinglet.demo.EventBusDemo',
+        'Run the EventBus / JEventPanel demo.')
+demo('swingxGallery', 'buddha.swinglet.demo.SwingXGalleryDemo',
+        'Run the SwingX gallery demo.')
+
+// ------------------------------------------------------------------
+// 无头截图任务
+// ------------------------------------------------------------------
+
+snapshot('textFieldSnapshot', 'buddha.swinglet.demo.TextFieldSnapshot',
+        'Render the enhanced JTextField demo to build/textfield.png (headless).')
+snapshot('treeSelectSnapshot', 'buddha.swinglet.demo.TreeSelectSnapshot',
+        'Render JTreeSelect fields to build/tree-select.png (headless).')
+snapshot('paginationSnapshot', 'buddha.swinglet.demo.PaginationSnapshot',
+        'Render JTable + JPagination to build/pagination.png (headless).')
+snapshot('transferSnapshot', 'buddha.swinglet.demo.TransferSnapshot',
+        'Render JTransfer to build/transfer.png (headless).')
+snapshot('stepsSnapshot', 'buddha.swinglet.demo.StepsSnapshot',
+        'Render JSteps to build/steps.png (headless).')
+snapshot('messageSnapshot', 'buddha.swinglet.demo.MessageSnapshot',
+        'Render JMessage cards to build/message.png (headless).')
+snapshot('drawerSnapshot', 'buddha.swinglet.demo.DrawerSnapshot',
+        'Render the JDrawer to build/drawer.png (headless).')
+snapshot('notificationSnapshot', 'buddha.swinglet.demo.NotificationSnapshot',
+        'Render JNotification cards to build/notification.png (headless).')
+snapshot('modalSnapshot', 'buddha.swinglet.demo.ModalSnapshot',
+        'Render the JModal form to build/modal.png (headless).')
+snapshot('loadingSnapshot', 'buddha.swinglet.demo.LoadingSnapshot',
+        'Render the JLoading overlay to build/loading.png (headless).')
+snapshot('descriptionSnapshot', 'buddha.swinglet.demo.DescriptionSnapshot',
+        'Render the JDescription demo to build/description.png (headless).')
+snapshot('switchSnapshot', 'buddha.swinglet.demo.SwitchSnapshot',
+        'Render the JSwitch demo to build/switch.png (headless).')
+snapshot('dateTimePickerSnapshot', 'buddha.swinglet.demo.DateTimePickerSnapshot',
+        'Render the date/time picker demo to build/datetimepicker.png (headless).')
+snapshot('audioPlayerSnapshot', 'buddha.swinglet.demo.AudioPlayerSnapshot',
+        'Render the audio player to build/audioplayer.png (headless).')
+snapshot('passwordFieldSnapshot', 'buddha.swinglet.demo.PasswordFieldSnapshot',
+        'Render the enhanced JPasswordField demo to build/passwordfield.png (headless).')
+snapshot('eventBusSnapshot', 'buddha.swinglet.demo.EventBusSnapshot',
+        'Render the EventBus demo to build/eventbus.png (headless).')
+snapshot('multiSelectComboBoxSnapshot', 'buddha.swinglet.demo.MultiSelectComboBoxSnapshot',
+        'Render the multi-select field to build/multiselect-field.png (headless).')
+snapshot('dropdownSnapshot', 'buddha.swinglet.demo.DropdownSnapshot',
+        'Render the JDropdown demo to build/dropdown.png (headless).')
+snapshot('logViewSnapshot', 'buddha.swinglet.demo.LogViewSnapshot',
+        'Render the JLogView demo to build/logview.png (headless).')
+snapshot('imageViewerSnapshot', 'buddha.swinglet.demo.JImageViewerSnapshot',
+        'Render the JImageViewer demo to build/jimageviewer.png (headless).')
+snapshot('swingxGallerySnapshot', 'buddha.swinglet.demo.SwingXGallerySnapshot',
+        'Render the SwingX gallery to build/swingx-gallery.png (headless).')
+snapshot('snapshot', 'buddha.swinglet.demo.Snapshot',
+        'Render the demo content to build/m0-demo.png (headless).')
