@@ -7,8 +7,8 @@ import javax.swing.SwingUtilities;
 import java.io.File;
 import java.io.IOException;
 import java.time.Duration;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -31,7 +31,8 @@ class JAudioPlayerTest {
     @Test
     void opensTrackAndBecomesReady() throws Exception {
         player = createPlayer(new FakeAudioEngine());
-        List<AudioPlayerState> states = new ArrayList<>();
+        // 状态回调来自不同线程（LOADING 在调用线程，READY 在 EDT），必须用线程安全的集合
+        List<AudioPlayerState> states = new CopyOnWriteArrayList<>();
         player.addStateListener(states::add);
 
         player.open(AudioTrack.of(tempWav()));

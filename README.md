@@ -751,6 +751,41 @@ JPagination pagination = Swinglet.pagination(paged)
 
 ![分页器](docs/images/pagination.png)
 
+### 表格 / 分页表格
+
+```java
+// 纯表格：自带 FlatLaf 表格外观（行高、横向分隔线、圆角选中）
+JTable table = Swinglet.table(sourceModel)
+        .rowHeight(40)
+        .horizontalLines(true)
+        .roundedSelection(true)
+        .build();
+
+// 分页表格：表格 + 滚动区 + 分页条一体，默认开启跨页排序
+JPagedTable paged = Swinglet.pagedTable(sourceModel)
+        .pageSize(8)
+        .pageSizeOptions(8, 16, 24)
+        .showSizeChanger(true)
+        .showQuickJumper(true)
+        .showTotal(total -> "共 " + total + " 条")
+        .table(t -> t.rowHeight(32))
+        .build();
+
+paged.getTable();      // JTable
+paged.getPagination(); // JPagination
+paged.getPagedModel(); // PagedTableModel
+```
+
+- **跨页排序**：排序器装在源模型上，点击表头排序作用于全部数据，翻页后顺序保持一致，
+  不会出现“只排了当前页”的经典问题；排序后自动回到第 1 页。
+- FlatLaf 外观全部通过 FlatLaf 的 `style` 客户端属性下发（`rowHeight`、`showHorizontalLines`、
+  `showVerticalLines`、`selectionArc`），用户自己写的 `style(...)` 优先级更高，不会被默认值覆盖。
+- 表格样式通过 `.table(t -> ...)` 复用 `TableBuilder`，不需要重复一份选项。
+- 单元格内边距在 FlatLaf 3.8 只有全局 `Table.cellMargins`，没有 per-table 方案，
+  因此未提供 `cellPadding` 选项；其余外观都可以用 `style(...)` 自行追加。
+
+![表格](docs/images/table.png)
+
 ### 树选择器
 
 ```java
@@ -949,6 +984,9 @@ JMultiSelectComboBox<User> combo = Swinglet.multiSelectComboBox(users)
 # 穿梭框
 ./gradlew :swinglet-demo:transferDemo
 
+# 表格
+./gradlew :swinglet-demo:tableDemo
+
 # 分页器
 ./gradlew :swinglet-demo:paginationDemo
 
@@ -1004,6 +1042,9 @@ JMultiSelectComboBox<User> combo = Swinglet.multiSelectComboBox(users)
 
 # 穿梭框截图
 ./gradlew :swinglet-demo:transferSnapshot
+
+# 表格截图
+./gradlew :swinglet-demo:tableSnapshot
 
 # 分页器截图
 ./gradlew :swinglet-demo:paginationSnapshot

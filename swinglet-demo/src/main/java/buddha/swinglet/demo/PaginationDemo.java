@@ -1,19 +1,16 @@
 package buddha.swinglet.demo;
 
 import buddha.swinglet.Swinglet;
-import buddha.swinglet.component.JPagination;
-import buddha.swinglet.component.PagedTableModel;
+import buddha.swinglet.component.JPagedTable;
 
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
 
 /**
- * JPagination + JTable 分页示例。
+ * 分页表格示例：表格 + 分页条一体，点击表头可跨页排序。
  */
 public final class PaginationDemo {
 
@@ -33,40 +30,38 @@ public final class PaginationDemo {
             String[] roles = {"设计师", "前端工程师", "后端工程师", "测试工程师", "数据分析师"};
             for (int i = 1; i <= 43; i++) {
                 source.addRow(new Object[]{
-                        "用户 " + i,
+                        String.format("用户 %02d", i),
                         "user" + i + "@example.com",
-                        roles[i % roles.length],
-                        i % 4 == 0 ? "停用" : "启用"
-                });
+                        roles[i % roles.length], i % 4 == 0 ? "停用" : "启用"});
             }
 
-            PagedTableModel paged = new PagedTableModel(source, 8);
-            JTable table = new JTable(paged);
-            table.setRowHeight(34);
-            table.setFillsViewportHeight(true);
-            table.setAutoCreateRowSorter(false);
-            table.getColumnModel().getColumn(0).setPreferredWidth(120);
-            table.getColumnModel().getColumn(1).setPreferredWidth(250);
-            table.getColumnModel().getColumn(2).setPreferredWidth(120);
-            table.getColumnModel().getColumn(3).setPreferredWidth(80);
-
-            JLabel status = Swinglet.label("共 43 条").caption().build();
-            JPagination pagination = Swinglet.pagination(paged)
+            JPagedTable paged = Swinglet.pagedTable(source)
+                    .pageSize(8)
                     .pageSizeOptions(8, 16, 24)
                     .showSizeChanger(true)
                     .showQuickJumper(true)
                     .showTotal(total -> "共 " + total + " 条")
-                    .onChange((page, size) -> status.setText(
-                            "第 " + page + " 页 · 每页 " + size + " 条"))
+                    .table(table -> table
+                            .rowHeight(32)
+                            .customize(columns -> {
+                                columns.getColumnModel().getColumn(0).setPreferredWidth(110);
+                                columns.getColumnModel().getColumn(1).setPreferredWidth(250);
+                                columns.getColumnModel().getColumn(2).setPreferredWidth(120);
+                                columns.getColumnModel().getColumn(3).setPreferredWidth(70);
+                            }))
                     .build();
 
+            JLabel hint = Swinglet.label("点击表头可排序（跨页生效）").caption().build();
+            JLabel status = Swinglet.label("共 43 条").caption().build();
+
             JPanel footer = new JPanel(new BorderLayout());
-            footer.add(pagination, BorderLayout.CENTER);
+            footer.setOpaque(false);
+            footer.add(hint, BorderLayout.WEST);
             footer.add(status, BorderLayout.EAST);
 
             JPanel content = new JPanel(new BorderLayout(0, 12));
             content.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 24, 16, 24));
-            content.add(new JScrollPane(table), BorderLayout.CENTER);
+            content.add(paged, BorderLayout.CENTER);
             content.add(footer, BorderLayout.SOUTH);
 
             JFrame frame = Swinglet.frame("swinglet · JPagination")

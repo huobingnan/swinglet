@@ -103,6 +103,7 @@ Builder：
 - `PagedTableModelTest`：当前页行数、页码映射、编辑透传、源模型变化。
 - `JPaginationTest`：页数、边界、与分页模型双向绑定。
 - `PaginationBuilderTest`：独立分页、绑定分页、配置。
+- `TableBuilderTest` / `PagedTableBuilderTest`：表格外观与跨页排序。
 - 截图：
 
 ```bash
@@ -115,14 +116,75 @@ Builder：
 ./gradlew :swinglet-demo:paginationDemo
 ```
 
-当前全量测试 **227 个全部通过**；`clean build` 通过。
+当前全量测试 **269 个全部通过**；`clean build` 通过。
 
 ---
 
-## 7. 已知限制
+## 7. 表格 Builder 与跨页排序（2026-12-27 补充）
+
+新增两个 Builder，把“表格 + 分页”这一常用场景收进 Builder 体系：
+
+| Builder | 产出 | 说明 |
+| :--- | :--- | :--- |
+| `Swinglet.table(model)` | `JTable` | 纯表格，自带 FlatLaf 外观默认值与常用开关 |
+| `Swinglet.pagedTable(model)` | `JPagedTable` | 表格 + 滚动区 + 分页条一体，默认开启跨页排序 |
+
+### 7.1 模型链路
+
+```text
+源 TableModel
+   └─ TableRowSorter（真正的排序，作用于全部数据）
+        └─ SortedTableModel（把排序视图包装成 TableModel）
+             └─ PagedTableModel（只暴露当前页）
+                  └─ JTable
+```
+
+排序器必须装在**源模型**上：若直接给 JTable 挂排序器，排序只会发生在当前页的 10 行里，
+翻页后顺序就乱了——这是分页表格最常见的错误。
+
+表格侧挂的是 `CrossPageRowSorter`：`RowSorter` 的行映射保持恒等（不做页内重排），
+排序键与 `toggleSortOrder` 全部转发给源排序器。因此表头点击、FlatLaf 原生排序箭头
+都保持原生行为，而排序结果始终是全局的。排序后自动回到第 1 页。
+
+### 7.2 FlatLaf 表格外观
+
+Builder 通过 FlatLaf 的 `style` 客户端属性下发外观，默认值在前、用户 `style(...)` 在后
+（后者优先，不会被默认值覆盖）：
+
+| 能力 | style 键 | 默认 |
+| :--- | :--- | :--- |
+| 行高 | `rowHeight` | 36 |
+| 横向分隔线 | `showHorizontalLines` | true |
+| 竖向网格线 | `showVerticalLines` | false |
+| 圆角选中 | `selectionArc` | 8 |
+| 选中配色 | `selectionBackground` / `selectionForeground` | 主题默认 |
+
+FlatLaf 3.8 的单元格内边距只有全局 `Table.cellMargins`，没有 per-table 方案，
+因此没有提供 `cellPadding` 选项。
+
+### 7.3 测试
+
+- `TableBuilderTest`：默认外观、用户 style 覆盖、`rows(...)` 构造模型、自定义选项。
+- `PagedTableBuilderTest`：组合件装配、分页与模型同步、跨页排序、表头点击排序、关闭排序。
+
+### 7.4 demo 与截图
+
+```bash
+./gradlew :swinglet-demo:tableDemo        # 表格：行高/竖线/圆角选中实时切换
+./gradlew :swinglet-demo:paginationDemo    # 分页表格：跨页排序
+./gradlew :swinglet-demo:tableSnapshot    # → build/table.png
+./gradlew :swinglet-demo:paginationSnapshot # → build/pagination.png
+```
+
+无头环境下滚动区的表头不会绘制，`DemoTablePanel` 把表头单独放进面板，保证截图可见。
+
+---
+
+## 8. 已知限制
 
 - 未实现 Ant 的 simple 模式。
 - 未实现服务端分页模式（当前适用于客户端全量数据）。
-- JTable 排序/过滤只作用于当前页；跨页排序需在源模型上处理。
+- 过滤（RowFilter）尚未封装；排序已支持跨页。
+- 单元格内边距没有 per-table 方案（FlatLaf 3.8 限制）。
 - 页码文案和“条/页”“跳至”暂未做国际化。
 - 页码按钮最多显示 7 个位置（含省略号）。

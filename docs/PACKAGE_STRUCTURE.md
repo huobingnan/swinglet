@@ -59,6 +59,11 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── MessageBuilder.java
 │   ├── ModalBuilder.java
 │   ├── PaginationBuilder.java
+│   ├── TableBuilder.java
+│   ├── PagedTableBuilder.java
+│   ├── TableSorting.java           跨页排序接线（包内）
+│   ├── CrossPageRowSorter.java     转发排序的 RowSorter（包内）
+│   ├── SortedTableModel.java       排序视图模型适配（包内）
 │   ├── NotificationBuilder.java
 │   ├── StepsBuilder.java
 │   ├── SwitchBuilder.java
@@ -149,6 +154,8 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── ClipAudioEngine.java        Clip 实现（包内）
 │   ├── AudioSeekSlider.java        进度条/波形 seek（包内）
 │   ├── SolidBackgroundSliderUI.java 自绘滑块底色（包内）
+│   ├── JPagedTable.java            分页表格（表格+分页条，包内可见组件）
+│   ├── SolidBackgroundSliderUI.java 自绘滑块底色（包内）
 │   ├── AudioWaveform.java          波形峰值提取（包内）
 │   ├── AudioIcons.java             矢量图标（包内）
 │   ├── AudioTime.java              时间格式化（包内）
@@ -232,6 +239,8 @@ swinglet-core/src/test/java/buddha/swinglet/
 │   ├── MessageBuilderTest.java
 │   ├── ModalBuilderTest.java
 │   ├── PaginationBuilderTest.java
+│   ├── TableBuilderTest.java
+│   ├── PagedTableBuilderTest.java
 │   ├── NotificationBuilderTest.java
 │   ├── StepsBuilderTest.java
 │   ├── SwitchBuilderTest.java

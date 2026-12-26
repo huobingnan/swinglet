@@ -17,6 +17,8 @@ import buddha.swinglet.builder.MessageBuilder;
 import buddha.swinglet.builder.ModalBuilder;
 import buddha.swinglet.builder.NotificationBuilder;
 import buddha.swinglet.builder.PaginationBuilder;
+import buddha.swinglet.builder.PagedTableBuilder;
+import buddha.swinglet.builder.TableBuilder;
 import buddha.swinglet.builder.MultiSelectComboBoxBuilder;
 import buddha.swinglet.builder.StepsBuilder;
 import buddha.swinglet.builder.SwitchBuilder;
@@ -197,6 +199,44 @@ public final class Swinglet {
     public static PaginationBuilder pagination(
             buddha.swinglet.component.PagedTableModel model) {
         return new PaginationBuilder().model(model);
+    }
+
+    /**
+     * 创建表格 Builder。
+     *
+     * @return 表格 Builder
+     */
+    public static TableBuilder table() {
+        return new TableBuilder();
+    }
+
+    /**
+     * 创建带数据模型的表格 Builder。
+     *
+     * @param model 数据模型
+     * @return 表格 Builder
+     */
+    public static TableBuilder table(javax.swing.table.TableModel model) {
+        return new TableBuilder(model);
+    }
+
+    /**
+     * 创建分页表格 Builder（表格 + 分页条一体，默认开启跨页排序）。
+     *
+     * @return 分页表格 Builder
+     */
+    public static PagedTableBuilder pagedTable() {
+        return new PagedTableBuilder();
+    }
+
+    /**
+     * 创建分页表格 Builder（表格 + 分页条一体，默认开启跨页排序）。
+     *
+     * @param model 源数据模型
+     * @return 分页表格 Builder
+     */
+    public static PagedTableBuilder pagedTable(javax.swing.table.TableModel model) {
+        return new PagedTableBuilder(model);
     }
 
     /**

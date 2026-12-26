@@ -388,19 +388,41 @@ Swinglet.toast(frame, ToastType.ERROR, "保存失败", ex);
 
 ### 5.7 表格（M4）
 
+已落地（2026-12-27）：
+
+```java
+// 纯表格：FlatLaf 外观 + 常用开关
+JTable table = Swinglet.table(sourceModel)
+        .rowHeight(40)
+        .roundedSelection(true)
+        .build();
+
+// 分页表格：表格 + 分页条一体，默认跨页排序
+JPagedTable paged = Swinglet.pagedTable(sourceModel)
+        .pageSize(8)
+        .showSizeChanger(true)
+        .table(t -> t.rowHeight(32))
+        .build();
+```
+
+- 排序器装在源模型上，表头点击排序**跨页生效**，排序后回到第 1 页。
+- 外观走 FlatLaf 的 `style` 客户端属性，用户自定义优先级更高。
+- 详见 `docs/PLAN_PAGINATION.md` 第 7 节。
+
+待补（类型安全列定义）：
+
 ```java
 JTable table = Swinglet.table(User.class)
         .column("姓名", User::name)
         .column("邮箱", User::email)
         .column("角色", User::role, new RoleRenderer())
         .rows(users)
-        .sortable()
         .onDoubleClick(user -> edit(user))
         .build();
 ```
 
 - 显式列定义（方法引用），不用反射猜字段。
-- 内置排序、行高、选择模式、空数据占位、常用 Renderer。
+- 内置渲染器、选择模式、空数据占位。
 - 搜索/过滤后续再加。
 
 ### 5.8 应用外壳（M5）
@@ -486,7 +508,7 @@ swinglet/
 | **M1 组件与布局** | 5.2 / 5.3 的组件与容器、按钮/文本/标签语义变体、Scroll/Tabs/Split/ToolBar/Menu，全部走 `Swinglet` 工厂 | 组件画廊 demo；每个 Builder 有单测；所有 `build()` 返回原生类型 |
 | **M2 窗口/弹框/Toast/主题** | `Swinglet.frame` / `menuBar` / `dialog` / `toast`、亮暗主题切换 | demo 中能打开表单弹框、弹出成功/失败 Toast、切换主题不重启 |
 | **M3 表单/校验/绑定** | `Swinglet.form`、`Validators`、`Property`/`Bindings`、弹框 OK 校验拦截 | 登录表单 demo：必填/格式校验、错误提示、提交按钮联动 |
-| **M4 表格** | `Swinglet.table`、列定义、排序、渲染器、选择、双击、空状态 | 用户列表 demo：排序、渲染、双击编辑 |
+| **M4 表格** | `Swinglet.table`/`Swinglet.pagedTable`、跨页排序、FlatLaf 外观 ✅；列定义、渲染器、选择、双击、空状态 | 用户列表 demo：排序、渲染、双击编辑 |
 | **M5 应用外壳** | `Swinglet.shell`、Drawer 侧边栏、内容路由、状态栏、窗口状态记忆 | 一个可导航的 Admin Shell demo |
 | **M6 文档与发布** | Quickstart、指南、Javadoc、示例、Maven 发布配置、CI | 新用户按 README 10 分钟内跑起来 |
 
