@@ -4,7 +4,7 @@
 
 - **渐进式**：所有 Builder 的 `build()` 都返回 Swing 原生组件，学习成本低。
 - **零侵入**：不改变既有 Swing 开发方式，原生组件、原生监听器随时可用。
-- **融合**：整合 FlatLaf、MigLayout、modal-dialog、SwingX 的能力。
+- **融合**：整合 FlatLaf、MigLayout、modal-dialog 的能力，全部依赖均为 Apache 2.0 / MIT / BSD 等宽松许可。
 - **单一工厂**：所有组件和图标从 `Swinglet.*` 一个入口进入，不维护多个分散工厂。
 - **聚合入口**：`swinglet-all` 聚合核心组件、图标引擎和图标库，通常只需依赖这一个模块。
 - **图片查看器**：内置 `JImageViewer`，支持缩放、拖动、旋转、目录导航、缩略图、全屏、幻灯片。
@@ -41,9 +41,6 @@
 - `JDropdown`：锚定菜单，支持多种触发方式、自动避让屏幕边缘、子菜单、分隔线和危险项。
 - `JLogView`：只读流式日志视图，支持任意线程追加、ANSI SGR、回车进度覆写、最大行数裁剪、
   自动跟随与暂停提示；`ProcessLogPump` 独立适配 `ProcessBuilder` 的 stdout / stderr。
-- SwingX 核心增强组件：`xTable` / `xTree` / `xList` / `xComboBox` / `xDatePicker` /
-  `xMonthView` / `xBusyLabel` / `xHyperlink` / `xSearchField` / `xStatusBar` /
-  `xTaskPane` / `xTaskPaneContainer` / `xCollapsiblePane` / `xTitledPanel` / `xHeader`。
 - `JImageViewer`：打开/异步加载、适应窗口、滚轮/按钮缩放、拖动平移、视图旋转、状态栏、
   目录上一张/下一张、缩略图胶片条、全屏、幻灯片、拖放、键盘快捷键。
 - `JEventPanel`：`Swinglet.panel(...)` 默认构建，`addNotify` 注册 EventBus、
@@ -62,9 +59,9 @@
   和直接 SVG 图标的创建。
 
 下一步：音频播放列表/自动折叠/加载动画/流式引擎、M1/M2 常用组件与弹框/主题、
-SwingX 进阶组件、查看器进阶（EXIF/动图等）。
+表格的列定义 DSL、查看器进阶（EXIF/动图等）。
 详见 [docs/PLAN.md](docs/PLAN.md)、
-[docs/PLAN_SWINGX_IMAGE.md](docs/PLAN_SWINGX_IMAGE.md) 与
+[docs/PLAN_IMAGE_VIEWER.md](docs/PLAN_IMAGE_VIEWER.md) 与
 [docs/PLAN_EVENT_BUS.md](docs/PLAN_EVENT_BUS.md)。
 
 多选 ComboBox 的实现见 [docs/PLAN_MULTI_SELECT_COMBOBOX.md](docs/PLAN_MULTI_SELECT_COMBOBOX.md)。
@@ -226,22 +223,6 @@ Icon star = AntdIcons.Filled.STAR.icon(24);
   颜色，本模块暂不包含。
 - 只使用图标库时可依赖 `swinglet-icon-antd`（它会导出 `swinglet-icon` API）；上游版本、
   资源归一化、重新生成和 MIT 许可说明见 [swinglet-icon-antd/README.md](swinglet-icon-antd/README.md)。
-
-### SwingX 增强组件
-
-SwingX 组件统一使用 `x` 前缀，和标准 Swing 组件区分：
-
-```java
-import buddha.swinglet.Swinglet;
-import org.jdesktop.swingx.JXTable;
-
-JXTable table = Swinglet.xTable(
-                new Object[][]{{"Alice", "Admin"}, {"Bob", "User"}},
-                new String[]{"Name", "Role"})
-        .columnControl(true)
-        .packAll()
-        .build();
-```
 
 ### 图片查看器
 
@@ -939,8 +920,6 @@ JMultiSelectComboBox<User> combo = Swinglet.multiSelectComboBox(users)
 # JImageViewer
 ./gradlew :swinglet-demo:imageViewer
 
-# SwingX 组件画廊
-./gradlew :swinglet-demo:swingxGallery
 
 # EventBus / JEventPanel 通信
 ./gradlew :swinglet-demo:eventBus
@@ -1011,7 +990,6 @@ JMultiSelectComboBox<User> combo = Swinglet.multiSelectComboBox(users)
 ```bash
 ./gradlew :swinglet-demo:snapshot
 ./gradlew :swinglet-demo:imageViewerSnapshot
-./gradlew :swinglet-demo:swingxGallerySnapshot
 ./gradlew :swinglet-demo:eventBusSnapshot
 ./gradlew :swinglet-demo:textFieldSnapshot
 ./gradlew :swinglet-demo:passwordFieldSnapshot
@@ -1087,7 +1065,7 @@ swinglet/
     ├── PLAN.md                     架构与里程碑
     ├── PACKAGE_STRUCTURE.md        包结构约定
     ├── GIT_WORKFLOW.md             Git 提交约定
-    ├── PLAN_SWINGX_IMAGE.md        SwingX 与图片查看器专项
+    ├── PLAN_IMAGE_VIEWER.md         图片查看器专项
     ├── PLAN_EVENT_BUS.md           事件总线与 JEventPanel
     ├── PLAN_MULTI_SELECT_COMBOBOX.md 多选 ComboBox
     ├── PLAN_AUDIO_PLAYER.md        音频播放组件规划
@@ -1116,7 +1094,6 @@ swinglet/
 | Ant Design Icons | 4.6.0 | MIT | Outlined / Filled SVG 资源（`swinglet-icon-antd` 内置） |
 | MigLayout | 11.4.3 | BSD | 布局增强 |
 | modal-dialog | 2.6.2 | MIT | 现代弹框、Toast、抽屉（M2 使用） |
-| SwingX | 1.6.5-1 | **LGPL 2.1** | 增强组件（JXTable/Tree/DatePicker 等） |
 | EventBus | 3.3.1 | Apache 2.0 | 跨组件事件总线（`eventbus-java`） |
 | JUnit Jupiter | 5.11.4 | EPL 2.0 | 测试 |
 
@@ -1126,7 +1103,7 @@ swinglet/
   `passwordField` / `switchButton` / `description` / `datePicker` / `dateTimePicker` /
   `timePicker` / `audioPlayer` / `dropdown` / `confirmPopover` / `loading` / `notification` /
   `message` / `drawer` / `steps` / `transfer` / `pagination` / `treeSelect` /
-  `form` / `modal` / `panel` / `frame`；SwingX 组件用
+  `form` / `modal` / `panel` / `frame`；增强组件用
   `xTable` / `xDatePicker` 等 `x` 前缀方法。
 - **聚合模块**：`Swinglet` 位于 `swinglet-all`，该模块通过 `api` 聚合 `swinglet-core`、
   `swinglet-icon` 和 `swinglet-icon-antd`；`swinglet-core` 不反向依赖聚合模块。
@@ -1142,7 +1119,7 @@ swinglet/
 - `JEventPanel` 是面板基类：挂载时注册 EventBus，卸载时反注册；`on(...)` 的 handler 在 EDT 执行。
 - `Swinglet.panel(...)` 默认返回 `JEventPanel`，因为 `JEventPanel extends JPanel`，现有代码仍可按 `JPanel` 使用。
 - `JMultiSelectComboBox` 是叶子控件：继承 `JPanel`，不自动接入 EventBus；选择变化用 listener 通知。
-- 主题、间距、字体、按钮语义统一收口；SwingX 的默认样式由 `SwingXStyles` 轻度对齐 FlatLaf。
+- 主题、间距、字体、按钮语义统一收口；所有组件默认跟随 FlatLaf 主题。
 
 ## 测试
 
@@ -1152,11 +1129,27 @@ JNotification 配置/关闭回调、JMessage 配置/关闭回调、JDrawer 方�
 JSteps 状态推导/边界/Builder、JTransfer 分发/移动/禁用项/按钮布局、
 JPagination 页码/每页条数/JTable 行映射、JTreeSelect 值/标签/多选校验、
 JForm Bean 绑定/类型转换/校验回滚、JModal 通用外壳/关闭前阻断、日期时间选择器、
-音频播放器状态引擎/波形/紧凑布局、确认 Popover 同步/异步流程、SwingX 组件工厂、
+音频播放器状态引擎/波形/紧凑布局、确认 Popover 同步/异步流程、
 查看器变换与文件加载、事件面板生命周期、多选 ComboBox，以及 `swinglet-icon` 的
 SVG 渲染、类型化图标库句柄与 SPI 发现、主题变体和 API 隔离、`swinglet-icon-antd` 的 698 个图标
 加载/绘制与资源归一化，和 `swinglet-all` 的统一图标入口。
 
 ## 许可证
 
-待定（计划 Apache 2.0）。SwingX 为 **LGPL 2.1**，作为依赖使用，分发时需遵循其许可。
+本项目采用 **Apache License 2.0**，完整文本见 [LICENSE](LICENSE)。
+
+所有运行时依赖均为宽松许可，可与 Apache 2.0 一并分发：
+
+| 依赖 | 许可证 |
+| :--- | :--- |
+| FlatLaf / flatlaf-extras | Apache 2.0 |
+| MiGLayout | BSD 3-Clause |
+| modal-dialog | MIT |
+| EventBus | Apache 2.0 |
+| JSVG | MIT |
+| Ant Design Icons | MIT |
+
+第三方许可声明见 [NOTICE](NOTICE)。
+
+> **历史说明**：早期版本曾集成 SwingX（LGPL 2.1，copyleft）。为保持纯 Apache 2.0 分发，
+> 已于 2026-12-27 移除全部 SwingX 组件与依赖，相关能力改用自研组件或原生 Swing 替代。

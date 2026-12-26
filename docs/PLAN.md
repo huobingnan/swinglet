@@ -1,10 +1,10 @@
 # swinglet 框架规划（草案）
 
-> 状态：M0 已落地 · 2026-12-11；SwingX 与 JImageViewer 见专项规划
+> 状态：M0 已落地 · 2026-12-11；JImageViewer 见专项规划
 >
 > 本文是架构与 API 草案，确认后再进入编码。文中 API 仅用于表达设计意图，最终签名可能调整。
 >
-> SwingX 增强组件与图片查看器的专项规划见 [PLAN_SWINGX_IMAGE.md](PLAN_SWINGX_IMAGE.md)。
+> 图片查看器的专项规划见 [PLAN_IMAGE_VIEWER.md](PLAN_IMAGE_VIEWER.md)。
 >
 > 事件总线与 `JEventPanel` 生命周期规划见 [PLAN_EVENT_BUS.md](PLAN_EVENT_BUS.md)。
 >
@@ -479,7 +479,7 @@ swinglet/
 │       │   │   ├── Builder.java / AbstractBuilder.java / ComponentBuilder.java
 │       │   │   ├── ButtonBuilder.java / LabelBuilder.java / TextFieldBuilder.java
 │       │   │   ├── PanelBuilder.java / FrameBuilder.java
-│       │   │   ├── JX*Builder.java / SwingXStyles.java
+│       │   │   ├── TableBuilder.java / PagedTableBuilder.java
 │       │   │   ├── JImageViewerBuilder.java
 │       │   │   └── MultiSelectComboBoxBuilder.java
 │       │   ├── component/           扁平：自定义组件 + 私有运行时依赖

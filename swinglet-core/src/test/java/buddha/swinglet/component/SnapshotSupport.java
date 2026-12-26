@@ -1,6 +1,5 @@
 package buddha.swinglet.component;
 
-import buddha.swinglet.builder.SwingXStyles;
 import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.themes.FlatMacDarkLaf;
 
@@ -22,7 +21,5 @@ final class SnapshotSupport {
         UIManager.put("TextComponent.arc", 8);
         UIManager.put("Component.focusWidth", 1);
         UIManager.put("ScrollBar.showButtons", false);
-
-        SwingXStyles.install();
     }
 }

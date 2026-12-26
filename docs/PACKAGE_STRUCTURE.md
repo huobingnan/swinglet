@@ -71,22 +71,6 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── TreeSelectBuilder.java
 │   ├── PanelBuilder.java
 │   ├── FrameBuilder.java
-│   ├── JXBusyLabelBuilder.java
-│   ├── JXCollapsiblePaneBuilder.java
-│   ├── JXComboBoxBuilder.java
-│   ├── JXDatePickerBuilder.java
-│   ├── JXHeaderBuilder.java
-│   ├── JXHyperlinkBuilder.java
-│   ├── JXListBuilder.java
-│   ├── JXMonthViewBuilder.java
-│   ├── JXSearchFieldBuilder.java
-│   ├── JXStatusBarBuilder.java
-│   ├── JXTableBuilder.java
-│   ├── JXTaskPaneBuilder.java
-│   ├── JXTaskPaneContainerBuilder.java
-│   ├── JXTitledPanelBuilder.java
-│   ├── JXTreeBuilder.java
-│   ├── SwingXStyles.java           SwingX 构建期样式
 │   ├── JImageViewerBuilder.java
 │   ├── MultiSelectComboBoxBuilder.java
 │   └── LogViewBuilder.java
@@ -187,7 +171,7 @@ Swinglet (swinglet-all, root)
 
 swinglet-core: builder ──► component ──► event / JDK / FlatLaf
                      └──► util
-                     └──► JDK / FlatLaf / SwingX
+                     └──► JDK / FlatLaf
 ```
 
 规则：
@@ -210,8 +194,8 @@ swinglet-core: builder ──► component ──► event / JDK / FlatLaf
 | :--- | :--- | :--- |
 | 自定义组件（`J` 前缀） | `component` | `JEventPanel`、`JImageViewer`、`JMultiSelectComboBox`、`JDropdown` |
 | 组件私有辅助类 | `component` | `ImageCanvas`、`MultiSelectPopup`、`MultiSelectModel`、`CheckListRenderer` |
-| Builder（`XxxBuilder`） | `builder` | `ButtonBuilder`、`JXTableBuilder`、`JImageViewerBuilder` |
-| 构建期枚举/样式 | `builder` | `ButtonVariant`、`ButtonStyles`、`SwingXStyles` |
+| Builder（`XxxBuilder`） | `builder` | `ButtonBuilder`、`TableBuilder`、`PagedTableBuilder`、`JImageViewerBuilder` |
+| 构建期枚举/样式 | `builder` | `ButtonVariant`、`ButtonStyles`、`FlatStyles` |
 | 统一工厂方法 / 图标使用 | `swinglet-all` 根包 `Swinglet` | `Swinglet.multiSelectComboBox(...)`、`Swinglet.icon(...)` |
 | SVG 渲染、SPI 与发现门面 | `swinglet-icon` | `SvgIcons`、`IconLibrary`、`IconLibraries` |
 | 图标库句柄 / 提供者 | 独立 `swinglet-icon-*` 模块 | `AntdIconLibrary.ANTD`、`AntdIconLibraryProvider` |
@@ -247,10 +231,11 @@ swinglet-core/src/test/java/buddha/swinglet/
 │   ├── TransferBuilderTest.java
 │   ├── TreeSelectBuilderTest.java
 │   ├── PanelBuilderTest.java
-│   └── SwingXBuildersTest.java
+│   └── ...
 └── component/
     ├── JEventPanelTest.java
     ├── JAudioPlayerTest.java
+    ├── AudioSeekSliderTest.java
     ├── JDateTimePickerTest.java
     ├── JConfirmPopoverTest.java
     ├── JDescriptionTest.java

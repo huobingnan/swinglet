@@ -1,0 +1,46 @@
+swinglet
+Copyright 2026 The swinglet Authors
+
+This product includes software developed at
+The swinglet Authors (https://github.com/buddha/swinglet).
+
+This product bundles or depends on the following third-party works.
+Their licenses are reproduced below and are also distributed in the
+corresponding artifacts under META-INF/licenses/.
+
+--------------------------------------------------------------------------------
+Ant Design Icons (swinglet-icon-antd)
+Copyright (c) 2018-present Ant UED, https://xtech.antfin.com/
+Licensed under the MIT License.
+Full text: swinglet-icon-antd/src/main/resources/META-INF/licenses/ant-design-icons-LICENSE.txt
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+FlatLaf (com.formdev:flatlaf, com.formdev:flatlaf-extras)
+Licensed under the Apache License, Version 2.0.
+https://www.apache.org/licenses/LICENSE-2.0
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+MiGLayout (com.miglayout:miglayout-swing, com.miglayout:miglayout-core)
+Licensed under the BSD 3-Clause License.
+https://miglayout.com/
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+ModalDialog (io.github.dj-raven:modal-dialog)
+Licensed under the MIT License.
+https://github.com/dj-raven/modal-dialog
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+EventBus (org.greenrobot:eventbus-java)
+Licensed under the Apache License, Version 2.0.
+https://www.apache.org/licenses/LICENSE-2.0
+--------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+JSVG (com.github.weisj:jsvg)
+Licensed under the MIT License.
+https://github.com/weisj/jsvg
+--------------------------------------------------------------------------------

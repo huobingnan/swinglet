@@ -90,8 +90,6 @@ demo('logViewDemo', 'buddha.swinglet.demo.LogViewDemo',
         'Run the JLogView / ProcessBuilder demo.')
 demo('eventBus', 'buddha.swinglet.demo.EventBusDemo',
         'Run the EventBus / JEventPanel demo.')
-demo('swingxGallery', 'buddha.swinglet.demo.SwingXGalleryDemo',
-        'Run the SwingX gallery demo.')
 
 // ------------------------------------------------------------------
 // 无头截图任务
@@ -139,7 +137,5 @@ snapshot('tableSnapshot', 'buddha.swinglet.demo.TableSnapshot',
         'Render the JTable demo to build/table.png (headless).')
 snapshot('imageViewerSnapshot', 'buddha.swinglet.demo.JImageViewerSnapshot',
         'Render the JImageViewer demo to build/jimageviewer.png (headless).')
-snapshot('swingxGallerySnapshot', 'buddha.swinglet.demo.SwingXGallerySnapshot',
-        'Render the SwingX gallery to build/swingx-gallery.png (headless).')
 snapshot('snapshot', 'buddha.swinglet.demo.Snapshot',
         'Render the demo content to build/m0-demo.png (headless).')

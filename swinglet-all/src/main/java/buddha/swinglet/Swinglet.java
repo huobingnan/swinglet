@@ -27,43 +27,21 @@ import buddha.swinglet.builder.TreeSelectBuilder;
 import buddha.swinglet.builder.TextFieldBuilder;
 import buddha.swinglet.builder.PanelBuilder;
 import buddha.swinglet.builder.PasswordFieldBuilder;
-import buddha.swinglet.builder.JXBusyLabelBuilder;
-import buddha.swinglet.builder.JXCollapsiblePaneBuilder;
-import buddha.swinglet.builder.JXComboBoxBuilder;
-import buddha.swinglet.builder.JXDatePickerBuilder;
-import buddha.swinglet.builder.JXHeaderBuilder;
-import buddha.swinglet.builder.JXHyperlinkBuilder;
-import buddha.swinglet.builder.JXListBuilder;
-import buddha.swinglet.builder.JXMonthViewBuilder;
-import buddha.swinglet.builder.JXSearchFieldBuilder;
-import buddha.swinglet.builder.JXStatusBarBuilder;
-import buddha.swinglet.builder.JXTableBuilder;
-import buddha.swinglet.builder.JXTaskPaneBuilder;
-import buddha.swinglet.builder.JXTaskPaneContainerBuilder;
-import buddha.swinglet.builder.JXTitledPanelBuilder;
-import buddha.swinglet.builder.JXTreeBuilder;
-import buddha.swinglet.builder.SwingXStyles;
 import buddha.swinglet.builder.FrameBuilder;
 import buddha.swinglet.icon.IconLibrary;
 import buddha.swinglet.icon.IconLibraries;
 import buddha.swinglet.icon.SvgIcons;
 import buddha.swinglet.util.Edt;
 import com.formdev.flatlaf.FlatLaf;
-import com.formdev.flatlaf.FlatLightLaf;
 import com.formdev.flatlaf.themes.FlatMacDarkLaf;
 
-import javax.swing.ComboBoxModel;
 import javax.swing.Icon;
-import javax.swing.ListModel;
 import javax.swing.UIManager;
-import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableModel;
-import javax.swing.tree.TreeModel;
 import java.io.File;
 import java.net.URL;
 import java.nio.file.Path;
 import java.util.Collection;
-import java.util.Date;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
@@ -583,122 +561,6 @@ public final class Swinglet {
         return new FrameBuilder(title);
     }
 
-    // ---------------------------------------------------------------------
-    // SwingX 增强组件（x 前缀，显式 opt-in）
-    // ---------------------------------------------------------------------
-
-    public static JXTableBuilder xTable() {
-        return new JXTableBuilder();
-    }
-
-    public static JXTableBuilder xTable(TableModel model) {
-        return new JXTableBuilder(model);
-    }
-
-    public static JXTableBuilder xTable(Object[][] data, String[] columns) {
-        return new JXTableBuilder(new DefaultTableModel(data, columns));
-    }
-
-    public static JXTreeBuilder xTree() {
-        return new JXTreeBuilder();
-    }
-
-    public static JXTreeBuilder xTree(TreeModel model) {
-        return new JXTreeBuilder(model);
-    }
-
-    public static JXListBuilder xList() {
-        return new JXListBuilder();
-    }
-
-    public static JXListBuilder xList(Object[] items) {
-        return new JXListBuilder(items);
-    }
-
-    public static JXListBuilder xList(ListModel model) {
-        return new JXListBuilder(model);
-    }
-
-    public static JXComboBoxBuilder xComboBox() {
-        return new JXComboBoxBuilder();
-    }
-
-    public static JXComboBoxBuilder xComboBox(Object[] items) {
-        return new JXComboBoxBuilder(items);
-    }
-
-    public static JXComboBoxBuilder xComboBox(ComboBoxModel model) {
-        return new JXComboBoxBuilder(model);
-    }
-
-    public static JXDatePickerBuilder xDatePicker() {
-        return new JXDatePickerBuilder();
-    }
-
-    public static JXDatePickerBuilder xDatePicker(Date date) {
-        return new JXDatePickerBuilder(date);
-    }
-
-    public static JXMonthViewBuilder xMonthView() {
-        return new JXMonthViewBuilder();
-    }
-
-    public static JXMonthViewBuilder xMonthView(Date date) {
-        return new JXMonthViewBuilder(date);
-    }
-
-    public static JXBusyLabelBuilder xBusyLabel() {
-        return new JXBusyLabelBuilder();
-    }
-
-    public static JXHyperlinkBuilder xHyperlink(String text) {
-        return new JXHyperlinkBuilder(text);
-    }
-
-    public static JXSearchFieldBuilder xSearchField() {
-        return new JXSearchFieldBuilder();
-    }
-
-    public static JXSearchFieldBuilder xSearchField(String text) {
-        return new JXSearchFieldBuilder(text);
-    }
-
-    public static JXStatusBarBuilder xStatusBar() {
-        return new JXStatusBarBuilder();
-    }
-
-    public static JXTaskPaneBuilder xTaskPane() {
-        return new JXTaskPaneBuilder();
-    }
-
-    public static JXTaskPaneBuilder xTaskPane(String title) {
-        return new JXTaskPaneBuilder(title);
-    }
-
-    public static JXTaskPaneContainerBuilder xTaskPaneContainer() {
-        return new JXTaskPaneContainerBuilder();
-    }
-
-    public static JXCollapsiblePaneBuilder xCollapsiblePane() {
-        return new JXCollapsiblePaneBuilder();
-    }
-
-    public static JXTitledPanelBuilder xTitledPanel() {
-        return new JXTitledPanelBuilder();
-    }
-
-    public static JXTitledPanelBuilder xTitledPanel(String title) {
-        return new JXTitledPanelBuilder(title);
-    }
-
-    public static JXHeaderBuilder xHeader() {
-        return new JXHeaderBuilder();
-    }
-
-    public static JXHeaderBuilder xHeader(String title, String description) {
-        return new JXHeaderBuilder(title, description);
-    }
-
     /**
      * 创建图片查看器 Builder。
      *
@@ -912,6 +774,5 @@ public final class Swinglet {
         UIManager.put("Component.focusWidth", 1);
         UIManager.put("ScrollBar.showButtons", false);
 
-        SwingXStyles.install();
     }
 }
