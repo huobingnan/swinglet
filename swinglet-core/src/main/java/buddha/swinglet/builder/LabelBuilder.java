@@ -1,17 +1,25 @@
 package buddha.swinglet.builder;
 
 
+import buddha.swinglet.component.JSelectableLabel;
+
 import javax.swing.Icon;
 import javax.swing.JLabel;
 import javax.swing.UIManager;
 import java.awt.Color;
 import java.awt.Font;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 /**
  * {@link JLabel} 的链式 Builder。
  *
  * <p>内置标题、副标题、正文、说明、弱化文字等语义变体，字体和颜色跟随当前 LAF。</p>
+ *
+ * <p>开启 {@link #selectable(boolean)} 后文本可以划选并复制（Ctrl/Cmd+C），组件仍然是
+ * 原生 {@link JLabel}（实际是 {@link JSelectableLabel} 子类）。</p>
  */
 public final class LabelBuilder extends ComponentBuilder<JLabel, LabelBuilder> {
 
@@ -19,6 +27,8 @@ public final class LabelBuilder extends ComponentBuilder<JLabel, LabelBuilder> {
     private LabelVariant variant = LabelVariant.BODY;
     private Icon icon;
     private Integer iconTextGap;
+    private boolean selectable;
+    private final List<Consumer<String>> copyHandlers = new ArrayList<>();
 
     /**
      * 通常通过 {@code Swinglet.label(...)} 创建。
@@ -89,9 +99,42 @@ public final class LabelBuilder extends ComponentBuilder<JLabel, LabelBuilder> {
         return this;
     }
 
+    /**
+     * 设置文本是否可选中复制。
+     *
+     * <p>开启后可以鼠标划选、双击选词、Ctrl/Cmd+C 复制、Ctrl/Cmd+A 全选，选区有高亮。
+     * 组件仍然是 {@link JLabel}，图标与语义变体照旧生效。</p>
+     *
+     * <pre>{@code
+     * JLabel label = Swinglet.label("订单号 12345")
+     *         .selectable(true)
+     *         .build();
+     * }</pre>
+     *
+     * @param selectable 是否可选中复制
+     * @return {@code this}
+     */
+    public LabelBuilder selectable(boolean selectable) {
+        this.selectable = selectable;
+        return this;
+    }
+
+    /**
+     * 监听复制事件。
+     *
+     * <p>用户复制成功后回调，参数为被复制的文本。</p>
+     *
+     * @param handler 复制回调
+     * @return {@code this}
+     */
+    public LabelBuilder onCopy(Consumer<String> handler) {
+        copyHandlers.add(Objects.requireNonNull(handler, "handler"));
+        return this;
+    }
+
     @Override
     protected JLabel create() {
-        return new JLabel();
+        return selectable ? new JSelectableLabel() : new JLabel();
     }
 
     @Override
@@ -106,6 +149,11 @@ public final class LabelBuilder extends ComponentBuilder<JLabel, LabelBuilder> {
         applyVariant(label);
         // 用户显式设置的字体/颜色优先
         super.apply(label);
+        if (label instanceof JSelectableLabel selectableLabel) {
+            for (Consumer<String> handler : copyHandlers) {
+                selectableLabel.addCopyListener(handler);
+            }
+        }
     }
 
     private void applyVariant(JLabel label) {

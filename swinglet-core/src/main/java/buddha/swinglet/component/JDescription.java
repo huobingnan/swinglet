@@ -51,6 +51,7 @@ public final class JDescription extends JPanel {
     private Component extra;
     private int columns = 3;
     private boolean bordered = true;
+    private boolean selectable = true;
     private DescriptionLayout descriptionLayout = DescriptionLayout.VERTICAL;
 
     private Font labelFont;
@@ -83,6 +84,30 @@ public final class JDescription extends JPanel {
         add(header, BorderLayout.NORTH);
         add(table, BorderLayout.CENTER);
         rebuild();
+    }
+
+    /**
+     * 设置描述列表的值是否可选中复制。
+     *
+     * <p>开启后值使用 {@link JSelectableLabel}，可以划选并复制；值会进入 Tab 焦点顺序。</p>
+     *
+     * @param selectable 是否可选中复制
+     */
+    public void setSelectable(boolean selectable) {
+        if (this.selectable == selectable) {
+            return;
+        }
+        this.selectable = selectable;
+        rebuild();
+    }
+
+    /**
+     * 描述列表的值是否可选中复制。
+     *
+     * @return 是否可选中复制
+     */
+    public boolean isSelectable() {
+        return selectable;
     }
 
     @Override
@@ -315,7 +340,9 @@ public final class JDescription extends JPanel {
         if (value instanceof Icon icon) {
             label = new JLabel(icon);
         } else {
-            label = new JLabel(value == null ? "" : String.valueOf(value));
+            String text = value == null ? "" : String.valueOf(value);
+            // 值默认可选中复制（订单号、金额这类内容经常需要复制）
+            label = selectable ? new JSelectableLabel(text) : new JLabel(text);
         }
         label.setFont(valueFont);
         label.setForeground(valueColor);

@@ -42,6 +42,30 @@ JDescription description = Swinglet.description()
 
 ![描述列表](../../images/description.png)
 
+## 值可选中复制
+
+描述列表的值**默认可选中复制**：订单号、金额这类内容经常需要抄走，拖动即可选中，
+`Ctrl/Cmd+C` 复制。
+
+```java
+JDescription description = Swinglet.description()
+        .title("订单详情")
+        .item("订单号", "HT-2026-00128")
+        .item("金额", "￥ 128,000.00")
+        .build();
+```
+
+- 字段名（左侧的 label 列）保持普通标签，不可选中。
+- 图标值与自定义 `Component` 值不受影响。
+- 值默认可选中意味着它们会进入 Tab 焦点顺序；需要保持原焦点顺序时：
+
+```java
+JDescription description = Swinglet.description()
+        .item("订单号", "HT-2026-00128")
+        .selectable(false)
+        .build();
+```
+
 ## 演示
 
 ```bash

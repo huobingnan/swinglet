@@ -53,6 +53,7 @@
 | [docs/PLAN_WATERMARK.md](docs/PLAN_WATERMARK.md) | 面板水印规划与实现 |
 | [docs/PLAN_SKELETON.md](docs/PLAN_SKELETON.md) | 骨架面板规划与实现 |
 | [docs/PLAN_TEXT_AREA.md](docs/PLAN_TEXT_AREA.md) | 文本域规划与实现 |
+| [docs/PLAN_SELECTABLE_LABEL.md](docs/PLAN_SELECTABLE_LABEL.md) | 可选中标签规划与实现 |
 | [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) | Git 提交约定 |
 
 ## 环境要求
@@ -249,6 +250,8 @@ repositories {
   （头像 + 标题条 + 文本行，微光扫过动画）；内容不会被销毁，数据回来后原样恢复。
 - 文本域：`Swinglet.textArea(...)`，自带滚动的多行文本区（内部仍是原生 `JTextArea`），
   支持行数、换行、只读、等宽字体、自动高度、Tab 插入制表符与最大长度限制。
+- 可选中标签：`Swinglet.label(...).selectable(true)`，标签文本可以划选并复制
+  （Ctrl/Cmd+C、Ctrl/Cmd+A、双击选词），组件仍是原生 `JLabel`；描述列表的值默认可选中。
 - `JCollapsePanel` / `JCollapse`：参考 Ant Design Collapse 的折叠面板，单项（箭头 + 标题 +
   内容 + extra 插槽、键盘可达、箭头左右可配、大/中/小三级尺寸）与分组容器（统一边框、
   项间分隔线、手风琴模式），展开/折叠瞬时完成；可与 `.scrollable(true)` 的滚动面板组合使用。
@@ -313,6 +316,7 @@ swinglet/
     ├── PLAN_WATERMARK.md           面板水印规划与实现
     ├── PLAN_SKELETON.md            骨架面板规划与实现
     ├── PLAN_TEXT_AREA.md           文本域规划与实现
+    ├── PLAN_SELECTABLE_LABEL.md   可选中标签规划与实现
     └── PLAN_MODAL.md               JForm + JModal 规划与实现
 ```
 

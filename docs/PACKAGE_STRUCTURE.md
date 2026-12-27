@@ -88,6 +88,7 @@ swinglet-core/src/main/java/buddha/swinglet/
 ├── component/
 │   ├── JEventPanel.java
 │   ├── JTextAreaPane.java          带滚动的文本区（内含原生 JTextArea）
+│   ├── JSelectableLabel.java       可选中复制的标签
 │   ├── JSkeleton.java              骨架屏（占位块 + 微光扫过）
 │   ├── JSkeletonPanel.java         骨架面板（内容卡 / 骨架卡切换）
 │   ├── SkeletonAvatarShape.java    骨架头像形状
@@ -279,6 +280,7 @@ swinglet-core/src/test/java/buddha/swinglet/
 └── component/
     ├── JEventPanelTest.java
     ├── JTextAreaPaneTest.java
+    ├── JSelectableLabelTest.java
     ├── JSkeletonTest.java
     ├── JSkeletonPanelTest.java
     ├── JWatermarkTest.java

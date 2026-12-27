@@ -31,6 +31,7 @@ public final class DescriptionBuilder extends ComponentBuilder<JDescription, Des
     private Component extra;
     private int columns = 3;
     private boolean bordered = true;
+    private boolean selectable = true;
     private DescriptionLayout layout = DescriptionLayout.VERTICAL;
     private final List<JDescriptionItem> items = new ArrayList<>();
 
@@ -47,6 +48,20 @@ public final class DescriptionBuilder extends ComponentBuilder<JDescription, Des
 
     public DescriptionBuilder extra(Component extra) {
         this.extra = extra;
+        return this;
+    }
+
+    /**
+     * 设置描述列表的值是否可选中复制。
+     *
+     * <p>默认开启：订单号、金额这类值经常需要复制。开启后值会进入 Tab 焦点顺序，需要保持
+     * 原焦点顺序时调用 {@code .selectable(false)}。</p>
+     *
+     * @param selectable 是否可选中复制
+     * @return {@code this}
+     */
+    public DescriptionBuilder selectable(boolean selectable) {
+        this.selectable = selectable;
         return this;
     }
 
@@ -110,6 +125,7 @@ public final class DescriptionBuilder extends ComponentBuilder<JDescription, Des
         }
         description.setColumns(columns);
         description.setBordered(bordered);
+        description.setSelectable(selectable);
         description.setDescriptionLayout(layout);
         description.setItems(items);
         super.apply(description);
