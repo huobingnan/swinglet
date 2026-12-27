@@ -3,6 +3,7 @@ package buddha.swinglet;
 import net.miginfocom.swing.MigLayout;
 import org.junit.jupiter.api.Test;
 
+import buddha.swinglet.component.JBreadcrumb;
 import buddha.swinglet.component.JCollapse;
 import buddha.swinglet.component.JCollapsePanel;
 import buddha.swinglet.component.JEventPanel;
@@ -164,5 +165,18 @@ class SwingletFacadeTest {
         assertEquals("多行文本", area.getText());
         assertEquals(5, area.getRows());
         assertInstanceOf(JTextArea.class, area.getTextArea());
+    }
+
+    @Test
+    void breadcrumbFactoryBuildsBreadcrumb() {
+        JBreadcrumb breadcrumb = Swinglet.breadcrumb()
+                .item("首页")
+                .item("商品列表")
+                .build();
+
+        assertEquals(2, breadcrumb.getItems().size());
+        assertEquals("商品列表", breadcrumb.getItems().get(1).getText());
+        assertEquals(1, breadcrumb.getCurrentIndex());
+        assertEquals("/", breadcrumb.getSeparator().getText());
     }
 }

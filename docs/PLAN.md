@@ -32,6 +32,8 @@
 >
 > 步骤条规划见 [PLAN_STEPS.md](PLAN_STEPS.md)。
 >
+> 面包屑规划见 [PLAN_BREADCRUMB.md](PLAN_BREADCRUMB.md)。
+>
 > 穿梭框规划见 [PLAN_TRANSFER.md](PLAN_TRANSFER.md)。
 >
 > 分页器规划见 [PLAN_PAGINATION.md](PLAN_PAGINATION.md)。

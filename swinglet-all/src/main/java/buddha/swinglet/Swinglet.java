@@ -6,6 +6,7 @@ import buddha.swinglet.component.ErrorHandler;
 import buddha.swinglet.component.JLoading;
 import buddha.swinglet.builder.Builder;
 import buddha.swinglet.builder.ButtonBuilder;
+import buddha.swinglet.builder.BreadcrumbBuilder;
 import buddha.swinglet.builder.CheckBoxBuilder;
 import buddha.swinglet.builder.CheckBoxGroupBuilder;
 import buddha.swinglet.builder.ConfirmPopoverBuilder;
@@ -149,6 +150,26 @@ public final class Swinglet {
      */
     public static StepsBuilder steps() {
         return new StepsBuilder();
+    }
+
+    /**
+     * 创建面包屑 Builder。
+     *
+     * <p>面包屑展示当前位置的层级路径，末项为当前项，其余层级可点击导航：</p>
+     *
+     * <pre>{@code
+     * JBreadcrumb breadcrumb = Swinglet.breadcrumb()
+     *         .item("首页", "/")
+     *         .item("商品列表", "/products")
+     *         .item("商品详情", "/products/1001")
+     *         .onNavigate(item -> router.push(item.getValue()))
+     *         .build();
+     * }</pre>
+     *
+     * @return 面包屑 Builder
+     */
+    public static BreadcrumbBuilder breadcrumb() {
+        return new BreadcrumbBuilder();
     }
 
     /**

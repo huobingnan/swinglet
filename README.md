@@ -18,7 +18,7 @@
 | :--- | :--- |
 | [基础控件](docs/readme/README.md#基础控件) | 按钮、标签、文本框、密码框、文本域、开关、复选框、单选框 |
 | [布局与容器](docs/readme/README.md#布局与容器) | 面板、水印、骨架面板、分割面板、窗口、Bean 表单、模态框、抽屉、事件面板 |
-| [数据展示](docs/readme/README.md#数据展示) | 表格、分页器、树选择器、穿梭框、步骤条、描述列表、多选框、日期时间 |
+| [数据展示](docs/readme/README.md#数据展示) | 表格、分页器、树选择器、穿梭框、步骤条、面包屑、描述列表、多选框、日期时间 |
 | [反馈与浮层](docs/readme/README.md#反馈与浮层) | 通知、轻量消息、Loading、确认 Popover、下拉菜单、错误对话框 |
 | [媒体与日志](docs/readme/README.md#媒体与日志) | 图片查看器、音频播放器、日志视图 |
 | [并发与线程](docs/readme/README.md#并发与线程) | 后台任务、EDT 调度 |
@@ -45,6 +45,7 @@
 | [docs/PLAN_MESSAGE.md](docs/PLAN_MESSAGE.md) | 轻量消息 |
 | [docs/PLAN_DRAWER.md](docs/PLAN_DRAWER.md) | 抽屉 |
 | [docs/PLAN_STEPS.md](docs/PLAN_STEPS.md) | 步骤条 |
+| [docs/PLAN_BREADCRUMB.md](docs/PLAN_BREADCRUMB.md) | 面包屑 |
 | [docs/PLAN_TRANSFER.md](docs/PLAN_TRANSFER.md) | 穿梭框 |
 | [docs/PLAN_TREE_SELECT.md](docs/PLAN_TREE_SELECT.md) | 树选择器 |
 | [docs/PLAN_MODAL.md](docs/PLAN_MODAL.md) | `JForm` + `JModal` |
@@ -164,6 +165,7 @@ repositories {
 ./gradlew :swinglet-demo:splitPaneDemo
 ./gradlew :swinglet-demo:panelDemo
 ./gradlew :swinglet-demo:collapseDemo
+./gradlew :swinglet-demo:breadcrumbDemo
 ```
 
 无头生成截图：
@@ -197,6 +199,7 @@ repositories {
 ./gradlew :swinglet-demo:splitPaneSnapshot
 ./gradlew :swinglet-demo:panelSnapshot
 ./gradlew :swinglet-demo:collapseSnapshot
+./gradlew :swinglet-demo:breadcrumbSnapshot
 
 # 以下两个截图任务在测试类路径下
 ./gradlew :swinglet-core:dateTimePickerPopupSnapshot
@@ -230,6 +233,8 @@ repositories {
   任务体内可用 `ctx.progress(...)`、`ctx.ui(...)` 回切 EDT 更新中间状态。
 - `JDrawer`：上/右/下/左滑入抽屉，带遮罩、Esc、焦点恢复和滑出动画。
 - `JSteps`：水平/垂直步骤条，支持完成/进行中/等待/错误、自定义图标和点击切换。
+- `JBreadcrumb`：层级路径面包屑，支持文本/图标分隔符、当前项、禁用项、点击导航回调，
+  宽度不足时中间层级折叠为「…」（弹出菜单可查看被折叠的层级）。
 - `JTransfer`：左右穿梭框，支持搜索、全选、禁用项、目标 key 和自定义行内容。
 - `JPagination`：分页器，支持页码省略、每页条数、快速跳页，可直接绑定 JTable。
 - `TableBuilder` / `PagedTableBuilder`：FlatLaf 表格外观、**跨页排序**、分页表格一体。
@@ -310,6 +315,7 @@ swinglet/
     ├── PLAN_MESSAGE.md             轻量消息规划与实现
     ├── PLAN_DRAWER.md              抽屉规划与实现
     ├── PLAN_STEPS.md               步骤条规划与实现
+    ├── PLAN_BREADCRUMB.md          面包屑规划与实现
     ├── PLAN_TRANSFER.md            穿梭框规划与实现
     ├── PLAN_PAGINATION.md          分页器与表格 Builder 规划与实现
     ├── PLAN_TREE_SELECT.md         树选择器规划与实现
@@ -338,7 +344,7 @@ swinglet/
 - **单一工厂**：`Swinglet` 是唯一组件入口。标准组件用 `button` / `label` / `textField` /
   `passwordField` / `switchButton` / `description` / `datePicker` / `dateTimePicker` /
   `timePicker` / `audioPlayer` / `dropdown` / `confirmPopover` / `loading` / `notification` /
-  `message` / `drawer` / `steps` / `transfer` / `pagination` / `table` / `pagedTable` /
+  `message` / `drawer` / `steps` / `breadcrumb` / `transfer` / `pagination` / `table` / `pagedTable` /
   `treeSelect` / `form` / `modal` / `panel` / `splitPane` / `frame` / `skeleton` /
   `textArea`。
 - **聚合模块**：`Swinglet` 位于 `swinglet-all`，该模块通过 `api` 聚合 `swinglet-core`、
@@ -361,10 +367,11 @@ swinglet/
 
 ## 测试
 
-当前 423 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+当前 546 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
 JSwitch 状态/可访问性/Builder、复选框半选态/回调时机/分组互斥、JDescription 多列/跨列/分组、JLoading 配置与状态、
 JNotification 配置/关闭回调、JMessage 配置/关闭回调、JDrawer 方向/尺寸/关闭配置、
-JSteps 状态推导/边界/Builder、JTransfer 分发/移动/禁用项/按钮布局、
+JSteps 状态推导/边界/Builder、JBreadcrumb 层级/当前项/导航回调/宽度折叠/折叠菜单/Builder、
+JTransfer 分发/移动/禁用项/按钮布局、
 JPagination 页码/每页条数/JTable 行映射、表格 Builder 的 FlatLaf 外观与**跨页排序**、
 JTreeSelect 值/标签/多选校验、JForm Bean 绑定/类型转换/校验回滚、JModal 通用外壳/关闭前阻断、
 日期时间选择器、音频播放器状态引擎/波形/紧凑布局、确认 Popover 同步/异步流程、
@@ -376,7 +383,9 @@ SVG 渲染、类型化图标库句柄与 SPI 发现、主题变体和 API 隔离
 后台任务的 EDT 回调语义、进度顺序、取消与静默失败，
 以及分割面板的方向、内容槽位、像素/比例分隔位置与分隔条回调，
 以及面板滚动开关的组件结构、滚动条出现条件与宽度跟随视口，
-以及折叠面板的展开/折叠、点击与键盘交互、不可折叠与禁用态、手风琴联动与三档尺寸。
+以及折叠面板的展开/折叠、点击与键盘交互、不可折叠与禁用态、手风琴联动与三档尺寸，
+以及面包屑的层级增删改、当前项收敛、导航回调与禁用/不可点击判定、宽度不足时的中间层级折叠、
+折叠层级弹出菜单与可访问性描述。
 
 ## 许可证
 

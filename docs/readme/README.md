@@ -4,7 +4,7 @@
 
 - [基础控件](#基础控件) —— 按钮、标签、文本框、密码框、文本域、开关、复选框、单选框
 - [布局与容器](#布局与容器) —— 面板、水印、骨架面板、分割面板、折叠面板、窗口、表单、模态框、抽屉、事件面板
-- [数据展示](#数据展示) —— 表格、分页器、树选择器、穿梭框、步骤条、描述列表、多选框、日期时间
+- [数据展示](#数据展示) —— 表格、分页器、树选择器、穿梭框、步骤条、面包屑、描述列表、多选框、日期时间
 - [反馈与浮层](#反馈与浮层) —— 通知、消息、Loading、确认 Popover、下拉菜单、错误对话框
 - [媒体与日志](#媒体与日志) —— 图片查看器、音频播放器、日志视图
 - [并发与线程](#并发与线程) —— 后台任务、EDT 调度
@@ -57,6 +57,7 @@
 | [树选择器](data/tree-select.md) | `TreeSelectBuilder` | 搜索、多选、树形复选框、chip 展示 |
 | [穿梭框](data/transfer.md) | `TransferBuilder` | 搜索、全选、禁用项、自定义行内容 |
 | [步骤条](data/steps.md) | `StepsBuilder` | 水平/垂直、四种状态、自定义图标、点击切换 |
+| [面包屑](data/breadcrumb.md) | `BreadcrumbBuilder` | 层级路径、自定义分隔符、当前项、点击导航、宽度不足折叠 |
 | [描述列表](data/description.md) | `DescriptionBuilder` | 多列、跨列、分组、任意组件值 |
 | [多选 ComboBox](data/multi-select-combobox.md) | `MultiSelectComboBoxBuilder` | 搜索、复选框、全选/反选/清空、摘要文本 |
 | [日期时间选择器](data/date-time-picker.md) | `DateTimePickerBuilder` | 日期/日期时间/时间三种模式、年月网格、min/max |

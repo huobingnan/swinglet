@@ -110,6 +110,8 @@ demo('textAreaDemo', 'buddha.swinglet.demo.TextAreaDemo',
         'Run the JTextArea demo.')
 demo('selectableLabelDemo', 'buddha.swinglet.demo.SelectableLabelDemo',
         'Run the selectable label demo.')
+demo('breadcrumbDemo', 'buddha.swinglet.demo.BreadcrumbDemo',
+        'Run the JBreadcrumb demo.')
 
 // ------------------------------------------------------------------
 // 无头截图任务
@@ -177,5 +179,7 @@ snapshot('textAreaSnapshot', 'buddha.swinglet.demo.TextAreaSnapshot',
         'Render the text area demo to build/textarea.png (headless).')
 snapshot('selectableLabelSnapshot', 'buddha.swinglet.demo.SelectableLabelSnapshot',
         'Render the selectable label demo to build/selectable-label.png (headless).')
+snapshot('breadcrumbSnapshot', 'buddha.swinglet.demo.BreadcrumbSnapshot',
+        'Render JBreadcrumb to build/breadcrumb.png (headless).')
 snapshot('snapshot', 'buddha.swinglet.demo.Snapshot',
         'Render the demo content to build/m0-demo.png (headless).')

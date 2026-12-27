@@ -67,6 +67,7 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── SortedTableModel.java       排序视图模型适配（包内）
 │   ├── NotificationBuilder.java
 │   ├── StepsBuilder.java
+│   ├── BreadcrumbBuilder.java
 │   ├── SwitchBuilder.java
 │   ├── CheckBoxBuilder.java
 │   ├── RadioButtonBuilder.java
@@ -139,6 +140,9 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── StepItem.java
 │   ├── StepStatus.java
 │   ├── StepsOrientation.java
+│   ├── JBreadcrumb.java
+│   ├── BreadcrumbItem.java
+│   ├── BreadcrumbSeparator.java
 │   ├── JTransfer.java
 │   ├── JPagination.java
 │   ├── PagedTableModel.java
@@ -262,6 +266,7 @@ swinglet-core/src/test/java/buddha/swinglet/
 │   ├── PagedTableBuilderTest.java
 │   ├── NotificationBuilderTest.java
 │   ├── StepsBuilderTest.java
+│   ├── BreadcrumbBuilderTest.java
 │   ├── SwitchBuilderTest.java
 │   ├── CheckBoxBuilderTest.java
 │   ├── RadioButtonBuilderTest.java
@@ -284,6 +289,7 @@ swinglet-core/src/test/java/buddha/swinglet/
     ├── JSkeletonTest.java
     ├── JSkeletonPanelTest.java
     ├── JWatermarkTest.java
+    ├── JBreadcrumbTest.java
     ├── JAudioPlayerTest.java
     ├── AudioSeekSliderTest.java
     ├── JDateTimePickerTest.java
