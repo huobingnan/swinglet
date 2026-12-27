@@ -7,6 +7,7 @@
 - [数据展示](#数据展示) —— 表格、分页器、树选择器、穿梭框、步骤条、描述列表、多选框、日期时间
 - [反馈与浮层](#反馈与浮层) —— 通知、消息、Loading、确认 Popover、下拉菜单、错误对话框
 - [媒体与日志](#媒体与日志) —— 图片查看器、音频播放器、日志视图
+- [并发与线程](#并发与线程) —— 后台任务、EDT 调度
 - [图标](#图标) —— SVG 图标、图标库 SPI、Ant Design 图标库
 
 ---
@@ -77,6 +78,14 @@
 | [图片查看器](media/image-viewer.md) | `JImageViewerBuilder` | 缩放、拖动、旋转、目录导航、缩略图、全屏、幻灯片 |
 | [音频播放器](media/audio-player.md) | `AudioPlayerBuilder` | BAR/COMPACT 布局、波形 seek、拖放、循环与音量 |
 | [日志视图](media/log-view.md) | `LogViewBuilder` | 流式追加、ANSI 颜色、等级着色、回车进度覆写 |
+
+## 并发与线程
+
+后台执行与线程调度。
+
+| 组件 | Builder | 说明 |
+| :--- | :--- | :--- |
+| [后台任务](concurrency/background-task.md) | `Swinglet.background(...)` | 后台线程执行、回调自动回到 EDT、进度与取消 |
 
 ## 图标
 

@@ -37,6 +37,7 @@ import buddha.swinglet.builder.FrameBuilder;
 import buddha.swinglet.icon.IconLibrary;
 import buddha.swinglet.icon.IconLibraries;
 import buddha.swinglet.icon.SvgIcons;
+import buddha.swinglet.util.BackgroundTask;
 import buddha.swinglet.util.Edt;
 import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.themes.FlatMacDarkLaf;
@@ -855,6 +856,68 @@ public final class Swinglet {
             loading = new JLoading();
         }
         return loading;
+    }
+
+    // ---------------------------------------------------------------------
+    // 后台任务
+    // ---------------------------------------------------------------------
+
+    /**
+     * 创建后台任务，在后台线程执行工作体。
+     *
+     * <p>所有回调都在 EDT 上执行，因此可以直接在里面更新界面：</p>
+     *
+     * <pre>{@code
+     * Swinglet.background(() -> repository.loadUsers())
+     *         .onSuccess(users -> table.setModel(toModel(users)))
+     *         .onError(ex -> Swinglet.errorDialog(ex).showAndWait())
+     *         .onFinally(() -> Swinglet.loading().close())
+     *         .start();
+     * }</pre>
+     *
+     * <p>未设置 {@code onError} 时失败会被静默忽略，异常只保留在
+     * {@link BackgroundTask#future()} 中。</p>
+     *
+     * @param work 工作体
+     * @param <T>  结果类型
+     * @return 后台任务句柄
+     */
+    public static <T> BackgroundTask<T> background(java.util.concurrent.Callable<T> work) {
+        return BackgroundTask.create(work);
+    }
+
+    /**
+     * 创建后台任务，工作体可以发布进度并回切 EDT。
+     *
+     * <pre>{@code
+     * Swinglet.background(task -> {
+     *             for (File file : files) {
+     *                 process(file);
+     *                 task.progress("已处理 " + file.getName());
+     *             }
+     *             return files.size();
+     *         })
+     *         .onProgress(progress -> status.setText(progress.message()))
+     *         .onSuccess(count -> status.setText("完成 " + count + " 项"))
+     *         .start();
+     * }</pre>
+     *
+     * @param work 工作体
+     * @param <T>  结果类型
+     * @return 后台任务句柄
+     */
+    public static <T> BackgroundTask<T> background(BackgroundTask.Work<T> work) {
+        return BackgroundTask.create(work);
+    }
+
+    /**
+     * 创建无返回值的后台任务。
+     *
+     * @param work 工作体
+     * @return 后台任务句柄
+     */
+    public static BackgroundTask<Void> background(Runnable work) {
+        return BackgroundTask.create(work);
     }
 
     private static void installLookAndFeel() {

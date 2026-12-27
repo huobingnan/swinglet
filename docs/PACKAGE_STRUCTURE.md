@@ -168,7 +168,8 @@ swinglet-core/src/main/java/buddha/swinglet/
 ├── event/
 │   └── Events.java
 └── util/
-    └── Edt.java
+    ├── Edt.java
+    └── BackgroundTask.java    后台任务 + EDT 回调派发
 ```
 
 ## 依赖方向
@@ -209,7 +210,7 @@ swinglet-core: builder ──► component ──► event / JDK / FlatLaf
 | 统一工厂方法 / 图标使用 | `swinglet-all` 根包 `Swinglet` | `Swinglet.multiSelectComboBox(...)`、`Swinglet.icon(...)` |
 | SVG 渲染、SPI 与发现门面 | `swinglet-icon` | `SvgIcons`、`IconLibrary`、`IconLibraries` |
 | 图标库句柄 / 提供者 | 独立 `swinglet-icon-*` 模块 | `AntdIconLibrary.ANTD`、`AntdIconLibraryProvider` |
-| 事件/EDT 基础设施 | `event` / `util` | `Events`、`Edt` |
+| 事件/EDT 基础设施 | `event` / `util` | `Events`、`Edt`、`BackgroundTask` |
 
 > 判断规则：运行时组件及其私有依赖放 `component`；只在构建阶段使用的 Builder、变体、样式放 `builder`。
 
@@ -279,7 +280,18 @@ swinglet-core/src/test/java/buddha/swinglet/
     ├── JImageViewerTest.java
     ├── ImageTransformTest.java
     ├── JMultiSelectComboBoxTest.java
-    └── MultiSelectModelTest.java
+    ├── MultiSelectModelTest.java
+└── util/
+    └── BackgroundTaskTest.java
+```
+
+`swinglet-all` 的测试位于 `swinglet-all/src/test/java/buddha/swinglet/`：
+
+```text
+├── SwingletFacadeTest.java
+├── SwingletIconTest.java
+├── SwingletErrorHandlerTest.java
+└── SwingletBackgroundTaskTest.java
 ```
 
 ## 新增代码检查清单

@@ -21,6 +21,7 @@
 | [数据展示](docs/readme/README.md#数据展示) | 表格、分页器、树选择器、穿梭框、步骤条、描述列表、多选框、日期时间 |
 | [反馈与浮层](docs/readme/README.md#反馈与浮层) | 通知、轻量消息、Loading、确认 Popover、下拉菜单、错误对话框 |
 | [媒体与日志](docs/readme/README.md#媒体与日志) | 图片查看器、音频播放器、日志视图 |
+| [并发与线程](docs/readme/README.md#并发与线程) | 后台任务、EDT 调度 |
 | [图标](docs/readme/README.md#图标) | SVG 图标、图标库 SPI、Ant Design 图标库 |
 
 其他文档：
@@ -48,6 +49,7 @@
 | [docs/PLAN_TREE_SELECT.md](docs/PLAN_TREE_SELECT.md) | 树选择器 |
 | [docs/PLAN_MODAL.md](docs/PLAN_MODAL.md) | `JForm` + `JModal` |
 | [docs/PLAN_ERROR_DIALOG.md](docs/PLAN_ERROR_DIALOG.md) | 运行时异常对话框 |
+| [docs/PLAN_BACKGROUND_TASK.md](docs/PLAN_BACKGROUND_TASK.md) | 后台任务与 EDT 回切 |
 | [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) | Git 提交约定 |
 
 ## 环境要求
@@ -154,6 +156,7 @@ repositories {
 ./gradlew :swinglet-demo:eventBus
 ./gradlew :swinglet-demo:imageViewer
 ./gradlew :swinglet-demo:errorDialogDemo
+./gradlew :swinglet-demo:backgroundTaskDemo
 ```
 
 无头生成截图：
@@ -183,6 +186,7 @@ repositories {
 ./gradlew :swinglet-demo:eventBusSnapshot
 ./gradlew :swinglet-demo:imageViewerSnapshot
 ./gradlew :swinglet-demo:errorDialogSnapshot
+./gradlew :swinglet-demo:backgroundTaskSnapshot
 
 # 以下两个截图任务在测试类路径下
 ./gradlew :swinglet-core:dateTimePickerPopupSnapshot
@@ -211,6 +215,9 @@ repositories {
 - `JMessage`：顶部居中轻量消息，图标 + 文本，自动消失，支持加载态。
 - `JErrorDialog`：运行时异常模态对话框，摘要 + 可展开堆栈 + 复制详情；
   另提供可选的全局未捕获异常处理器（`Swinglet.installErrorHandler()`）。
+- `BackgroundTask`：`Swinglet.background(...)` 在后台线程执行工作体，
+  成功/失败/取消/进度/终态五个回调**全部自动在 EDT 执行**，
+  任务体内可用 `ctx.progress(...)`、`ctx.ui(...)` 回切 EDT 更新中间状态。
 - `JDrawer`：上/右/下/左滑入抽屉，带遮罩、Esc、焦点恢复和滑出动画。
 - `JSteps`：水平/垂直步骤条，支持完成/进行中/等待/错误、自定义图标和点击切换。
 - `JTransfer`：左右穿梭框，支持搜索、全选、禁用项、目标 key 和自定义行内容。
@@ -320,11 +327,13 @@ swinglet/
 - `JEventPanel` 是面板基类：挂载时注册 EventBus，卸载时反注册；`on(...)` 的 handler 在 EDT 执行。
 - `Swinglet.panel(...)` 默认返回 `JEventPanel`，因为 `JEventPanel extends JPanel`，现有代码仍可按 `JPanel` 使用。
 - `JMultiSelectComboBox` 是叶子控件：继承 `JPanel`，不自动接入 EventBus；选择变化用 listener 通知。
+- `Swinglet.background(...)` 是后台任务入口：工作在后台线程执行，回调统一回送 EDT；
+  任务体拿到的是**非泛型**上下文，因此结果类型可由返回值直接推断，链式调用不会退化成 `Object`。
 - 主题、间距、字体、按钮语义统一收口；所有组件默认跟随 FlatLaf 主题。
 
 ## 测试
 
-当前 252 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+当前 365 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
 JSwitch 状态/可访问性/Builder、复选框半选态/回调时机/分组互斥、JDescription 多列/跨列/分组、JLoading 配置与状态、
 JNotification 配置/关闭回调、JMessage 配置/关闭回调、JDrawer 方向/尺寸/关闭配置、
 JSteps 状态推导/边界/Builder、JTransfer 分发/移动/禁用项/按钮布局、
@@ -334,6 +343,9 @@ JTreeSelect 值/标签/多选校验、JForm Bean 绑定/类型转换/校验回�
 查看器变换与文件加载、事件面板生命周期、多选 ComboBox，以及 `swinglet-icon` 的
 SVG 渲染、类型化图标库句柄与 SPI 发现、主题变体和 API 隔离、`swinglet-icon-antd` 的 698 个图标
 加载/绘制与资源归一化，和 `swinglet-all` 的统一图标入口。
+
+新增覆盖：错误对话框的摘要/堆栈/折叠/复制、全局异常处理器的安装与还原、
+后台任务的 EDT 回调语义、进度顺序、取消与静默失败。
 
 ## 许可证
 
