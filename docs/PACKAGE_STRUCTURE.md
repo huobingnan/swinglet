@@ -55,6 +55,7 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── DescriptionBuilder.java
 │   ├── DrawerBuilder.java
 │   ├── DropdownBuilder.java
+│   ├── ErrorDialogBuilder.java
 │   ├── FormBuilder.java
 │   ├── MessageBuilder.java
 │   ├── ModalBuilder.java
@@ -104,6 +105,8 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── FormField.java
 │   ├── JNotification.java
 │   ├── JMessage.java
+│   ├── JErrorDialog.java
+│   ├── ErrorHandler.java           全局未捕获异常处理器
 │   ├── MessageCenter.java
 │   ├── MessageIcons.java
 │   ├── MessageType.java
@@ -229,6 +232,7 @@ swinglet-core/src/test/java/buddha/swinglet/
 │   ├── FormBuilderTest.java
 │   ├── MessageBuilderTest.java
 │   ├── ModalBuilderTest.java
+│   ├── ErrorDialogBuilderTest.java
 │   ├── PaginationBuilderTest.java
 │   ├── TableBuilderTest.java
 │   ├── PagedTableBuilderTest.java
@@ -255,6 +259,8 @@ swinglet-core/src/test/java/buddha/swinglet/
     ├── JModalTest.java
     ├── FormFieldTest.java
     ├── JNotificationTest.java
+    ├── JErrorDialogTest.java
+    ├── ErrorHandlerTest.java
     ├── JSwitchTest.java
     ├── AnsiTextParserTest.java
     ├── JLogViewTest.java

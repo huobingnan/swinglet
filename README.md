@@ -19,7 +19,7 @@
 | [基础控件](docs/readme/README.md#基础控件) | 按钮、标签、文本框、密码框、开关、复选框、单选框 |
 | [布局与容器](docs/readme/README.md#布局与容器) | 面板、窗口、Bean 表单、模态框、抽屉、事件面板 |
 | [数据展示](docs/readme/README.md#数据展示) | 表格、分页器、树选择器、穿梭框、步骤条、描述列表、多选框、日期时间 |
-| [反馈与浮层](docs/readme/README.md#反馈与浮层) | 通知、轻量消息、Loading、确认 Popover、下拉菜单 |
+| [反馈与浮层](docs/readme/README.md#反馈与浮层) | 通知、轻量消息、Loading、确认 Popover、下拉菜单、错误对话框 |
 | [媒体与日志](docs/readme/README.md#媒体与日志) | 图片查看器、音频播放器、日志视图 |
 | [图标](docs/readme/README.md#图标) | SVG 图标、图标库 SPI、Ant Design 图标库 |
 
@@ -47,6 +47,7 @@
 | [docs/PLAN_TRANSFER.md](docs/PLAN_TRANSFER.md) | 穿梭框 |
 | [docs/PLAN_TREE_SELECT.md](docs/PLAN_TREE_SELECT.md) | 树选择器 |
 | [docs/PLAN_MODAL.md](docs/PLAN_MODAL.md) | `JForm` + `JModal` |
+| [docs/PLAN_ERROR_DIALOG.md](docs/PLAN_ERROR_DIALOG.md) | 运行时异常对话框 |
 | [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) | Git 提交约定 |
 
 ## 环境要求
@@ -152,6 +153,7 @@ repositories {
 ./gradlew :swinglet-demo:logViewDemo
 ./gradlew :swinglet-demo:eventBus
 ./gradlew :swinglet-demo:imageViewer
+./gradlew :swinglet-demo:errorDialogDemo
 ```
 
 无头生成截图：
@@ -180,6 +182,7 @@ repositories {
 ./gradlew :swinglet-demo:logViewSnapshot
 ./gradlew :swinglet-demo:eventBusSnapshot
 ./gradlew :swinglet-demo:imageViewerSnapshot
+./gradlew :swinglet-demo:errorDialogSnapshot
 
 # 以下两个截图任务在测试类路径下
 ./gradlew :swinglet-core:dateTimePickerPopupSnapshot
@@ -206,6 +209,8 @@ repositories {
 - `JLoading`：全局/目标组件 Loading 遮罩，拦截鼠标键盘，支持超时自动关闭。
 - `JNotification`：右上角通知卡片，支持类型、操作按钮、自动关闭和进度线。
 - `JMessage`：顶部居中轻量消息，图标 + 文本，自动消失，支持加载态。
+- `JErrorDialog`：运行时异常模态对话框，摘要 + 可展开堆栈 + 复制详情；
+  另提供可选的全局未捕获异常处理器（`Swinglet.installErrorHandler()`）。
 - `JDrawer`：上/右/下/左滑入抽屉，带遮罩、Esc、焦点恢复和滑出动画。
 - `JSteps`：水平/垂直步骤条，支持完成/进行中/等待/错误、自定义图标和点击切换。
 - `JTransfer`：左右穿梭框，支持搜索、全选、禁用项、目标 key 和自定义行内容。

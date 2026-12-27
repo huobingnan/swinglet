@@ -2,6 +2,7 @@ package buddha.swinglet;
 
 import buddha.swinglet.builder.AudioPlayerBuilder;
 import buddha.swinglet.component.AudioTrack;
+import buddha.swinglet.component.ErrorHandler;
 import buddha.swinglet.component.JLoading;
 import buddha.swinglet.builder.ButtonBuilder;
 import buddha.swinglet.builder.CheckBoxBuilder;
@@ -11,6 +12,7 @@ import buddha.swinglet.builder.DateTimePickerBuilder;
 import buddha.swinglet.builder.DescriptionBuilder;
 import buddha.swinglet.builder.DrawerBuilder;
 import buddha.swinglet.builder.DropdownBuilder;
+import buddha.swinglet.builder.ErrorDialogBuilder;
 import buddha.swinglet.builder.JImageViewerBuilder;
 import buddha.swinglet.builder.LabelBuilder;
 import buddha.swinglet.builder.LogViewBuilder;
@@ -251,6 +253,36 @@ public final class Swinglet {
      */
     public static MessageBuilder message(String text) {
         return new MessageBuilder(text);
+    }
+
+    /**
+     * 创建运行时异常对话框 Builder。
+     *
+     * <p>对话框显示异常摘要，并可展开完整堆栈：</p>
+     *
+     * <pre>{@code
+     * Swinglet.errorDialog(ex)
+     *         .owner(frame)
+     *         .title("保存失败")
+     *         .showAndWait();
+     * }</pre>
+     *
+     * @param throwable 要展示的异常，允许为 null
+     * @return 错误对话框 Builder
+     */
+    public static ErrorDialogBuilder errorDialog(Throwable throwable) {
+        return new ErrorDialogBuilder(throwable);
+    }
+
+    /**
+     * 创建运行时异常对话框 Builder，并指定自定义摘要。
+     *
+     * @param message   自定义摘要文字
+     * @param throwable 要展示的异常，允许为 null
+     * @return 错误对话框 Builder
+     */
+    public static ErrorDialogBuilder errorDialog(String message, Throwable throwable) {
+        return new ErrorDialogBuilder(throwable).message(message);
     }
 
     /**
@@ -834,5 +866,38 @@ public final class Swinglet {
         UIManager.put("Component.focusWidth", 1);
         UIManager.put("ScrollBar.showButtons", false);
 
+    }
+
+    // ---------------------------------------------------------------------
+    // 全局异常处理
+    // ---------------------------------------------------------------------
+
+    /**
+     * 安装全局未捕获异常处理器。
+     *
+     * <p>安装后，任何线程（含 EDT）上未被捕获的异常都会弹出
+     * {@link buddha.swinglet.component.JErrorDialog}，并仍然转交安装前的处理器，
+     * 保证栈信息不丢失。重复调用不会叠加。</p>
+     *
+     * <p>{@link #install()} 不会自动安装本处理器，需要显式调用。</p>
+     */
+    public static void installErrorHandler() {
+        ErrorHandler.install();
+    }
+
+    /**
+     * 卸载全局未捕获异常处理器，并还原安装前的处理器。
+     */
+    public static void uninstallErrorHandler() {
+        ErrorHandler.uninstall();
+    }
+
+    /**
+     * 是否已安装全局未捕获异常处理器。
+     *
+     * @return true 表示已安装
+     */
+    public static boolean isErrorHandlerInstalled() {
+        return ErrorHandler.isInstalled();
     }
 }
