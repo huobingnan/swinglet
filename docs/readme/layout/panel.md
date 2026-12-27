@@ -42,11 +42,38 @@ Swinglet.panel("fill, insets 16")
 - `.opaque(boolean)` 控制面板是否绘制背景。
 - 约束字符串沿用 MigLayout 语法（`growx` / `h 180!` / `gapright 16` / `wrap` 等）。
 
+## 滚动内容
+
+面板默认不会滚动：内容超出面板高度时，超出部分直接被裁掉。加上 `.scrollable(true)`
+即可在内容超出可用高度时出现纵向滚动条：
+
+```java
+Swinglet.panel("fillx, wrap 1, insets 8", "[grow,fill]", "[]6[]6[]6[]")
+        .add(Swinglet.label("第 1 行"))
+        .add(Swinglet.label("第 2 行"))
+        // ...
+        .scrollable(true)
+        .build();
+```
+
+![可滚动面板](../../images/panel.png)
+
+- **开启后内部结构**：`外层面板 → 滚动面板 → 内容面板`。你写的 MigLayout 约束作用在
+  内容面板上，外层用 `BorderLayout` 让滚动面板填满。
+- **内容宽度始终跟随视口**，与普通面板一致，不会因为加了滚动而变窄；高度按内容撑开。
+- **是否出现滚动条取决于父容器分配的高度**：父容器给了有限高度（固定高度、`h 200!`
+  约束等）且内容更高时才会滚动；父容器按内容高度撑开时不滚动。
+- 滚动条沿用框架既有样式：无边框、纵向按需出现、每次滚动 16px。
+- 未开启时行为与普通面板完全一致，不会有任何行为差异。
+
 ## 演示
 
 ```bash
 # 运行交互 demo
-./gradlew :swinglet-demo:run
+./gradlew :swinglet-demo:panelDemo
+
+# 无头生成截图
+./gradlew :swinglet-demo:panelSnapshot
 ```
 
 ---

@@ -1,13 +1,21 @@
 package buddha.swinglet.builder;
 
 import buddha.swinglet.component.JEventPanel;
+import buddha.swinglet.component.ScrollablePanel;
 import net.miginfocom.swing.MigLayout;
 import org.junit.jupiter.api.Test;
 
+import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Container;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PanelBuilderTest {
 
@@ -24,4 +32,122 @@ class PanelBuilderTest {
         assertEquals("名称", ((javax.swing.JLabel) panel.getComponent(0)).getText());
     }
 
+    @Test
+    void scrollablePanelWrapsContentInScrollPane() {
+        JPanel panel = new PanelBuilder("fill", "[grow,fill]", "[]")
+                .add(new LabelBuilder("名称"))
+                .scrollable(true)
+                .build();
+
+        assertEquals(1, panel.getComponentCount());
+        JScrollPane scroll = assertInstanceOf(JScrollPane.class, panel.getComponent(0));
+
+        Component view = scroll.getViewport().getView();
+        ScrollablePanel content = assertInstanceOf(ScrollablePanel.class, view);
+        assertInstanceOf(MigLayout.class, content.getLayout());
+        assertEquals(1, content.getComponentCount());
+        assertEquals("名称", ((JLabel) content.getComponent(0)).getText());
+    }
+
+    @Test
+    void scrollablePanelUsesHouseStyleScrollPane() {
+        JPanel panel = new PanelBuilder("fill", "[grow,fill]", "[]")
+                .add(new LabelBuilder("名称"))
+                .scrollable(true)
+                .build();
+
+        JScrollPane scroll = assertInstanceOf(JScrollPane.class, panel.getComponent(0));
+        assertEquals(null, scroll.getBorder());
+        assertFalse(scroll.isOpaque());
+        assertFalse(scroll.getViewport().isOpaque());
+        assertEquals(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED, scroll.getVerticalScrollBarPolicy());
+        assertEquals(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED, scroll.getHorizontalScrollBarPolicy());
+        assertEquals(16, scroll.getVerticalScrollBar().getUnitIncrement());
+    }
+
+    @Test
+    void scrollablePanelShowsVerticalScrollBarWhenContentOverflows() {
+        JPanel panel = new PanelBuilder("fillx, wrap 1", "[grow,fill]", "[]")
+                .add(new LabelBuilder("很长的内容").preferredSize(200, 1000))
+                .scrollable(true)
+                .build();
+
+        panel.setSize(300, 120);
+        layoutRecursively(panel);
+
+        JScrollPane scroll = assertInstanceOf(JScrollPane.class, panel.getComponent(0));
+        assertTrue(scroll.getVerticalScrollBar().isVisible(),
+                "内容高度超出面板高度时应出现纵向滚动条");
+    }
+
+    @Test
+    void scrollablePanelHidesScrollBarWhenContentFits() {
+        JPanel panel = new PanelBuilder("fill", "[grow,fill]", "[]")
+                .add(new LabelBuilder("一行内容"))
+                .scrollable(true)
+                .build();
+
+        panel.setSize(300, 200);
+        layoutRecursively(panel);
+
+        JScrollPane scroll = assertInstanceOf(JScrollPane.class, panel.getComponent(0));
+        assertFalse(scroll.getVerticalScrollBar().isVisible(),
+                "内容放得下时不应出现纵向滚动条");
+    }
+
+    @Test
+    void scrollableContentTracksViewportWidth() {
+        JPanel panel = new PanelBuilder("fill", "[grow,fill]", "[]")
+                .add(new LabelBuilder("一行内容"))
+                .scrollable(true)
+                .build();
+
+        panel.setSize(400, 200);
+        layoutRecursively(panel);
+
+        JScrollPane scroll = assertInstanceOf(JScrollPane.class, panel.getComponent(0));
+        ScrollablePanel content = assertInstanceOf(ScrollablePanel.class, scroll.getViewport().getView());
+        assertTrue(content.getScrollableTracksViewportWidth());
+        assertFalse(content.getScrollableTracksViewportHeight());
+        assertEquals(scroll.getViewport().getExtentSize().width, content.getWidth(),
+                "内容宽度应跟随视口宽度");
+    }
+
+    @Test
+    void scrollablePanelPropagatesBackgroundAndOpaqueToContent() {
+        Color background = new Color(0x20, 0x20, 0x20);
+
+        JPanel panel = new PanelBuilder("fill", "[grow,fill]", "[]")
+                .add(new LabelBuilder("名称"))
+                .background(background)
+                .opaque(false)
+                .scrollable(true)
+                .build();
+
+        JScrollPane scroll = assertInstanceOf(JScrollPane.class, panel.getComponent(0));
+        ScrollablePanel content = assertInstanceOf(ScrollablePanel.class, scroll.getViewport().getView());
+        assertEquals(background, content.getBackground());
+        assertFalse(content.isOpaque());
+    }
+
+    @Test
+    void nonScrollablePanelKeepsChildrenDirectly() {
+        JPanel panel = new PanelBuilder("fill", "[grow,fill]", "[]")
+                .add(new LabelBuilder("名称"))
+                .scrollable(false)
+                .build();
+
+        assertInstanceOf(MigLayout.class, panel.getLayout());
+        assertEquals(1, panel.getComponentCount());
+        assertInstanceOf(JLabel.class, panel.getComponent(0));
+    }
+
+    private static void layoutRecursively(Component component) {
+        component.doLayout();
+        if (component instanceof Container container) {
+            for (Component child : container.getComponents()) {
+                layoutRecursively(child);
+            }
+        }
+    }
 }

@@ -158,6 +158,7 @@ repositories {
 ./gradlew :swinglet-demo:errorDialogDemo
 ./gradlew :swinglet-demo:backgroundTaskDemo
 ./gradlew :swinglet-demo:splitPaneDemo
+./gradlew :swinglet-demo:panelDemo
 ```
 
 无头生成截图：
@@ -189,6 +190,7 @@ repositories {
 ./gradlew :swinglet-demo:errorDialogSnapshot
 ./gradlew :swinglet-demo:backgroundTaskSnapshot
 ./gradlew :swinglet-demo:splitPaneSnapshot
+./gradlew :swinglet-demo:panelSnapshot
 
 # 以下两个截图任务在测试类路径下
 ./gradlew :swinglet-core:dateTimePickerPopupSnapshot
@@ -236,6 +238,8 @@ repositories {
   目录上一张/下一张、缩略图胶片条、全屏、幻灯片、拖放、键盘快捷键。
 - `SplitPaneBuilder`：原生 `JSplitPane`，水平/垂直分割、两块内容槽位、像素或比例分隔位置、
   resize 权重、折叠箭头与分隔位置回调。
+- 面板滚动：`Swinglet.panel(...).scrollable(true)`，内容高度超出父容器分配的高度时出现
+  纵向滚动条，内容宽度仍跟随视口；未开启时行为与普通面板完全一致。
 - `JEventPanel`：`Swinglet.panel(...)` 默认构建，`addNotify` 注册 EventBus、
   `removeNotify` 反注册、`dispose` 清理；`on(Class, Consumer)` handler 保证在 EDT。
 - `JMultiSelectComboBox`：搜索、复选框列表、全选/反选/清空、禁用项、摘要文本、立即生效；
@@ -337,7 +341,7 @@ swinglet/
 
 ## 测试
 
-当前 379 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+当前 386 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
 JSwitch 状态/可访问性/Builder、复选框半选态/回调时机/分组互斥、JDescription 多列/跨列/分组、JLoading 配置与状态、
 JNotification 配置/关闭回调、JMessage 配置/关闭回调、JDrawer 方向/尺寸/关闭配置、
 JSteps 状态推导/边界/Builder、JTransfer 分发/移动/禁用项/按钮布局、
@@ -350,7 +354,8 @@ SVG 渲染、类型化图标库句柄与 SPI 发现、主题变体和 API 隔离
 
 新增覆盖：错误对话框的摘要/堆栈/折叠/复制、全局异常处理器的安装与还原、
 后台任务的 EDT 回调语义、进度顺序、取消与静默失败，
-以及分割面板的方向、内容槽位、像素/比例分隔位置与分隔条回调。
+以及分割面板的方向、内容槽位、像素/比例分隔位置与分隔条回调，
+以及面板滚动开关的组件结构、滚动条出现条件与宽度跟随视口。
 
 ## 许可证
 

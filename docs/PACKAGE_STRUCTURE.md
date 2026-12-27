@@ -82,6 +82,7 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   └── LogViewBuilder.java
 ├── component/
 │   ├── JEventPanel.java
+│   ├── ScrollablePanel.java       滚动容器的内容面板（宽度跟随视口）
 │   ├── JAudioPlayer.java
 │   ├── JDateTimePicker.java
 │   ├── JConfirmPopover.java

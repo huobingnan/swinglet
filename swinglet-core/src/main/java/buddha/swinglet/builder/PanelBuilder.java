@@ -1,8 +1,11 @@
 package buddha.swinglet.builder;
 
 import buddha.swinglet.component.JEventPanel;
+import buddha.swinglet.component.ScrollablePanel;
 import net.miginfocom.swing.MigLayout;
 
+import javax.swing.JScrollPane;
+import java.awt.BorderLayout;
 import java.awt.Component;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,6 +21,15 @@ import java.util.Objects;
  *         .add(nameField, "growx, wrap")
  *         .build();
  * }</pre>
+ *
+ * <p>开启 {@link #scrollable(boolean)} 后，内容超出可用高度时会出现纵向滚动条：</p>
+ * <pre>{@code
+ * JEventPanel panel = Swinglet.panel("fillx, wrap 1", "[grow,fill]", "[]8[]8[]")
+ *         .add(Swinglet.label("第 1 行"))
+ *         // ...
+ *         .scrollable(true)
+ *         .build();
+ * }</pre>
  */
 public final class PanelBuilder extends ComponentBuilder<JEventPanel, PanelBuilder> {
 
@@ -26,6 +38,7 @@ public final class PanelBuilder extends ComponentBuilder<JEventPanel, PanelBuild
     private final String rowConstraints;
     private final List<Child> children = new ArrayList<>();
     private Boolean opaque;
+    private boolean scrollable;
 
     /**
      * 通常通过 {@code Swinglet.panel(...)} 创建。
@@ -91,8 +104,31 @@ public final class PanelBuilder extends ComponentBuilder<JEventPanel, PanelBuild
         return this;
     }
 
+    /**
+     * 内容超出可用高度时是否启用纵向滚动。默认关闭。
+     *
+     * <p>开启后面板内部结构变为「外层面板 → 滚动面板 → 内容面板」：MigLayout
+     * 约束作用在内容面板上，内容宽度始终跟随视口，高度按内容撑开；父容器分配
+     * 的高度小于内容高度时出现纵向滚动条。</p>
+     *
+     * @param scrollable 是否启用滚动
+     * @return {@code this}
+     */
+    public PanelBuilder scrollable(boolean scrollable) {
+        this.scrollable = scrollable;
+        return this;
+    }
+
     @Override
     protected JEventPanel create() {
+        if (scrollable) {
+            // 可滚动：外层面板只负责承载滚动面板，内容面板在视口里。
+            return new JEventPanel(new BorderLayout());
+        }
+        return new JEventPanel(createLayout());
+    }
+
+    private MigLayout createLayout() {
         MigLayout layout;
         if (rowConstraints.isEmpty()) {
             layout = columnConstraints.isEmpty()
@@ -101,7 +137,7 @@ public final class PanelBuilder extends ComponentBuilder<JEventPanel, PanelBuild
         } else {
             layout = new MigLayout(layoutConstraints, columnConstraints, rowConstraints);
         }
-        return new JEventPanel(layout);
+        return layout;
     }
 
     @Override
@@ -110,9 +146,33 @@ public final class PanelBuilder extends ComponentBuilder<JEventPanel, PanelBuild
         if (opaque != null) {
             panel.setOpaque(opaque);
         }
+
+        if (scrollable) {
+            ScrollablePanel content = new ScrollablePanel(createLayout());
+            content.setOpaque(panel.isOpaque());
+            content.setBackground(panel.getBackground());
+            for (Child child : children) {
+                content.add(child.component(), child.constraints());
+            }
+            panel.add(createScrollPane(content), BorderLayout.CENTER);
+            return;
+        }
+
         for (Child child : children) {
             panel.add(child.component(), child.constraints());
         }
+    }
+
+    private static JScrollPane createScrollPane(Component view) {
+        JScrollPane scroll = new JScrollPane(view,
+                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
+                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        scroll.setBorder(null);
+        scroll.setOpaque(false);
+        scroll.getViewport().setOpaque(false);
+        scroll.getVerticalScrollBar().setUnitIncrement(16);
+        scroll.getHorizontalScrollBar().setUnitIncrement(16);
+        return scroll;
     }
 
     private record Child(Component component, String constraints) {
