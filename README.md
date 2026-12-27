@@ -17,7 +17,7 @@
 | 分类 | 组件 |
 | :--- | :--- |
 | [基础控件](docs/readme/README.md#基础控件) | 按钮、标签、文本框、密码框、开关、复选框、单选框 |
-| [布局与容器](docs/readme/README.md#布局与容器) | 面板、窗口、Bean 表单、模态框、抽屉、事件面板 |
+| [布局与容器](docs/readme/README.md#布局与容器) | 面板、分割面板、窗口、Bean 表单、模态框、抽屉、事件面板 |
 | [数据展示](docs/readme/README.md#数据展示) | 表格、分页器、树选择器、穿梭框、步骤条、描述列表、多选框、日期时间 |
 | [反馈与浮层](docs/readme/README.md#反馈与浮层) | 通知、轻量消息、Loading、确认 Popover、下拉菜单、错误对话框 |
 | [媒体与日志](docs/readme/README.md#媒体与日志) | 图片查看器、音频播放器、日志视图 |
@@ -157,6 +157,7 @@ repositories {
 ./gradlew :swinglet-demo:imageViewer
 ./gradlew :swinglet-demo:errorDialogDemo
 ./gradlew :swinglet-demo:backgroundTaskDemo
+./gradlew :swinglet-demo:splitPaneDemo
 ```
 
 无头生成截图：
@@ -187,6 +188,7 @@ repositories {
 ./gradlew :swinglet-demo:imageViewerSnapshot
 ./gradlew :swinglet-demo:errorDialogSnapshot
 ./gradlew :swinglet-demo:backgroundTaskSnapshot
+./gradlew :swinglet-demo:splitPaneSnapshot
 
 # 以下两个截图任务在测试类路径下
 ./gradlew :swinglet-core:dateTimePickerPopupSnapshot
@@ -232,6 +234,8 @@ repositories {
   自动跟随与暂停提示；`ProcessLogPump` 独立适配 `ProcessBuilder` 的 stdout / stderr。
 - `JImageViewer`：打开/异步加载、适应窗口、滚轮/按钮缩放、拖动平移、视图旋转、状态栏、
   目录上一张/下一张、缩略图胶片条、全屏、幻灯片、拖放、键盘快捷键。
+- `SplitPaneBuilder`：原生 `JSplitPane`，水平/垂直分割、两块内容槽位、像素或比例分隔位置、
+  resize 权重、折叠箭头与分隔位置回调。
 - `JEventPanel`：`Swinglet.panel(...)` 默认构建，`addNotify` 注册 EventBus、
   `removeNotify` 反注册、`dispose` 清理；`on(Class, Consumer)` handler 保证在 EDT。
 - `JMultiSelectComboBox`：搜索、复选框列表、全选/反选/清空、禁用项、摘要文本、立即生效；
@@ -312,7 +316,7 @@ swinglet/
   `passwordField` / `switchButton` / `description` / `datePicker` / `dateTimePicker` /
   `timePicker` / `audioPlayer` / `dropdown` / `confirmPopover` / `loading` / `notification` /
   `message` / `drawer` / `steps` / `transfer` / `pagination` / `table` / `pagedTable` /
-  `treeSelect` / `form` / `modal` / `panel` / `frame`。
+  `treeSelect` / `form` / `modal` / `panel` / `splitPane` / `frame`。
 - **聚合模块**：`Swinglet` 位于 `swinglet-all`，该模块通过 `api` 聚合 `swinglet-core`、
   `swinglet-icon` 和 `swinglet-icon-antd`；`swinglet-core` 不反向依赖聚合模块。
 - **图标隔离**：`swinglet-icon` 只向调用方提供标准 `Icon`，FlatLaf 的 SVG 实现和 JSVG
@@ -333,7 +337,7 @@ swinglet/
 
 ## 测试
 
-当前 365 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+当前 379 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
 JSwitch 状态/可访问性/Builder、复选框半选态/回调时机/分组互斥、JDescription 多列/跨列/分组、JLoading 配置与状态、
 JNotification 配置/关闭回调、JMessage 配置/关闭回调、JDrawer 方向/尺寸/关闭配置、
 JSteps 状态推导/边界/Builder、JTransfer 分发/移动/禁用项/按钮布局、
@@ -345,7 +349,8 @@ SVG 渲染、类型化图标库句柄与 SPI 发现、主题变体和 API 隔离
 加载/绘制与资源归一化，和 `swinglet-all` 的统一图标入口。
 
 新增覆盖：错误对话框的摘要/堆栈/折叠/复制、全局异常处理器的安装与还原、
-后台任务的 EDT 回调语义、进度顺序、取消与静默失败。
+后台任务的 EDT 回调语义、进度顺序、取消与静默失败，
+以及分割面板的方向、内容槽位、像素/比例分隔位置与分隔条回调。
 
 ## 许可证
 

@@ -323,7 +323,7 @@ JCheckBox remember = Swinglet.checkBox("记住我")
 
 第一批组件（v0.0.1）：
 
-`JButton`、`JLabel`、`JTextField`、`JPasswordField`、`JTextArea`、`JCheckBox`、`JRadioButton`、`JComboBox`、`JSpinner`、`JSlider`、`JProgressBar`、`JSeparator`、`JList`、`JScrollPane`、`JTabbedPane`、`JSplitPane`、`JToolBar`、`JMenuBar`。
+`JButton`、`JLabel`、`JTextField`、`JPasswordField`、`JTextArea`、`JCheckBox`、`JRadioButton`、`JComboBox`、`JSpinner`、`JSlider`、`JProgressBar`、`JSeparator`、`JList`、`JScrollPane`、`JTabbedPane`、`JSplitPane`（✅ 已落地 `SplitPaneBuilder`）、`JToolBar`、`JMenuBar`。
 
 ### 5.3 布局
 
@@ -598,6 +598,7 @@ swinglet/
 | 单选互斥 | 走 **L3**：`javax.swing.ButtonGroup`，不自实现互斥逻辑 |
 | 分组（Group） | 返回原生 `JPanel`（MigLayout 容器），`options` 用不可变 record 承载；**本轮不提供 `getValues()` 反向读取** |
 | 分段式单选（AntD `Radio.Button`） | **不做**：FlatLaf 3.8 无 ButtonGroup 合并边框支持，需自绘 UI（属 L4，成本高收益低） |
+| 分割面板 | **零新组件类**：`Swinglet.splitPane(...)` 返回原生 `JSplitPane`，FlatLaf 自带 `FlatSplitPaneUI`（L1）；方向只能在构造期确定，故 Builder 收集后在 `create()` 传给构造器；原生 `setDividerLocation(double)` 在无尺寸时算成 `-1`，比例模式改为首次拿到尺寸后套用（L2） |
 | 许可证 | **Apache License 2.0**；SwingX（LGPL 2.1）已整体移除 |
 
 ---

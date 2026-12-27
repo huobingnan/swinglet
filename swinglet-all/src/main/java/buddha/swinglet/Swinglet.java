@@ -4,6 +4,7 @@ import buddha.swinglet.builder.AudioPlayerBuilder;
 import buddha.swinglet.component.AudioTrack;
 import buddha.swinglet.component.ErrorHandler;
 import buddha.swinglet.component.JLoading;
+import buddha.swinglet.builder.Builder;
 import buddha.swinglet.builder.ButtonBuilder;
 import buddha.swinglet.builder.CheckBoxBuilder;
 import buddha.swinglet.builder.CheckBoxGroupBuilder;
@@ -24,6 +25,7 @@ import buddha.swinglet.builder.PaginationBuilder;
 import buddha.swinglet.builder.RadioButtonBuilder;
 import buddha.swinglet.builder.RadioGroupBuilder;
 import buddha.swinglet.builder.PagedTableBuilder;
+import buddha.swinglet.builder.SplitPaneBuilder;
 import buddha.swinglet.builder.TableBuilder;
 import buddha.swinglet.builder.MultiSelectComboBoxBuilder;
 import buddha.swinglet.builder.StepsBuilder;
@@ -652,6 +654,45 @@ public final class Swinglet {
      */
     public static FrameBuilder frame(String title) {
         return new FrameBuilder(title);
+    }
+
+    /**
+     * 创建分割面板 Builder，构建原生 {@link javax.swing.JSplitPane}。
+     *
+     * @return 分割面板 Builder
+     */
+    public static SplitPaneBuilder splitPane() {
+        return new SplitPaneBuilder();
+    }
+
+    /**
+     * 创建分割面板 Builder，构建原生 {@link javax.swing.JSplitPane}。
+     *
+     * <pre>{@code
+     * JSplitPane split = Swinglet.splitPane(left, right)
+     *         .horizontal()
+     *         .dividerLocation(240)
+     *         .build();
+     * }</pre>
+     *
+     * @param first  第一块内容（水平分割时为左侧，垂直分割时为上侧）
+     * @param second 第二块内容
+     * @return 分割面板 Builder
+     */
+    public static SplitPaneBuilder splitPane(java.awt.Component first, java.awt.Component second) {
+        return new SplitPaneBuilder().first(first).second(second);
+    }
+
+    /**
+     * 创建分割面板 Builder，构建原生 {@link javax.swing.JSplitPane}。
+     *
+     * @param first  第一块内容 Builder
+     * @param second 第二块内容 Builder
+     * @return 分割面板 Builder
+     */
+    public static SplitPaneBuilder splitPane(Builder<? extends java.awt.Component> first,
+                                             Builder<? extends java.awt.Component> second) {
+        return new SplitPaneBuilder().first(first).second(second);
     }
 
     /**

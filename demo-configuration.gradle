@@ -96,6 +96,8 @@ demo('errorDialogDemo', 'buddha.swinglet.demo.ErrorDialogDemo',
         'Run the JErrorDialog demo.')
 demo('backgroundTaskDemo', 'buddha.swinglet.demo.BackgroundTaskDemo',
         'Run the BackgroundTask demo.')
+demo('splitPaneDemo', 'buddha.swinglet.demo.SplitPaneDemo',
+        'Run the JSplitPane demo.')
 
 // ------------------------------------------------------------------
 // 无头截图任务
@@ -149,5 +151,7 @@ snapshot('errorDialogSnapshot', 'buddha.swinglet.demo.ErrorDialogSnapshot',
         'Render the JErrorDialog to build/error-dialog.png (headless).')
 snapshot('backgroundTaskSnapshot', 'buddha.swinglet.demo.BackgroundTaskSnapshot',
         'Render the BackgroundTask demo to build/background-task.png (headless).')
+snapshot('splitPaneSnapshot', 'buddha.swinglet.demo.SplitPaneSnapshot',
+        'Render the JSplitPane demo to build/split-pane.png (headless).')
 snapshot('snapshot', 'buddha.swinglet.demo.Snapshot',
         'Render the demo content to build/m0-demo.png (headless).')

@@ -75,6 +75,7 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── TransferBuilder.java
 │   ├── TreeSelectBuilder.java
 │   ├── PanelBuilder.java
+│   ├── SplitPaneBuilder.java
 │   ├── FrameBuilder.java
 │   ├── JImageViewerBuilder.java
 │   ├── MultiSelectComboBoxBuilder.java
@@ -247,6 +248,7 @@ swinglet-core/src/test/java/buddha/swinglet/
 │   ├── TransferBuilderTest.java
 │   ├── TreeSelectBuilderTest.java
 │   ├── PanelBuilderTest.java
+│   ├── SplitPaneBuilderTest.java
 │   └── ...
 └── component/
     ├── JEventPanelTest.java

@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JSplitPane;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -48,5 +49,41 @@ class SwingletFacadeTest {
     void rejectsNegativeGap() {
         assertThrows(IllegalArgumentException.class, () -> Swinglet.vBox(-1));
         assertThrows(IllegalArgumentException.class, () -> Swinglet.hBox(-1));
+    }
+
+    @Test
+    void splitPaneFactoryBuildsNativeSplitPane() {
+        JLabel left = Swinglet.label("left").build();
+        JLabel right = Swinglet.label("right").build();
+
+        JSplitPane split = Swinglet.splitPane(left, right)
+                .vertical()
+                .dividerLocation(120)
+                .build();
+
+        assertEquals(JSplitPane.VERTICAL_SPLIT, split.getOrientation());
+        assertEquals(left, split.getTopComponent());
+        assertEquals(right, split.getBottomComponent());
+        assertEquals(120, split.getDividerLocation());
+    }
+
+    @Test
+    void splitPaneFactoryAcceptsBuilders() {
+        JSplitPane split = Swinglet.splitPane(
+                        Swinglet.panel("fill").add(Swinglet.label("A")),
+                        Swinglet.panel("fill").add(Swinglet.label("B")))
+                .build();
+
+        // JSplitPane 的子组件包含分隔条本身：上/下内容 + 分隔条。
+        assertEquals(3, split.getComponentCount());
+        assertInstanceOf(JPanel.class, split.getTopComponent());
+        assertInstanceOf(JPanel.class, split.getBottomComponent());
+    }
+
+    @Test
+    void splitPaneFactoryAcceptsEmptyBuilder() {
+        JSplitPane split = Swinglet.splitPane().build();
+
+        assertEquals(JSplitPane.HORIZONTAL_SPLIT, split.getOrientation());
     }
 }
