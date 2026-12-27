@@ -67,6 +67,10 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── NotificationBuilder.java
 │   ├── StepsBuilder.java
 │   ├── SwitchBuilder.java
+│   ├── CheckBoxBuilder.java
+│   ├── RadioButtonBuilder.java
+│   ├── CheckBoxGroupBuilder.java
+│   ├── RadioGroupBuilder.java
 │   ├── TransferBuilder.java
 │   ├── TreeSelectBuilder.java
 │   ├── PanelBuilder.java
@@ -117,6 +121,9 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── TransferRenderer.java
 │   ├── JTreeSelect.java
 │   ├── TreeSelectNode.java
+│   ├── CheckOption.java            复选框组选项（数据载体）
+│   ├── RadioOption.java            单选组选项（数据载体）
+│   ├── SelectionValues.java         选择类组件的业务身份值（客户端属性）
 │   ├── NotificationCenter.java
 │   ├── NotificationIcons.java
 │   ├── NotificationType.java
@@ -194,7 +201,7 @@ swinglet-core: builder ──► component ──► event / JDK / FlatLaf
 | :--- | :--- | :--- |
 | 自定义组件（`J` 前缀） | `component` | `JEventPanel`、`JImageViewer`、`JMultiSelectComboBox`、`JDropdown` |
 | 组件私有辅助类 | `component` | `ImageCanvas`、`MultiSelectPopup`、`MultiSelectModel`、`CheckListRenderer` |
-| Builder（`XxxBuilder`） | `builder` | `ButtonBuilder`、`TableBuilder`、`PagedTableBuilder`、`JImageViewerBuilder` |
+| Builder（`XxxBuilder`） | `builder` | `ButtonBuilder`、`TableBuilder`、`PagedTableBuilder`、`CheckBoxBuilder`、`RadioButtonBuilder`、`JImageViewerBuilder` |
 | 构建期枚举/样式 | `builder` | `ButtonVariant`、`ButtonStyles`、`FlatStyles` |
 | 统一工厂方法 / 图标使用 | `swinglet-all` 根包 `Swinglet` | `Swinglet.multiSelectComboBox(...)`、`Swinglet.icon(...)` |
 | SVG 渲染、SPI 与发现门面 | `swinglet-icon` | `SvgIcons`、`IconLibrary`、`IconLibraries` |
@@ -228,6 +235,10 @@ swinglet-core/src/test/java/buddha/swinglet/
 │   ├── NotificationBuilderTest.java
 │   ├── StepsBuilderTest.java
 │   ├── SwitchBuilderTest.java
+│   ├── CheckBoxBuilderTest.java
+│   ├── RadioButtonBuilderTest.java
+│   ├── CheckBoxGroupBuilderTest.java
+│   ├── RadioGroupBuilderTest.java
 │   ├── TransferBuilderTest.java
 │   ├── TreeSelectBuilderTest.java
 │   ├── PanelBuilderTest.java

@@ -2,7 +2,7 @@
 
 按 Builder 分类的组件 API 文档。每个页面包含用法示例、关键选项和截图。
 
-- [基础控件](#基础控件) —— 按钮、标签、文本框、密码框、开关
+- [基础控件](#基础控件) —— 按钮、标签、文本框、密码框、开关、复选框、单选框
 - [布局与容器](#布局与容器) —— 面板、窗口、表单、模态框、抽屉、事件面板
 - [数据展示](#数据展示) —— 表格、分页器、树选择器、穿梭框、步骤条、描述列表、多选框、日期时间
 - [反馈与浮层](#反馈与浮层) —— 通知、消息、Loading、确认 Popover、下拉菜单
@@ -22,6 +22,10 @@
 | [文本输入增强](basic/text-field.md) | `TextFieldBuilder` | 前置/后置图标与组件、数字输入、正则校验 |
 | [密码框增强](basic/password-field.md) | `PasswordFieldBuilder` | reveal 按钮、Caps Lock 提示、自定义回显字符 |
 | [开关](basic/switch.md) | `SwitchBuilder` | 图标 + 提示文字、动画、键盘操作、禁用态 |
+| [复选框](basic/check-box.md) | `CheckBoxBuilder` | 原生 `JCheckBox`、半选态、业务身份值 |
+| [单选框](basic/radio-button.md) | `RadioButtonBuilder` | 原生 `JRadioButton`、业务身份值 |
+| [复选框组](basic/check-box-group.md) | `CheckBoxGroupBuilder` | `options` 批量声明、值集合绑定 |
+| [单选组](basic/radio-group.md) | `RadioGroupBuilder` | `options` 批量声明、原生 `ButtonGroup` 互斥 |
 
 ## 布局与容器
 
@@ -80,6 +84,12 @@
 | 主题 | 说明 |
 | :--- | :--- |
 | [图标](icon/icon.md) | `Swinglet.icon(...)` / `Swinglet.svg(...)`、图标库 SPI、Ant Design 图标库 |
+
+---
+
+## 选择类组件截图
+
+![复选框与单选框](../images/checkbox.png)
 
 ---
 

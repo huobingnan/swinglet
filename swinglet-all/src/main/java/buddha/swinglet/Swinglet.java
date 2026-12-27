@@ -4,6 +4,8 @@ import buddha.swinglet.builder.AudioPlayerBuilder;
 import buddha.swinglet.component.AudioTrack;
 import buddha.swinglet.component.JLoading;
 import buddha.swinglet.builder.ButtonBuilder;
+import buddha.swinglet.builder.CheckBoxBuilder;
+import buddha.swinglet.builder.CheckBoxGroupBuilder;
 import buddha.swinglet.builder.ConfirmPopoverBuilder;
 import buddha.swinglet.builder.DateTimePickerBuilder;
 import buddha.swinglet.builder.DescriptionBuilder;
@@ -17,6 +19,8 @@ import buddha.swinglet.builder.MessageBuilder;
 import buddha.swinglet.builder.ModalBuilder;
 import buddha.swinglet.builder.NotificationBuilder;
 import buddha.swinglet.builder.PaginationBuilder;
+import buddha.swinglet.builder.RadioButtonBuilder;
+import buddha.swinglet.builder.RadioGroupBuilder;
 import buddha.swinglet.builder.PagedTableBuilder;
 import buddha.swinglet.builder.TableBuilder;
 import buddha.swinglet.builder.MultiSelectComboBoxBuilder;
@@ -298,6 +302,62 @@ public final class Swinglet {
      */
     public static SwitchBuilder switchButton(String text) {
         return new SwitchBuilder(text);
+    }
+
+    /**
+     * 创建复选框 Builder，构建原生 {@link javax.swing.JCheckBox}。
+     *
+     * @return 复选框 Builder
+     */
+    public static CheckBoxBuilder checkBox() {
+        return new CheckBoxBuilder("");
+    }
+
+    /**
+     * 创建带文字的复选框 Builder，构建原生 {@link javax.swing.JCheckBox}。
+     *
+     * @param text 复选框文字
+     * @return 复选框 Builder
+     */
+    public static CheckBoxBuilder checkBox(String text) {
+        return new CheckBoxBuilder(text);
+    }
+
+    /**
+     * 创建单选框 Builder，构建原生 {@link javax.swing.JRadioButton}。
+     *
+     * @return 单选框 Builder
+     */
+    public static RadioButtonBuilder radioButton() {
+        return new RadioButtonBuilder("");
+    }
+
+    /**
+     * 创建带文字的单选框 Builder，构建原生 {@link javax.swing.JRadioButton}。
+     *
+     * @param text 单选框文字
+     * @return 单选框 Builder
+     */
+    public static RadioButtonBuilder radioButton(String text) {
+        return new RadioButtonBuilder(text);
+    }
+
+    /**
+     * 创建复选框组 Builder，构建原生 {@link javax.swing.JPanel}。
+     *
+     * @return 复选框组 Builder
+     */
+    public static CheckBoxGroupBuilder checkBoxGroup() {
+        return new CheckBoxGroupBuilder();
+    }
+
+    /**
+     * 创建单选组 Builder，构建原生 {@link javax.swing.JPanel}。
+     *
+     * @return 单选组 Builder
+     */
+    public static RadioGroupBuilder radioGroup() {
+        return new RadioGroupBuilder();
     }
 
     /**

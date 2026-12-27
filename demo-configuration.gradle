@@ -48,6 +48,8 @@ def snapshot = { String name, String mainClass, String description ->
 
 demo('tableDemo', 'buddha.swinglet.demo.TableDemo',
         'Run the JTable demo.')
+demo('checkBoxDemo', 'buddha.swinglet.demo.CheckBoxDemo',
+        'Run the JCheckBox / JRadioButton demo.')
 demo('imageViewer', 'buddha.swinglet.demo.JImageViewerDemo',
         'Run the JImageViewer demo.')
 demo('textField', 'buddha.swinglet.demo.TextFieldDemo',
@@ -135,6 +137,8 @@ snapshot('logViewSnapshot', 'buddha.swinglet.demo.LogViewSnapshot',
         'Render the JLogView demo to build/logview.png (headless).')
 snapshot('tableSnapshot', 'buddha.swinglet.demo.TableSnapshot',
         'Render the JTable demo to build/table.png (headless).')
+snapshot('checkBoxSnapshot', 'buddha.swinglet.demo.CheckBoxSnapshot',
+        'Render the JCheckBox / JRadioButton demo to build/checkbox.png (headless).')
 snapshot('imageViewerSnapshot', 'buddha.swinglet.demo.JImageViewerSnapshot',
         'Render the JImageViewer demo to build/jimageviewer.png (headless).')
 snapshot('snapshot', 'buddha.swinglet.demo.Snapshot',

@@ -120,12 +120,35 @@
 | 原则 | 含义 | 落地方式 |
 | :--- | :--- | :--- |
 | 原生优先 | 所有构建结果都是 JDK 原生组件 | `build()` 返回 `JButton` / `JPanel` / `JFrame`，不继承、不包装 |
+| 增强优先，必要时才自研 | 优先在原生组件上「注册」增强，而不是继承出新组件类 | `Swinglet.checkBox(...)` 返回原生 `JCheckBox`；只有需要自绘或自管内部状态机的复合控件才建 `J*` 组件 |
 | 渐进增强 | 任意一步都能退回原生 Swing | 原生组件可直接混用；`customize(Consumer<T>)` 可访问构建中的原生对象 |
 | 单一入口 | 组件工厂不分散 | 所有构建型 API 收口到 `Swinglet`，子包只放 Builder 类型 |
 | 约定优于配置 | 80% 场景不需要写样式和布局参数 | 主题、间距、字号、按钮语义、表单布局内置默认值 |
 | 组合优于继承 | 用组合表达界面，而不是层层继承组件 | 容器同时接受 `Component` 和 `Builder<? extends Component>` |
 | 薄封装 | 不重复造轮子 | MigLayout 约束、FlatLaf 客户端属性、modal-dialog 能力原样透出 |
 | EDT 安全 | 构建与显示遵循 Swing 单线程模型 | 提供 `Swinglet.onEdt(...)`；窗口显示统一调度到 EDT |
+
+### 2.1 增强的实现层级
+
+新增一项能力时，**从上往下逐级检查，能停在上一级就不下沉**：
+
+| 层级 | 手段 | 说明 | 例子 |
+| :--- | :--- | :--- | :--- |
+| **L1** 客户端属性 | `putClientProperty` / `style(...)` | FlatLaf 认得的属性直接决定外观与行为 | `SELECTED_STATE = "indeterminate"` 决定复选框半选绘制 |
+| **L2** 监听器注册 | `addActionListener` / `addItemListener` / `addChangeListener` | 回调、状态联动 | `onChange` 回调 |
+| **L3** 原生能力组合 | `ButtonGroup` / `MigLayout` / 组件组合 | 用 JDK 已有机制拼装，不自己实现 | 单选互斥用 `javax.swing.ButtonGroup` |
+| **L4** 自研组件 | 新建 `J*` 类 | 仅当 L1–L3 都不够 | `JImageViewer`（需自绘画布）、`JPagination`（需自管分页状态） |
+
+**判定规则**：
+
+1. 能用 L1 解决的，不写监听器；能用 L2 解决的，不组合控件。
+2. 走 L4 必须在 PLAN 中写明「为什么 L1–L3 都不够」。
+3. L4 产出的组件应尽量薄：只承载「自绘」或「内部状态机」，其余能力仍走 L1–L3。
+4. 数据载体（如 `options` 的 `{label, value, disabled}`）**不算**组件，可以用 record 表达。
+
+**反例（2026-12-27 修正）**：早期曾为复选框设计 `JCheckBox extends javax.swing.JCheckBox` 自研组件，
+属于不必要的 L4 —— 实测 FlatLaf 通过 `FlatClientProperties.SELECTED_STATE` 客户端属性即可
+渲染半选态，`JCheckBox` 本身不需要任何新增方法。已改为 Builder 直接返回原生 `JCheckBox`。
 
 ---
 
@@ -563,6 +586,19 @@ swinglet/
 | 待定 | 是否开源 / 发布 Maven Central、许可证 |
 
 下一步：M0 已按上述决策落地，见第 11 节；继续 M1/M2。
+
+### 10.1 已确认决策（2026-12-27）
+
+| 决策 | 结果 |
+| :--- | :--- |
+| 组件增强的实现层级 | **按 §2.1 的 L1 → L4 逐级下沉**，走 L4 自研组件必须在 PLAN 写明 L1–L3 为何不够 |
+| 复选框 / 单选框 | **零新组件类**：`Swinglet.checkBox(...)` 返回原生 `JCheckBox`，`Swinglet.radioButton(...)` 返回原生 `JRadioButton` |
+| 半选态（indeterminate） | 走 **L1**：`FlatClientProperties.SELECTED_STATE` 客户端属性（公开常量），**不引入 `FlatTriStateCheckBox`** |
+| `onChange` 触发时机 | 走 **L2**：`addActionListener`，**仅用户交互时触发**，与 Ant Design 语义一致（`ItemListener` 会同时响应程序化赋值，不用） |
+| 单选互斥 | 走 **L3**：`javax.swing.ButtonGroup`，不自实现互斥逻辑 |
+| 分组（Group） | 返回原生 `JPanel`（MigLayout 容器），`options` 用不可变 record 承载；**本轮不提供 `getValues()` 反向读取** |
+| 分段式单选（AntD `Radio.Button`） | **不做**：FlatLaf 3.8 无 ButtonGroup 合并边框支持，需自绘 UI（属 L4，成本高收益低） |
+| 许可证 | **Apache License 2.0**；SwingX（LGPL 2.1）已整体移除 |
 
 ---
 

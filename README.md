@@ -16,7 +16,7 @@
 
 | 分类 | 组件 |
 | :--- | :--- |
-| [基础控件](docs/readme/README.md#基础控件) | 按钮、标签、文本框、密码框、开关 |
+| [基础控件](docs/readme/README.md#基础控件) | 按钮、标签、文本框、密码框、开关、复选框、单选框 |
 | [布局与容器](docs/readme/README.md#布局与容器) | 面板、窗口、Bean 表单、模态框、抽屉、事件面板 |
 | [数据展示](docs/readme/README.md#数据展示) | 表格、分页器、树选择器、穿梭框、步骤条、描述列表、多选框、日期时间 |
 | [反馈与浮层](docs/readme/README.md#反馈与浮层) | 通知、轻量消息、Loading、确认 Popover、下拉菜单 |
@@ -143,6 +143,7 @@ repositories {
 ./gradlew :swinglet-demo:stepsDemo
 ./gradlew :swinglet-demo:transferDemo
 ./gradlew :swinglet-demo:tableDemo
+./gradlew :swinglet-demo:checkBoxDemo
 ./gradlew :swinglet-demo:paginationDemo
 ./gradlew :swinglet-demo:treeSelectDemo
 ./gradlew :swinglet-demo:modalDemo
@@ -170,6 +171,7 @@ repositories {
 ./gradlew :swinglet-demo:stepsSnapshot
 ./gradlew :swinglet-demo:transferSnapshot
 ./gradlew :swinglet-demo:tableSnapshot
+./gradlew :swinglet-demo:checkBoxSnapshot
 ./gradlew :swinglet-demo:paginationSnapshot
 ./gradlew :swinglet-demo:treeSelectSnapshot
 ./gradlew :swinglet-demo:modalSnapshot
@@ -197,6 +199,9 @@ repositories {
 - `PasswordField`：reveal 按钮、Caps Lock 提示、自定义回显字符、前置/后置、正则校验。
 - `JDateTimePicker`：日期 / 日期时间 / 时间三种模式，年月可点击进入网格，支持秒、min/max 和今日高亮。
 - `JSwitch`：带图标和提示文字的开关，支持选中态图标、动画、键盘和禁用状态。
+- `CheckBox` / `RadioButton`：直接构建原生 `JCheckBox` / `JRadioButton`，支持半选态、
+  业务身份值与「仅用户交互触发」的变更回调；`CheckBoxGroup` / `RadioGroup` 用 `options`
+  批量声明，单选互斥走 Swing 原生 `ButtonGroup`。
 - `JDescription`：只读描述列表，支持多列、跨列、分组、边框和自定义组件值。
 - `JLoading`：全局/目标组件 Loading 遮罩，拦截鼠标键盘，支持超时自动关闭。
 - `JNotification`：右上角通知卡片，支持类型、操作按钮、自动关闭和进度线。
@@ -315,7 +320,7 @@ swinglet/
 ## 测试
 
 当前 252 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
-JSwitch 状态/可访问性/Builder、JDescription 多列/跨列/分组、JLoading 配置与状态、
+JSwitch 状态/可访问性/Builder、复选框半选态/回调时机/分组互斥、JDescription 多列/跨列/分组、JLoading 配置与状态、
 JNotification 配置/关闭回调、JMessage 配置/关闭回调、JDrawer 方向/尺寸/关闭配置、
 JSteps 状态推导/边界/Builder、JTransfer 分发/移动/禁用项/按钮布局、
 JPagination 页码/每页条数/JTable 行映射、表格 Builder 的 FlatLaf 外观与**跨页排序**、
