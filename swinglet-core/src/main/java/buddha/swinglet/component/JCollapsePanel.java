@@ -43,11 +43,6 @@ import java.util.function.Consumer;
  */
 public final class JCollapsePanel extends JPanel {
 
-    private static final int HEADER_PADDING_V = 12;
-    private static final int HEADER_PADDING_H = 16;
-    private static final int CONTENT_PADDING = 16;
-    private static final int ICON_TEXT_GAP = 12;
-
     private final JPanel header = new JPanel();
     private final JLabel iconLabel = new JLabel();
     private final JLabel titleLabel = new JLabel();
@@ -59,6 +54,7 @@ public final class JCollapsePanel extends JPanel {
     private boolean expanded = true;
     private boolean collapsible = true;
     private CollapseIconPosition iconPosition = CollapseIconPosition.LEFT;
+    private CollapseSize size = CollapseSize.MEDIUM;
     private Consumer<Boolean> onToggle;
 
     /** 最近一次处理过的鼠标事件，用于避免同一次点击被重复处理。 */
@@ -86,7 +82,6 @@ public final class JCollapsePanel extends JPanel {
         iconLabel.setIcon(chevron);
         chevron.setExpanded(expanded);
         titleLabel.setText(title == null ? "" : title);
-        titleLabel.setFont(boldFont());
         titleLabel.setHorizontalAlignment(SwingConstants.LEFT);
 
         header.setFocusable(true);
@@ -115,13 +110,10 @@ public final class JCollapsePanel extends JPanel {
         titleLabel.addMouseListener(toggleMouseListener);
         installKeyboardSupport();
 
-        contentHolder.setBorder(BorderFactory.createEmptyBorder(
-                CONTENT_PADDING, CONTENT_PADDING, CONTENT_PADDING, CONTENT_PADDING));
-
         add(header, BorderLayout.NORTH);
         add(contentHolder, BorderLayout.CENTER);
 
-        rebuildHeader();
+        applySize();
         updateHeaderBorder();
     }
 
@@ -281,6 +273,29 @@ public final class JCollapsePanel extends JPanel {
     }
 
     /**
+     * 尺寸等级。
+     *
+     * <p>方法名带 {@code Collapse} 前缀，避免与 {@link Component#getSize()} 冲突。</p>
+     *
+     * @return 尺寸等级
+     */
+    public CollapseSize getCollapseSize() {
+        return size;
+    }
+
+    /**
+     * 设置尺寸等级。
+     *
+     * <p>影响头部内边距、标题字号、箭头尺寸与内容内边距。</p>
+     *
+     * @param size 尺寸等级
+     */
+    public void setCollapseSize(CollapseSize size) {
+        this.size = size != null ? size : CollapseSize.MEDIUM;
+        applySize();
+    }
+
+    /**
      * 注册展开状态变化回调，参数为切换后的状态。
      *
      * @param listener 回调
@@ -330,22 +345,22 @@ public final class JCollapsePanel extends JPanel {
         // 不使用 MigLayout 的间隔列：间隔列不参与列号计算，容易错位。
         // 箭头与标题之间的间距改由箭头标签自身的内边距提供。
         MigLayout layout = iconPosition == CollapseIconPosition.LEFT
-                ? new MigLayout("fillx, insets " + HEADER_PADDING_V + " " + HEADER_PADDING_H,
+                ? new MigLayout("fillx, insets " + headerPaddingV() + " " + headerPaddingH(),
                 "[][grow,fill][]")
-                : new MigLayout("fillx, insets " + HEADER_PADDING_V + " " + HEADER_PADDING_H,
+                : new MigLayout("fillx, insets " + headerPaddingV() + " " + headerPaddingH(),
                 "[grow,fill][][]");
         header.setLayout(layout);
 
         // MigLayout 的 cell 约束是「列 行」，且行列都是 0 起始。
         if (iconPosition == CollapseIconPosition.LEFT) {
-            iconLabel.setBorder(new EmptyBorder(0, 0, 0, ICON_TEXT_GAP));
+            iconLabel.setBorder(new EmptyBorder(0, 0, 0, iconTextGap()));
             header.add(iconLabel, "cell 0 0");
             header.add(titleLabel, "cell 1 0, left");
             if (extra != null) {
                 header.add(extra, "cell 2 0, right");
             }
         } else {
-            iconLabel.setBorder(new EmptyBorder(0, ICON_TEXT_GAP, 0, 0));
+            iconLabel.setBorder(new EmptyBorder(0, iconTextGap(), 0, 0));
             header.add(titleLabel, "cell 0 0, left");
             if (extra != null) {
                 header.add(extra, "cell 1 0, right");
@@ -354,6 +369,73 @@ public final class JCollapsePanel extends JPanel {
         }
         header.revalidate();
         header.repaint();
+    }
+
+    /**
+     * 应用当前尺寸等级：头部内边距、标题字号、箭头尺寸与内容内边距。
+     */
+    private void applySize() {
+        chevron.setSize(iconSize());
+        titleLabel.setFont(titleFont());
+        contentHolder.setBorder(BorderFactory.createEmptyBorder(
+                contentPadding(), contentPadding(), contentPadding(), contentPadding()));
+        rebuildHeader();
+        iconLabel.repaint();
+        revalidate();
+        repaint();
+    }
+
+    private int headerPaddingV() {
+        return switch (size) {
+            case SMALL -> 8;
+            case MEDIUM -> 12;
+            case LARGE -> 16;
+        };
+    }
+
+    private int headerPaddingH() {
+        return switch (size) {
+            case SMALL -> 12;
+            case MEDIUM -> 16;
+            case LARGE -> 20;
+        };
+    }
+
+    private int contentPadding() {
+        return switch (size) {
+            case SMALL -> 12;
+            case MEDIUM -> 16;
+            case LARGE -> 20;
+        };
+    }
+
+    private int iconSize() {
+        return switch (size) {
+            case SMALL -> 10;
+            case MEDIUM -> 12;
+            case LARGE -> 14;
+        };
+    }
+
+    private int iconTextGap() {
+        return switch (size) {
+            case SMALL -> 8;
+            case MEDIUM -> 12;
+            case LARGE -> 14;
+        };
+    }
+
+    private Font titleFont() {
+        Font base = UIManager.getFont("Label.font");
+        if (base == null) {
+            base = new Font(Font.DIALOG, Font.PLAIN, 12);
+        }
+        float delta = switch (size) {
+            case SMALL -> -1f;
+            case MEDIUM -> 0f;
+            case LARGE -> 2f;
+        };
+        return base.deriveFont(Font.BOLD).deriveFont(base.getSize2D() + delta);
     }
 
     private void updateHeaderBorder() {
@@ -376,11 +458,6 @@ public final class JCollapsePanel extends JPanel {
     private boolean isInsideExtra(Object source) {
         return extra != null && source instanceof Component component
                 && SwingUtilities.isDescendingFrom(component, extra);
-    }
-
-    private static Font boldFont() {
-        Font font = UIManager.getFont("Label.font");
-        return font != null ? font.deriveFont(Font.BOLD) : new Font(Font.DIALOG, Font.BOLD, 12);
     }
 
     private static Color borderColor() {

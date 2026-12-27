@@ -90,6 +90,7 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── JCollapsePanel.java        折叠面板（单项）
 │   ├── JCollapse.java             折叠面板分组容器（手风琴）
 │   ├── CollapseIconPosition.java  折叠面板箭头位置
+│   ├── CollapseSize.java          折叠面板尺寸等级（大/中/小）
 │   ├── CollapseIcons.java         折叠面板箭头图标（包内）
 │   ├── JAudioPlayer.java
 │   ├── JDateTimePicker.java

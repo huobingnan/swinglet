@@ -29,10 +29,12 @@ public final class CollapseSnapshot {
             JPanel content = new JPanel(new BorderLayout(0, 12));
             content.setBackground(UIManager.getColor("Panel.background"));
             content.setBorder(javax.swing.BorderFactory.createEmptyBorder(20, 24, 20, 24));
-            content.add(CollapseDemo.createContent(), BorderLayout.CENTER);
+            JPanel demo = CollapseDemo.createContent();
+            content.add(demo, BorderLayout.CENTER);
 
             int width = 720;
-            int height = 480;
+            // 画布高度跟随内容首选高度，避免裁掉底部说明文字。
+            int height = (int) Math.ceil(demo.getPreferredSize().height) + 40;
             content.setSize(width, height);
             layoutRecursively(content);
 

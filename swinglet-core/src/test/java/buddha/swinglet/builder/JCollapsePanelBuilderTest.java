@@ -1,6 +1,7 @@
 package buddha.swinglet.builder;
 
 import buddha.swinglet.component.CollapseIconPosition;
+import buddha.swinglet.component.CollapseSize;
 import buddha.swinglet.component.JCollapsePanel;
 import org.junit.jupiter.api.Test;
 
@@ -62,6 +63,22 @@ class JCollapsePanelBuilderTest {
                         .iconPosition(CollapseIconPosition.RIGHT)
                         .build()
                         .getIconPosition());
+    }
+
+    @Test
+    void sizeCanBeConfigured() {
+        assertEquals(CollapseSize.MEDIUM,
+                new JCollapsePanelBuilder("标题").build().getCollapseSize());
+        assertEquals(CollapseSize.LARGE,
+                new JCollapsePanelBuilder("标题")
+                        .size(CollapseSize.LARGE)
+                        .build()
+                        .getCollapseSize());
+        assertEquals(CollapseSize.SMALL,
+                new JCollapsePanelBuilder("标题")
+                        .size(CollapseSize.SMALL)
+                        .build()
+                        .getCollapseSize());
     }
 
     @Test

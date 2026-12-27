@@ -146,6 +146,48 @@ class JCollapsePanelTest {
     }
 
     @Test
+    void sizeDefaultsToMedium() {
+        JCollapsePanel panel = new JCollapsePanel("标题");
+
+        assertEquals(CollapseSize.MEDIUM, panel.getCollapseSize());
+    }
+
+    @Test
+    void sizeLevelsChangeIconAndTitleFont() {
+        JCollapsePanel small = new JCollapsePanel("标题");
+        small.setCollapseSize(CollapseSize.SMALL);
+        JCollapsePanel medium = new JCollapsePanel("标题");
+        JCollapsePanel large = new JCollapsePanel("标题");
+        large.setCollapseSize(CollapseSize.LARGE);
+
+        assertEquals(CollapseSize.SMALL, small.getCollapseSize());
+        assertEquals(CollapseSize.LARGE, large.getCollapseSize());
+
+        assertTrue(chevronOf(small).getSize() < chevronOf(medium).getSize());
+        assertTrue(chevronOf(medium).getSize() < chevronOf(large).getSize());
+
+        assertTrue(titleFontOf(small).getSize() < titleFontOf(medium).getSize());
+        assertTrue(titleFontOf(medium).getSize() < titleFontOf(large).getSize());
+    }
+
+    @Test
+    void sizeLevelsChangeHeaderHeight() {
+        JCollapsePanel small = new JCollapsePanel("标题");
+        small.setCollapseSize(CollapseSize.SMALL);
+        JCollapsePanel large = new JCollapsePanel("标题");
+        large.setCollapseSize(CollapseSize.LARGE);
+
+        small.setSize(400, 80);
+        large.setSize(400, 80);
+        layoutRecursively(small);
+        layoutRecursively(large);
+
+        assertTrue(small.getHeader().getPreferredSize().height
+                        < large.getHeader().getPreferredSize().height,
+                "大号的头部应比小号更高");
+    }
+
+    @Test
     void extraIsIgnoredForToggleDecision() {
         AtomicBoolean toggled = new AtomicBoolean();
         JCollapsePanel panel = new JCollapsePanel("标题");
@@ -173,6 +215,21 @@ class JCollapsePanelTest {
             }
         }
         throw new AssertionError("未找到内容区域");
+    }
+
+    private static java.awt.Font titleFontOf(JCollapsePanel panel) {
+        JLabel title = findLabel(panel.getHeader(), panel.getTitle());
+        assertNotNull(title, "未找到标题标签");
+        return title.getFont();
+    }
+
+    private static void layoutRecursively(Component component) {
+        component.doLayout();
+        if (component instanceof Container container) {
+            for (Component child : container.getComponents()) {
+                layoutRecursively(child);
+            }
+        }
     }
 
     private static CollapseIcons.ChevronIcon chevronOf(JCollapsePanel panel) {

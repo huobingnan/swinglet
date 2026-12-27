@@ -243,8 +243,8 @@ repositories {
 - 面板滚动：`Swinglet.panel(...).scrollable(true)`，内容高度超出父容器分配的高度时出现
   纵向滚动条，内容宽度仍跟随视口；未开启时行为与普通面板完全一致。
 - `JCollapsePanel` / `JCollapse`：参考 Ant Design Collapse 的折叠面板，单项（箭头 + 标题 +
-  内容 + extra 插槽、键盘可达、箭头左右可配）与分组容器（统一边框、项间分隔线、手风琴模式），
-  展开/折叠瞬时完成。
+  内容 + extra 插槽、键盘可达、箭头左右可配、大/中/小三级尺寸）与分组容器（统一边框、
+  项间分隔线、手风琴模式），展开/折叠瞬时完成；可与 `.scrollable(true)` 的滚动面板组合使用。
 - `JEventPanel`：`Swinglet.panel(...)` 默认构建，`addNotify` 注册 EventBus、
   `removeNotify` 反注册、`dispose` 清理；`on(Class, Consumer)` handler 保证在 EDT。
 - `JMultiSelectComboBox`：搜索、复选框列表、全选/反选/清空、禁用项、摘要文本、立即生效；
@@ -346,7 +346,7 @@ swinglet/
 
 ## 测试
 
-当前 419 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
+当前 423 个 JUnit 5 用例，覆盖 Builder、FlatLaf 文本框/密码框增强、数字与正则校验、
 JSwitch 状态/可访问性/Builder、复选框半选态/回调时机/分组互斥、JDescription 多列/跨列/分组、JLoading 配置与状态、
 JNotification 配置/关闭回调、JMessage 配置/关闭回调、JDrawer 方向/尺寸/关闭配置、
 JSteps 状态推导/边界/Builder、JTransfer 分发/移动/禁用项/按钮布局、
@@ -361,7 +361,7 @@ SVG 渲染、类型化图标库句柄与 SPI 发现、主题变体和 API 隔离
 后台任务的 EDT 回调语义、进度顺序、取消与静默失败，
 以及分割面板的方向、内容槽位、像素/比例分隔位置与分隔条回调，
 以及面板滚动开关的组件结构、滚动条出现条件与宽度跟随视口，
-以及折叠面板的展开/折叠、点击与键盘交互、不可折叠与禁用态、手风琴联动。
+以及折叠面板的展开/折叠、点击与键盘交互、不可折叠与禁用态、手风琴联动与三档尺寸。
 
 ## 许可证
 

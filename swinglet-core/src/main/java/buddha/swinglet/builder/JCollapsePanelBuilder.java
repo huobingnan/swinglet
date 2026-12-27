@@ -1,6 +1,7 @@
 package buddha.swinglet.builder;
 
 import buddha.swinglet.component.CollapseIconPosition;
+import buddha.swinglet.component.CollapseSize;
 import buddha.swinglet.component.JCollapsePanel;
 
 import java.awt.Component;
@@ -26,6 +27,7 @@ public final class JCollapsePanelBuilder extends ComponentBuilder<JCollapsePanel
     private boolean expanded = true;
     private boolean collapsible = true;
     private CollapseIconPosition iconPosition = CollapseIconPosition.LEFT;
+    private CollapseSize size = CollapseSize.MEDIUM;
     private Consumer<Boolean> onToggle;
 
     /**
@@ -121,6 +123,19 @@ public final class JCollapsePanelBuilder extends ComponentBuilder<JCollapsePanel
     }
 
     /**
+     * 设置尺寸等级。默认 {@link CollapseSize#MEDIUM}。
+     *
+     * <p>影响头部内边距、标题字号、箭头尺寸与内容内边距。</p>
+     *
+     * @param size 尺寸等级
+     * @return {@code this}
+     */
+    public JCollapsePanelBuilder size(CollapseSize size) {
+        this.size = size != null ? size : CollapseSize.MEDIUM;
+        return this;
+    }
+
+    /**
      * 注册展开状态变化回调，参数为切换后的状态。
      *
      * @param listener 回调
@@ -148,6 +163,7 @@ public final class JCollapsePanelBuilder extends ComponentBuilder<JCollapsePanel
         }
         panel.setCollapsible(collapsible);
         panel.setIconPosition(iconPosition);
+        panel.setCollapseSize(size);
         panel.setExpanded(expanded);
         // 回调最后设置，构建期的状态切换不应触发回调。
         panel.setOnToggle(onToggle);
