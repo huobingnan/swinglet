@@ -76,13 +76,21 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── TreeSelectBuilder.java
 │   ├── PanelBuilder.java
 │   ├── SplitPaneBuilder.java
+│   ├── JCollapsePanelBuilder.java
+│   ├── JCollapseBuilder.java
 │   ├── FrameBuilder.java
 │   ├── JImageViewerBuilder.java
 │   ├── MultiSelectComboBoxBuilder.java
 │   └── LogViewBuilder.java
 ├── component/
 │   ├── JEventPanel.java
+│   ├── JCollapsePanelTest.java
+│   ├── JCollapseTest.java
 │   ├── ScrollablePanel.java       滚动容器的内容面板（宽度跟随视口）
+│   ├── JCollapsePanel.java        折叠面板（单项）
+│   ├── JCollapse.java             折叠面板分组容器（手风琴）
+│   ├── CollapseIconPosition.java  折叠面板箭头位置
+│   ├── CollapseIcons.java         折叠面板箭头图标（包内）
 │   ├── JAudioPlayer.java
 │   ├── JDateTimePicker.java
 │   ├── JConfirmPopover.java
@@ -250,6 +258,8 @@ swinglet-core/src/test/java/buddha/swinglet/
 │   ├── TreeSelectBuilderTest.java
 │   ├── PanelBuilderTest.java
 │   ├── SplitPaneBuilderTest.java
+│   ├── JCollapsePanelBuilderTest.java
+│   ├── JCollapseBuilderTest.java
 │   └── ...
 └── component/
     ├── JEventPanelTest.java

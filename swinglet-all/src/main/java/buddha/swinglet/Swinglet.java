@@ -14,6 +14,8 @@ import buddha.swinglet.builder.DescriptionBuilder;
 import buddha.swinglet.builder.DrawerBuilder;
 import buddha.swinglet.builder.DropdownBuilder;
 import buddha.swinglet.builder.ErrorDialogBuilder;
+import buddha.swinglet.builder.JCollapseBuilder;
+import buddha.swinglet.builder.JCollapsePanelBuilder;
 import buddha.swinglet.builder.JImageViewerBuilder;
 import buddha.swinglet.builder.LabelBuilder;
 import buddha.swinglet.builder.LogViewBuilder;
@@ -712,6 +714,35 @@ public final class Swinglet {
      */
     public static JImageViewerBuilder imageViewer(File file) {
         return new JImageViewerBuilder().file(file);
+    }
+
+    /**
+     * 创建折叠面板（单项）Builder，构建原生
+     * {@link buddha.swinglet.component.JCollapsePanel}。
+     *
+     * @param title 头部标题
+     * @return 折叠面板 Builder
+     */
+    public static JCollapsePanelBuilder collapsePanel(String title) {
+        return new JCollapsePanelBuilder(title);
+    }
+
+    /**
+     * 创建折叠面板分组 Builder，构建原生
+     * {@link buddha.swinglet.component.JCollapse}。
+     *
+     * <pre>{@code
+     * JCollapse group = Swinglet.collapse()
+     *         .panel(Swinglet.collapsePanel("基本信息").content(form))
+     *         .panel(Swinglet.collapsePanel("高级设置").content(advanced))
+     *         .accordion(true)
+     *         .build();
+     * }</pre>
+     *
+     * @return 折叠面板分组 Builder
+     */
+    public static JCollapseBuilder collapse() {
+        return new JCollapseBuilder();
     }
 
     /**

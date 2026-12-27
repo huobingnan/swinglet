@@ -100,6 +100,8 @@ demo('splitPaneDemo', 'buddha.swinglet.demo.SplitPaneDemo',
         'Run the JSplitPane demo.')
 demo('panelDemo', 'buddha.swinglet.demo.PanelDemo',
         'Run the scrollable JPanel demo.')
+demo('collapseDemo', 'buddha.swinglet.demo.CollapseDemo',
+        'Run the JCollapse / JCollapsePanel demo.')
 
 // ------------------------------------------------------------------
 // 无头截图任务
@@ -157,5 +159,7 @@ snapshot('splitPaneSnapshot', 'buddha.swinglet.demo.SplitPaneSnapshot',
         'Render the JSplitPane demo to build/split-pane.png (headless).')
 snapshot('panelSnapshot', 'buddha.swinglet.demo.PanelSnapshot',
         'Render the scrollable JPanel demo to build/panel.png (headless).')
+snapshot('collapseSnapshot', 'buddha.swinglet.demo.CollapseSnapshot',
+        'Render the JCollapse demo to build/collapse.png (headless).')
 snapshot('snapshot', 'buddha.swinglet.demo.Snapshot',
         'Render the demo content to build/m0-demo.png (headless).')

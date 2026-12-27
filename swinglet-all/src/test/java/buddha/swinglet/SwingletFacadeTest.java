@@ -3,6 +3,9 @@ package buddha.swinglet;
 import net.miginfocom.swing.MigLayout;
 import org.junit.jupiter.api.Test;
 
+import buddha.swinglet.component.JCollapse;
+import buddha.swinglet.component.JCollapsePanel;
+
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -11,6 +14,7 @@ import javax.swing.JSplitPane;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SwingletFacadeTest {
 
@@ -85,5 +89,22 @@ class SwingletFacadeTest {
         JSplitPane split = Swinglet.splitPane().build();
 
         assertEquals(JSplitPane.HORIZONTAL_SPLIT, split.getOrientation());
+    }
+
+    @Test
+    void collapseFactoryBuildsPanelsAndGroups() {
+        JCollapsePanel panel = Swinglet.collapsePanel("标题").build();
+
+        assertEquals("标题", panel.getTitle());
+        assertTrue(panel.isExpanded());
+
+        JCollapse group = Swinglet.collapse()
+                .panel(Swinglet.collapsePanel("第一项"))
+                .panel(Swinglet.collapsePanel("第二项"))
+                .accordion(true)
+                .build();
+
+        assertEquals(2, group.getPanels().size());
+        assertTrue(group.isAccordion());
     }
 }
