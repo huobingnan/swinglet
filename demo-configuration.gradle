@@ -104,6 +104,10 @@ demo('collapseDemo', 'buddha.swinglet.demo.CollapseDemo',
         'Run the JCollapse / JCollapsePanel demo.')
 demo('watermarkDemo', 'buddha.swinglet.demo.WatermarkDemo',
         'Run the panel watermark demo.')
+demo('skeletonDemo', 'buddha.swinglet.demo.SkeletonDemo',
+        'Run the skeleton panel demo.')
+demo('textAreaDemo', 'buddha.swinglet.demo.TextAreaDemo',
+        'Run the JTextArea demo.')
 
 // ------------------------------------------------------------------
 // 无头截图任务
@@ -165,5 +169,9 @@ snapshot('collapseSnapshot', 'buddha.swinglet.demo.CollapseSnapshot',
         'Render the JCollapse demo to build/collapse.png (headless).')
 snapshot('watermarkSnapshot', 'buddha.swinglet.demo.WatermarkSnapshot',
         'Render the panel watermark demo to build/watermark.png (headless).')
+snapshot('skeletonSnapshot', 'buddha.swinglet.demo.SkeletonSnapshot',
+        'Render the skeleton panel demo to build/skeleton.png (headless).')
+snapshot('textAreaSnapshot', 'buddha.swinglet.demo.TextAreaSnapshot',
+        'Render the text area demo to build/textarea.png (headless).')
 snapshot('snapshot', 'buddha.swinglet.demo.Snapshot',
         'Render the demo content to build/m0-demo.png (headless).')

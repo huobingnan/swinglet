@@ -31,7 +31,9 @@ import buddha.swinglet.builder.SplitPaneBuilder;
 import buddha.swinglet.builder.TableBuilder;
 import buddha.swinglet.builder.MultiSelectComboBoxBuilder;
 import buddha.swinglet.builder.StepsBuilder;
+import buddha.swinglet.builder.SkeletonBuilder;
 import buddha.swinglet.builder.SwitchBuilder;
+import buddha.swinglet.builder.TextAreaBuilder;
 import buddha.swinglet.builder.TransferBuilder;
 import buddha.swinglet.builder.TreeSelectBuilder;
 import buddha.swinglet.builder.TextFieldBuilder;
@@ -447,6 +449,35 @@ public final class Swinglet {
     }
 
     /**
+     * 创建多行文本域 Builder。
+     *
+     * <p>文本域自带滚动：内容超出可视高度时出现纵向滚动条；内部仍然是原生
+     * {@code JTextArea}，通过 {@code getTextArea()} 获取。</p>
+     *
+     * <pre>{@code
+     * JTextAreaPane area = Swinglet.textArea()
+     *         .rows(6)
+     *         .maxLength(200)
+     *         .build();
+     * }</pre>
+     *
+     * @return 文本域 Builder
+     */
+    public static TextAreaBuilder textArea() {
+        return new TextAreaBuilder();
+    }
+
+    /**
+     * 创建带初始文本的多行文本域 Builder。
+     *
+     * @param text 初始文本
+     * @return 文本域 Builder
+     */
+    public static TextAreaBuilder textArea(String text) {
+        return new TextAreaBuilder(text);
+    }
+
+    /**
      * 创建音频播放器 Builder。
      *
      * @return 音频播放器 Builder
@@ -677,6 +708,31 @@ public final class Swinglet {
      */
     public static WatermarkBuilder watermark(String text) {
         return new WatermarkBuilder().text(text);
+    }
+
+    /**
+     * 创建骨架屏 Builder。
+     *
+     * <p>骨架屏是面板的一个选项：面板刷新或等待数据时展示默认骨架框。</p>
+     *
+     * <pre>{@code
+     * JSkeleton skeleton = Swinglet.skeleton()
+     *         .rows(3)
+     *         .build();
+     *
+     * JEventPanel panel = Swinglet.panel("fill")
+     *         .add(Swinglet.label("名称"))
+     *         .skeleton(skeleton)
+     *         .build();
+     *
+     * skeleton.showSkeleton();   // 展示骨架框
+     * skeleton.hideSkeleton();   // 恢复内容
+     * }</pre>
+     *
+     * @return 骨架屏 Builder
+     */
+    public static SkeletonBuilder skeleton() {
+        return new SkeletonBuilder();
     }
 
     /**

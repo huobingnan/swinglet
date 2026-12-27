@@ -1,6 +1,8 @@
 package buddha.swinglet.builder;
 
 import buddha.swinglet.component.JEventPanel;
+import buddha.swinglet.component.JSkeleton;
+import buddha.swinglet.component.JSkeletonPanel;
 import buddha.swinglet.component.JWatermark;
 import buddha.swinglet.component.ScrollablePanel;
 import net.miginfocom.swing.MigLayout;
@@ -9,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.SwingUtilities;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
@@ -19,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PanelBuilderTest {
@@ -190,6 +194,81 @@ class PanelBuilderTest {
 
         assertEquals(1, panel.getComponentCount());
         JScrollPane scroll = assertInstanceOf(JScrollPane.class, panel.getComponent(0));
+        assertInstanceOf(ScrollablePanel.class, scroll.getViewport().getView());
+    }
+
+    @Test
+    void panelWithSkeletonBuildsSkeletonPanel() {
+        JSkeleton skeleton = new JSkeleton();
+
+        JPanel panel = new PanelBuilder("fill", "[grow,fill]", "[]")
+                .add(new LabelBuilder("名称"))
+                .skeleton(skeleton)
+                .build();
+
+        assertInstanceOf(JSkeletonPanel.class, panel);
+        JSkeletonPanel skeletonPanel = (JSkeletonPanel) panel;
+        assertSame(skeleton, skeletonPanel.getSkeleton());
+        assertEquals(2, panel.getComponentCount(), "面板应当持有内容卡与骨架卡");
+
+        JPanel contentCard = skeletonPanel.getContentCard();
+        assertInstanceOf(MigLayout.class, contentCard.getLayout());
+        assertEquals(1, contentCard.getComponentCount());
+        assertInstanceOf(JLabel.class, contentCard.getComponent(0));
+    }
+
+    @Test
+    void panelWithSkeletonBuilderBuildsSkeletonOnBuild() {
+        JPanel panel = new PanelBuilder("fill", "[grow,fill]", "[]")
+                .add(new LabelBuilder("名称"))
+                .skeleton(new SkeletonBuilder().rows(4).build())
+                .build();
+
+        JSkeletonPanel skeletonPanel = assertInstanceOf(JSkeletonPanel.class, panel);
+        assertEquals(4, skeletonPanel.getSkeleton().getRows());
+    }
+
+    @Test
+    void loadingPanelStartsWithSkeleton() {
+        JPanel panel = new PanelBuilder("fill", "[grow,fill]", "[]")
+                .add(new LabelBuilder("名称"))
+                .skeleton(new JSkeleton())
+                .loading(true)
+                .build();
+
+        JSkeletonPanel skeletonPanel = assertInstanceOf(JSkeletonPanel.class, panel);
+        assertTrue(skeletonPanel.isSkeletonVisible());
+        assertTrue(skeletonPanel.getSkeletonCard().isVisible());
+        assertFalse(skeletonPanel.getContentCard().isVisible());
+    }
+
+    @Test
+    void skeletonPanelShowsSkeletonThroughSkeletonInstance() throws Exception {
+        JSkeleton skeleton = new JSkeleton();
+        JPanel panel = new PanelBuilder("fill", "[grow,fill]", "[]")
+                .add(new LabelBuilder("名称"))
+                .skeleton(skeleton)
+                .build();
+
+        SwingUtilities.invokeAndWait(skeleton::showSkeleton);
+        assertTrue(((JSkeletonPanel) panel).isSkeletonVisible());
+
+        SwingUtilities.invokeAndWait(skeleton::hideSkeleton);
+        assertFalse(((JSkeletonPanel) panel).isSkeletonVisible());
+    }
+
+    @Test
+    void scrollableSkeletonPanelKeepsScrollStructure() {
+        JPanel panel = new PanelBuilder("fill", "[grow,fill]", "[]")
+                .add(new LabelBuilder("名称"))
+                .scrollable(true)
+                .skeleton(new JSkeleton())
+                .build();
+
+        JSkeletonPanel skeletonPanel = assertInstanceOf(JSkeletonPanel.class, panel);
+        JPanel contentCard = skeletonPanel.getContentCard();
+        assertEquals(1, contentCard.getComponentCount());
+        JScrollPane scroll = assertInstanceOf(JScrollPane.class, contentCard.getComponent(0));
         assertInstanceOf(ScrollablePanel.class, scroll.getViewport().getView());
     }
 

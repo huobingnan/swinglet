@@ -1,6 +1,8 @@
 package buddha.swinglet.builder;
 
 import buddha.swinglet.component.JEventPanel;
+import buddha.swinglet.component.JSkeleton;
+import buddha.swinglet.component.JSkeletonPanel;
 import buddha.swinglet.component.JWatermark;
 import buddha.swinglet.component.JWatermarkPanel;
 import buddha.swinglet.component.ScrollablePanel;
@@ -9,6 +11,7 @@ import net.miginfocom.swing.MigLayout;
 import javax.swing.JScrollPane;
 import java.awt.BorderLayout;
 import java.awt.Component;
+import java.awt.Container;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -43,6 +46,9 @@ public final class PanelBuilder extends ComponentBuilder<JEventPanel, PanelBuild
     private boolean scrollable;
     private JWatermark watermark;
     private WatermarkBuilder watermarkBuilder;
+    private JSkeleton skeleton;
+    private SkeletonBuilder skeletonBuilder;
+    private boolean loading;
 
     /**
      * 通常通过 {@code Swinglet.panel(...)} 创建。
@@ -176,9 +182,81 @@ public final class PanelBuilder extends ComponentBuilder<JEventPanel, PanelBuild
         return this;
     }
 
+    /**
+     * 给面板加骨架屏：面板刷新或等待数据时展示默认骨架框。
+     *
+     * <p>骨架屏 Builder 在面板构建时才会 {@code build()}，因此同一个 Builder 只能用于
+     * 一个面板；需要在运行时调整骨架（行数、动画等），请先构建出 {@link JSkeleton}
+     * 实例再传入。</p>
+     *
+     * <pre>{@code
+     * JEventPanel panel = Swinglet.panel("fill")
+     *         .add(Swinglet.label("名称"))
+     *         .skeleton(Swinglet.skeleton().rows(3).build())
+     *         .build();
+     * }</pre>
+     *
+     * @param builder 骨架屏 Builder
+     * @return {@code this}
+     */
+    public PanelBuilder skeleton(SkeletonBuilder builder) {
+        this.skeletonBuilder = builder;
+        this.skeleton = null;
+        return this;
+    }
+
+    /**
+     * 给面板加骨架屏。
+     *
+     * <p>传入已构建好的骨架实例，可以在运行时调整行数、头像、动画等；保留这个实例
+     * 还能在运行时控制面板的显隐，不必把面板转换成 {@link JSkeletonPanel}：</p>
+     *
+     * <pre>{@code
+     * JSkeleton skeleton = Swinglet.skeleton().rows(3).build();
+     *
+     * JEventPanel panel = Swinglet.panel("fill")
+     *         .add(Swinglet.label("名称"))
+     *         .skeleton(skeleton)
+     *         .build();
+     *
+     * skeleton.showSkeleton();   // 展示骨架框
+     * skeleton.hideSkeleton();   // 恢复内容
+     * }</pre>
+     *
+     * @param skeleton 骨架屏
+     * @return {@code this}
+     */
+    public PanelBuilder skeleton(JSkeleton skeleton) {
+        this.skeleton = skeleton;
+        this.skeletonBuilder = null;
+        return this;
+    }
+
+    /**
+     * 面板初始是否展示骨架框。
+     *
+     * <p>只有配置了骨架屏才有意义；默认 {@code false}，即面板初始展示内容。</p>
+     *
+     * @param loading 是否展示骨架框
+     * @return {@code this}
+     */
+    public PanelBuilder loading(boolean loading) {
+        this.loading = loading;
+        return this;
+    }
+
     @Override
     protected JEventPanel create() {
         JWatermark resolved = resolveWatermark();
+        JSkeleton resolvedSkeleton = resolveSkeleton();
+        if (resolvedSkeleton != null) {
+            JSkeletonPanel panel = new JSkeletonPanel(resolvedSkeleton, resolved, loading);
+            if (!scrollable) {
+                // 非滚动模式：MigLayout 作用在内容卡上，骨架卡独立占位。
+                panel.getContentCard().setLayout(createLayout());
+            }
+            return panel;
+        }
         if (scrollable) {
             // 可滚动：外层面板只负责承载滚动面板，内容面板在视口里。
             return resolved == null
@@ -197,6 +275,15 @@ public final class PanelBuilder extends ComponentBuilder<JEventPanel, PanelBuild
             return built;
         }
         return watermark;
+    }
+
+    private JSkeleton resolveSkeleton() {
+        if (skeletonBuilder != null) {
+            JSkeleton built = skeletonBuilder.build();
+            skeletonBuilder = null;
+            return built;
+        }
+        return skeleton;
     }
 
     private MigLayout createLayout() {
@@ -218,6 +305,11 @@ public final class PanelBuilder extends ComponentBuilder<JEventPanel, PanelBuild
             panel.setOpaque(opaque);
         }
 
+        // 骨架面板：子组件进内容卡，骨架卡独立占位。
+        Container target = panel instanceof JSkeletonPanel skeletonPanel
+                ? skeletonPanel.getContentCard()
+                : panel;
+
         if (scrollable) {
             ScrollablePanel content = new ScrollablePanel(createLayout());
             content.setOpaque(panel.isOpaque());
@@ -225,12 +317,12 @@ public final class PanelBuilder extends ComponentBuilder<JEventPanel, PanelBuild
             for (Child child : children) {
                 content.add(child.component(), child.constraints());
             }
-            panel.add(createScrollPane(content), BorderLayout.CENTER);
+            target.add(createScrollPane(content), BorderLayout.CENTER);
             return;
         }
 
         for (Child child : children) {
-            panel.add(child.component(), child.constraints());
+            target.add(child.component(), child.constraints());
         }
     }
 

@@ -16,8 +16,8 @@
 
 | 分类 | 组件 |
 | :--- | :--- |
-| [基础控件](docs/readme/README.md#基础控件) | 按钮、标签、文本框、密码框、开关、复选框、单选框 |
-| [布局与容器](docs/readme/README.md#布局与容器) | 面板、水印、分割面板、窗口、Bean 表单、模态框、抽屉、事件面板 |
+| [基础控件](docs/readme/README.md#基础控件) | 按钮、标签、文本框、密码框、文本域、开关、复选框、单选框 |
+| [布局与容器](docs/readme/README.md#布局与容器) | 面板、水印、骨架面板、分割面板、窗口、Bean 表单、模态框、抽屉、事件面板 |
 | [数据展示](docs/readme/README.md#数据展示) | 表格、分页器、树选择器、穿梭框、步骤条、描述列表、多选框、日期时间 |
 | [反馈与浮层](docs/readme/README.md#反馈与浮层) | 通知、轻量消息、Loading、确认 Popover、下拉菜单、错误对话框 |
 | [媒体与日志](docs/readme/README.md#媒体与日志) | 图片查看器、音频播放器、日志视图 |
@@ -51,6 +51,8 @@
 | [docs/PLAN_ERROR_DIALOG.md](docs/PLAN_ERROR_DIALOG.md) | 运行时异常对话框 |
 | [docs/PLAN_BACKGROUND_TASK.md](docs/PLAN_BACKGROUND_TASK.md) | 后台任务与 EDT 回切 |
 | [docs/PLAN_WATERMARK.md](docs/PLAN_WATERMARK.md) | 面板水印规划与实现 |
+| [docs/PLAN_SKELETON.md](docs/PLAN_SKELETON.md) | 骨架面板规划与实现 |
+| [docs/PLAN_TEXT_AREA.md](docs/PLAN_TEXT_AREA.md) | 文本域规划与实现 |
 | [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) | Git 提交约定 |
 
 ## 环境要求
@@ -243,6 +245,10 @@ repositories {
   resize 权重、折叠箭头与分隔位置回调。
 - 面板滚动：`Swinglet.panel(...).scrollable(true)`，内容高度超出父容器分配的高度时出现
   纵向滚动条，内容宽度仍跟随视口；未开启时行为与普通面板完全一致。
+- 骨架面板：`Swinglet.panel(...).skeleton(...)`，面板刷新或等待数据时展示默认骨架框
+  （头像 + 标题条 + 文本行，微光扫过动画）；内容不会被销毁，数据回来后原样恢复。
+- 文本域：`Swinglet.textArea(...)`，自带滚动的多行文本区（内部仍是原生 `JTextArea`），
+  支持行数、换行、只读、等宽字体、自动高度、Tab 插入制表符与最大长度限制。
 - `JCollapsePanel` / `JCollapse`：参考 Ant Design Collapse 的折叠面板，单项（箭头 + 标题 +
   内容 + extra 插槽、键盘可达、箭头左右可配、大/中/小三级尺寸）与分组容器（统一边框、
   项间分隔线、手风琴模式），展开/折叠瞬时完成；可与 `.scrollable(true)` 的滚动面板组合使用。
@@ -305,6 +311,8 @@ swinglet/
     ├── PLAN_PAGINATION.md          分页器与表格 Builder 规划与实现
     ├── PLAN_TREE_SELECT.md         树选择器规划与实现
     ├── PLAN_WATERMARK.md           面板水印规划与实现
+    ├── PLAN_SKELETON.md            骨架面板规划与实现
+    ├── PLAN_TEXT_AREA.md           文本域规划与实现
     └── PLAN_MODAL.md               JForm + JModal 规划与实现
 ```
 
@@ -327,7 +335,8 @@ swinglet/
   `passwordField` / `switchButton` / `description` / `datePicker` / `dateTimePicker` /
   `timePicker` / `audioPlayer` / `dropdown` / `confirmPopover` / `loading` / `notification` /
   `message` / `drawer` / `steps` / `transfer` / `pagination` / `table` / `pagedTable` /
-  `treeSelect` / `form` / `modal` / `panel` / `splitPane` / `frame`。
+  `treeSelect` / `form` / `modal` / `panel` / `splitPane` / `frame` / `skeleton` /
+  `textArea`。
 - **聚合模块**：`Swinglet` 位于 `swinglet-all`，该模块通过 `api` 聚合 `swinglet-core`、
   `swinglet-icon` 和 `swinglet-icon-antd`；`swinglet-core` 不反向依赖聚合模块。
 - **图标隔离**：`swinglet-icon` 只向调用方提供标准 `Icon`，FlatLaf 的 SVG 实现和 JSVG

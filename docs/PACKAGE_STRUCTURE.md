@@ -79,12 +79,18 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── SplitPaneBuilder.java
 │   ├── JCollapsePanelBuilder.java
 │   ├── JCollapseBuilder.java
+│   ├── SkeletonBuilder.java
+│   ├── TextAreaBuilder.java
 │   ├── FrameBuilder.java
 │   ├── JImageViewerBuilder.java
 │   ├── MultiSelectComboBoxBuilder.java
 │   └── LogViewBuilder.java
 ├── component/
 │   ├── JEventPanel.java
+│   ├── JTextAreaPane.java          带滚动的文本区（内含原生 JTextArea）
+│   ├── JSkeleton.java              骨架屏（占位块 + 微光扫过）
+│   ├── JSkeletonPanel.java         骨架面板（内容卡 / 骨架卡切换）
+│   ├── SkeletonAvatarShape.java    骨架头像形状
 │   ├── JWatermark.java             水印组件（文字平铺绘制）
 │   ├── JWatermarkPanel.java        带水印的面板（水印绘制在内容之上）
 │   ├── WatermarkDirection.java     水印方向（角度）
@@ -263,6 +269,8 @@ swinglet-core/src/test/java/buddha/swinglet/
 │   ├── TransferBuilderTest.java
 │   ├── TreeSelectBuilderTest.java
 │   ├── PanelBuilderTest.java
+│   ├── SkeletonBuilderTest.java
+│   ├── TextAreaBuilderTest.java
 │   ├── WatermarkBuilderTest.java
 │   ├── SplitPaneBuilderTest.java
 │   ├── JCollapsePanelBuilderTest.java
@@ -270,6 +278,9 @@ swinglet-core/src/test/java/buddha/swinglet/
 │   └── ...
 └── component/
     ├── JEventPanelTest.java
+    ├── JTextAreaPaneTest.java
+    ├── JSkeletonTest.java
+    ├── JSkeletonPanelTest.java
     ├── JWatermarkTest.java
     ├── JAudioPlayerTest.java
     ├── AudioSeekSliderTest.java

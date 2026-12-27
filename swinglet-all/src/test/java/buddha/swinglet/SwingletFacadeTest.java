@@ -6,15 +6,20 @@ import org.junit.jupiter.api.Test;
 import buddha.swinglet.component.JCollapse;
 import buddha.swinglet.component.JCollapsePanel;
 import buddha.swinglet.component.JEventPanel;
+import buddha.swinglet.component.JSkeleton;
+import buddha.swinglet.component.JSkeletonPanel;
+import buddha.swinglet.component.JTextAreaPane;
 import buddha.swinglet.component.JWatermark;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JSplitPane;
+import javax.swing.JTextArea;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -127,5 +132,37 @@ class SwingletFacadeTest {
 
         assertInstanceOf(JEventPanel.class, panel);
         assertEquals(1, panel.getComponentCount());
+    }
+
+    @Test
+    void skeletonFactoryBuildsSkeleton() {
+        JSkeleton skeleton = Swinglet.skeleton().rows(4).build();
+
+        assertEquals(4, skeleton.getRows());
+        assertTrue(skeleton.isAvatar());
+    }
+
+    @Test
+    void panelFactoryAcceptsSkeleton() {
+        JSkeleton skeleton = Swinglet.skeleton().rows(2).build();
+
+        JPanel panel = Swinglet.panel("fill")
+                .add(Swinglet.label("A"))
+                .skeleton(skeleton)
+                .loading(true)
+                .build();
+
+        JSkeletonPanel skeletonPanel = assertInstanceOf(JSkeletonPanel.class, panel);
+        assertSame(skeleton, skeletonPanel.getSkeleton());
+        assertTrue(skeletonPanel.isSkeletonVisible());
+    }
+
+    @Test
+    void textAreaFactoryBuildsTextAreaPane() {
+        JTextAreaPane area = Swinglet.textArea("多行文本").rows(5).build();
+
+        assertEquals("多行文本", area.getText());
+        assertEquals(5, area.getRows());
+        assertInstanceOf(JTextArea.class, area.getTextArea());
     }
 }
