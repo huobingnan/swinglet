@@ -47,8 +47,11 @@ import buddha.swinglet.icon.IconLibraries;
 import buddha.swinglet.icon.SvgIcons;
 import buddha.swinglet.util.BackgroundTask;
 import buddha.swinglet.util.Edt;
+import com.formdev.flatlaf.FlatDarculaLaf;
+import com.formdev.flatlaf.FlatDarkLaf;
 import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.themes.FlatMacDarkLaf;
+import com.formdev.flatlaf.ui.FlatHTML;
 
 import javax.swing.Icon;
 import javax.swing.UIManager;

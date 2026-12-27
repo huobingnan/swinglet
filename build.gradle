@@ -101,13 +101,11 @@ project(':swinglet-core') {
     def flatlafVersion = rootProject.properties['swinglet-core.flatlaf.version']
     def flatlafExtrasVersion = rootProject.properties['swinglet-core.flatlaf-extras.version']
     def miglayoutVersion = rootProject.properties['swinglet-core.miglayout.version']
-    def modalDialogVersion = rootProject.properties['swinglet-core.modal-dialog.version']
     def eventbusVersion = rootProject.properties["swinglet-core.eventbus.version"]
     dependencies {
         api "com.formdev:flatlaf:$flatlafVersion"
         api "com.formdev:flatlaf-extras:$flatlafExtrasVersion"
         api "com.miglayout:miglayout-swing:$miglayoutVersion"
-        api "io.github.dj-raven:modal-dialog:$modalDialogVersion"
         api "org.greenrobot:eventbus-java:$eventbusVersion"
 
         testImplementation platform('org.junit:junit-bom:5.11.4')
@@ -115,21 +113,6 @@ project(':swinglet-core') {
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
     }
 
-    tasks.register('confirmPopoverSnapshot', JavaExec) {
-        group = 'verification'
-        description = 'Render confirm popovers to build/*.png (headless, test classpath).'
-        classpath = sourceSets.test.runtimeClasspath
-        mainClass = 'buddha.swinglet.component.ConfirmPopoverSnapshot'
-        systemProperty 'java.awt.headless', 'true'
-    }
-
-    tasks.register('dateTimePickerPopupSnapshot', JavaExec) {
-        group = 'verification'
-        description = 'Render date/time picker popups to build/*.png (headless, test classpath).'
-        classpath = sourceSets.test.runtimeClasspath
-        mainClass = 'buddha.swinglet.component.DateTimePickerPopupSnapshot'
-        systemProperty 'java.awt.headless', 'true'
-    }
 }
 
 project(':swinglet-demo') {
