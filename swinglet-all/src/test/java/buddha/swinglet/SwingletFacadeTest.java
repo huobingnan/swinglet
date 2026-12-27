@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 
 import buddha.swinglet.component.JCollapse;
 import buddha.swinglet.component.JCollapsePanel;
+import buddha.swinglet.component.JEventPanel;
+import buddha.swinglet.component.JWatermark;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -106,5 +108,24 @@ class SwingletFacadeTest {
 
         assertEquals(2, group.getPanels().size());
         assertTrue(group.isAccordion());
+    }
+
+    @Test
+    void watermarkFactoryBuildsWatermark() {
+        JWatermark watermark = Swinglet.watermark("内部资料").build();
+
+        assertEquals("内部资料", watermark.getText());
+        assertEquals("", Swinglet.watermark().build().getText());
+    }
+
+    @Test
+    void panelFactoryAcceptsWatermark() {
+        JPanel panel = Swinglet.panel("fill")
+                .add(Swinglet.label("A"))
+                .watermark(Swinglet.watermark("内部资料").build())
+                .build();
+
+        assertInstanceOf(JEventPanel.class, panel);
+        assertEquals(1, panel.getComponentCount());
     }
 }

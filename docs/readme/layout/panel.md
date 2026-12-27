@@ -66,6 +66,27 @@ Swinglet.panel("fillx, wrap 1, insets 8", "[grow,fill]", "[]6[]6[]6[]")
 - 滚动条沿用框架既有样式：无边框、纵向按需出现、每次滚动 16px。
 - 未开启时行为与普通面板完全一致，不会有任何行为差异。
 
+## 水印
+
+面板可以直接加水印，文字、方向和稠密都可配置：
+
+```java
+Swinglet.panel("fill, insets 24")
+        .add(Swinglet.label("报表").title())
+        .watermark(Swinglet.watermark("内部资料")
+                .direction(WatermarkDirection.DIAGONAL)
+                .density(WatermarkDensity.DENSE)
+                .build())
+        .build();
+```
+
+- 水印绘制在**内容之上**，滚动面板里的内容不会把水印盖住；水印固定在面板区域上，不随内容滚动。
+- 水印不参与布局，也不接收鼠标事件；没有加水印的面板行为与之前完全一致。
+- 想在运行时换文字或调方向，先构建出 `JWatermark` 实例再传入面板，调用 `setText(...)`、
+  `setDirection(...)` 等方法即可立即重绘。
+
+完整参数见[水印](watermark.md)。
+
 ## 演示
 
 ```bash

@@ -17,7 +17,7 @@
 | 分类 | 组件 |
 | :--- | :--- |
 | [基础控件](docs/readme/README.md#基础控件) | 按钮、标签、文本框、密码框、开关、复选框、单选框 |
-| [布局与容器](docs/readme/README.md#布局与容器) | 面板、分割面板、窗口、Bean 表单、模态框、抽屉、事件面板 |
+| [布局与容器](docs/readme/README.md#布局与容器) | 面板、水印、分割面板、窗口、Bean 表单、模态框、抽屉、事件面板 |
 | [数据展示](docs/readme/README.md#数据展示) | 表格、分页器、树选择器、穿梭框、步骤条、描述列表、多选框、日期时间 |
 | [反馈与浮层](docs/readme/README.md#反馈与浮层) | 通知、轻量消息、Loading、确认 Popover、下拉菜单、错误对话框 |
 | [媒体与日志](docs/readme/README.md#媒体与日志) | 图片查看器、音频播放器、日志视图 |
@@ -50,6 +50,7 @@
 | [docs/PLAN_MODAL.md](docs/PLAN_MODAL.md) | `JForm` + `JModal` |
 | [docs/PLAN_ERROR_DIALOG.md](docs/PLAN_ERROR_DIALOG.md) | 运行时异常对话框 |
 | [docs/PLAN_BACKGROUND_TASK.md](docs/PLAN_BACKGROUND_TASK.md) | 后台任务与 EDT 回切 |
+| [docs/PLAN_WATERMARK.md](docs/PLAN_WATERMARK.md) | 面板水印规划与实现 |
 | [docs/GIT_WORKFLOW.md](docs/GIT_WORKFLOW.md) | Git 提交约定 |
 
 ## 环境要求
@@ -303,6 +304,7 @@ swinglet/
     ├── PLAN_TRANSFER.md            穿梭框规划与实现
     ├── PLAN_PAGINATION.md          分页器与表格 Builder 规划与实现
     ├── PLAN_TREE_SELECT.md         树选择器规划与实现
+    ├── PLAN_WATERMARK.md           面板水印规划与实现
     └── PLAN_MODAL.md               JForm + JModal 规划与实现
 ```
 

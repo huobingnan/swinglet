@@ -38,6 +38,7 @@ import buddha.swinglet.builder.TextFieldBuilder;
 import buddha.swinglet.builder.PanelBuilder;
 import buddha.swinglet.builder.PasswordFieldBuilder;
 import buddha.swinglet.builder.FrameBuilder;
+import buddha.swinglet.builder.WatermarkBuilder;
 import buddha.swinglet.icon.IconLibrary;
 import buddha.swinglet.icon.IconLibraries;
 import buddha.swinglet.icon.SvgIcons;
@@ -646,6 +647,36 @@ public final class Swinglet {
      */
     public static PanelBuilder page() {
         return new PanelBuilder("fill, insets 24", "[grow,fill]", "[grow,fill]");
+    }
+
+    /**
+     * 创建水印 Builder。
+     *
+     * <p>水印可以挂到面板上，也可以单独放进任意容器：</p>
+     *
+     * <pre>{@code
+     * JWatermark mark = Swinglet.watermark("内部资料")
+     *         .direction(WatermarkDirection.DIAGONAL)
+     *         .density(WatermarkDensity.DENSE)
+     *         .build();
+     *
+     * JPanel panel = Swinglet.panel("fill").watermark(mark).build();
+     * }</pre>
+     *
+     * @return 水印 Builder
+     */
+    public static WatermarkBuilder watermark() {
+        return new WatermarkBuilder();
+    }
+
+    /**
+     * 创建带文字的水印 Builder。
+     *
+     * @param text 水印文字
+     * @return 水印 Builder
+     */
+    public static WatermarkBuilder watermark(String text) {
+        return new WatermarkBuilder().text(text);
     }
 
     /**

@@ -1,6 +1,8 @@
 package buddha.swinglet.builder;
 
 import buddha.swinglet.component.JEventPanel;
+import buddha.swinglet.component.JWatermark;
+import buddha.swinglet.component.JWatermarkPanel;
 import buddha.swinglet.component.ScrollablePanel;
 import net.miginfocom.swing.MigLayout;
 
@@ -39,6 +41,8 @@ public final class PanelBuilder extends ComponentBuilder<JEventPanel, PanelBuild
     private final List<Child> children = new ArrayList<>();
     private Boolean opaque;
     private boolean scrollable;
+    private JWatermark watermark;
+    private WatermarkBuilder watermarkBuilder;
 
     /**
      * 通常通过 {@code Swinglet.panel(...)} 创建。
@@ -119,13 +123,80 @@ public final class PanelBuilder extends ComponentBuilder<JEventPanel, PanelBuild
         return this;
     }
 
+    /**
+     * 给面板加水印。
+     *
+     * <p>水印平铺绘制在内容之上，文字、方向与密度都可以继续用
+     * {@link WatermarkBuilder} 调整：</p>
+     *
+     * <pre>{@code
+     * JEventPanel panel = Swinglet.panel("fill")
+     *         .watermark(Swinglet.watermark("内部资料")
+     *                 .direction(WatermarkDirection.DIAGONAL)
+     *                 .density(WatermarkDensity.DENSE)
+     *                 .build())
+     *         .build();
+     * }</pre>
+     *
+     * @param text 水印文字
+     * @return {@code this}
+     */
+    public PanelBuilder watermark(String text) {
+        return watermark(new WatermarkBuilder().text(text));
+    }
+
+    /**
+     * 给面板加水印。
+     *
+     * <p>传入已构建好的水印实例，可以在运行时继续调整文字、方向与密度，调整后
+     * 面板立即重绘。</p>
+     *
+     * @param watermark 水印
+     * @return {@code this}
+     */
+    public PanelBuilder watermark(JWatermark watermark) {
+        this.watermark = watermark;
+        this.watermarkBuilder = null;
+        return this;
+    }
+
+    /**
+     * 给面板加水印。
+     *
+     * <p>水印 Builder 在面板构建时才会 {@code build()}，因此同一个 Builder 只能用于
+     * 一个面板；需要在多个面板复用同一份配置时，先构建出 {@link JWatermark} 实例
+     * 再分别传入。</p>
+     *
+     * @param builder 水印 Builder
+     * @return {@code this}
+     */
+    public PanelBuilder watermark(WatermarkBuilder builder) {
+        this.watermarkBuilder = builder;
+        this.watermark = null;
+        return this;
+    }
+
     @Override
     protected JEventPanel create() {
+        JWatermark resolved = resolveWatermark();
         if (scrollable) {
             // 可滚动：外层面板只负责承载滚动面板，内容面板在视口里。
-            return new JEventPanel(new BorderLayout());
+            return resolved == null
+                    ? new JEventPanel(new BorderLayout())
+                    : new JWatermarkPanel(new BorderLayout(), resolved);
         }
-        return new JEventPanel(createLayout());
+        return resolved == null
+                ? new JEventPanel(createLayout())
+                : new JWatermarkPanel(createLayout(), resolved);
+    }
+
+    private JWatermark resolveWatermark() {
+        if (watermarkBuilder != null) {
+            JWatermark built = watermarkBuilder.build();
+            watermarkBuilder = null;
+            return built;
+        }
+        return watermark;
     }
 
     private MigLayout createLayout() {

@@ -1,6 +1,7 @@
 package buddha.swinglet.builder;
 
 import buddha.swinglet.component.JEventPanel;
+import buddha.swinglet.component.JWatermark;
 import buddha.swinglet.component.ScrollablePanel;
 import net.miginfocom.swing.MigLayout;
 import org.junit.jupiter.api.Test;
@@ -11,10 +12,13 @@ import javax.swing.JScrollPane;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.Graphics2D;
+import java.awt.image.BufferedImage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PanelBuilderTest {
@@ -142,6 +146,53 @@ class PanelBuilderTest {
         assertInstanceOf(JLabel.class, panel.getComponent(0));
     }
 
+    @Test
+    void panelWithWatermarkDrawsWatermarkOverContent() {
+        JPanel plain = new PanelBuilder("fill", "[grow,fill]", "[]")
+                .add(new LabelBuilder("名称"))
+                .build();
+        JPanel watermarked = new PanelBuilder("fill", "[grow,fill]", "[]")
+                .add(new LabelBuilder("名称"))
+                .watermark("WATERMARK")
+                .build();
+
+        assertInstanceOf(JEventPanel.class, watermarked);
+        assertEquals(1, watermarked.getComponentCount());
+
+        BufferedImage before = paint(plain, 400, 200);
+        BufferedImage after = paint(watermarked, 400, 200);
+        assertTrue(countDifferent(before, after) > 0, "水印面板应当绘制出额外的水印像素");
+    }
+
+    @Test
+    void watermarkTextCanBeChangedAtRuntime() {
+        JWatermark watermark = new JWatermark();
+        watermark.setText("WATERMARK");
+        JPanel panel = new PanelBuilder("fill", "[grow,fill]", "[]")
+                .add(new LabelBuilder("名称"))
+                .watermark(watermark)
+                .build();
+
+        BufferedImage before = paint(panel, 400, 200);
+        watermark.setText("SECRET");
+        BufferedImage after = paint(panel, 400, 200);
+
+        assertNotEquals(0, countDifferent(before, after), "运行时修改水印文字后应当重绘");
+    }
+
+    @Test
+    void scrollablePanelWithWatermarkKeepsScrollStructure() {
+        JPanel panel = new PanelBuilder("fill", "[grow,fill]", "[]")
+                .add(new LabelBuilder("名称"))
+                .scrollable(true)
+                .watermark("WATERMARK")
+                .build();
+
+        assertEquals(1, panel.getComponentCount());
+        JScrollPane scroll = assertInstanceOf(JScrollPane.class, panel.getComponent(0));
+        assertInstanceOf(ScrollablePanel.class, scroll.getViewport().getView());
+    }
+
     private static void layoutRecursively(Component component) {
         component.doLayout();
         if (component instanceof Container container) {
@@ -149,5 +200,30 @@ class PanelBuilderTest {
                 layoutRecursively(child);
             }
         }
+    }
+
+    private static BufferedImage paint(JPanel panel, int width, int height) {
+        panel.setSize(width, height);
+        layoutRecursively(panel);
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
+        Graphics2D graphics = image.createGraphics();
+        try {
+            panel.paint(graphics);
+        } finally {
+            graphics.dispose();
+        }
+        return image;
+    }
+
+    private static int countDifferent(BufferedImage left, BufferedImage right) {
+        int count = 0;
+        for (int y = 0; y < left.getHeight(); y++) {
+            for (int x = 0; x < left.getWidth(); x++) {
+                if (left.getRGB(x, y) != right.getRGB(x, y)) {
+                    count++;
+                }
+            }
+        }
+        return count;
     }
 }

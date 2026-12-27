@@ -75,6 +75,7 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   ├── TransferBuilder.java
 │   ├── TreeSelectBuilder.java
 │   ├── PanelBuilder.java
+│   ├── WatermarkBuilder.java
 │   ├── SplitPaneBuilder.java
 │   ├── JCollapsePanelBuilder.java
 │   ├── JCollapseBuilder.java
@@ -84,6 +85,10 @@ swinglet-core/src/main/java/buddha/swinglet/
 │   └── LogViewBuilder.java
 ├── component/
 │   ├── JEventPanel.java
+│   ├── JWatermark.java             水印组件（文字平铺绘制）
+│   ├── JWatermarkPanel.java        带水印的面板（水印绘制在内容之上）
+│   ├── WatermarkDirection.java     水印方向（角度）
+│   ├── WatermarkDensity.java       水印密度（间距档位）
 │   ├── JCollapsePanelTest.java
 │   ├── JCollapseTest.java
 │   ├── ScrollablePanel.java       滚动容器的内容面板（宽度跟随视口）
@@ -258,12 +263,14 @@ swinglet-core/src/test/java/buddha/swinglet/
 │   ├── TransferBuilderTest.java
 │   ├── TreeSelectBuilderTest.java
 │   ├── PanelBuilderTest.java
+│   ├── WatermarkBuilderTest.java
 │   ├── SplitPaneBuilderTest.java
 │   ├── JCollapsePanelBuilderTest.java
 │   ├── JCollapseBuilderTest.java
 │   └── ...
 └── component/
     ├── JEventPanelTest.java
+    ├── JWatermarkTest.java
     ├── JAudioPlayerTest.java
     ├── AudioSeekSliderTest.java
     ├── JDateTimePickerTest.java
